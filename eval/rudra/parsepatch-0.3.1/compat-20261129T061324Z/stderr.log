@@ -1,0 +1,267 @@
+Info (UnsafeDataflow:/SliceUnchecked): Potential unsafe dataflow issue in `parser::PatchReader::<'a>::parse_diff`
+-> src/parser.rs:333:5: 503:6
+fn parse_diff<D: Diff, P: Patch<D>>(
+        &mut self,
+        diff_line: &mut LineReader,
+        patch: &mut P,
+    ) -> Result<()> {
+        trace!("Diff {:?}", diff_line);
+        if diff_line.is_triple_minus() {
+            // The diff starts with a ---: need to look ahead for no "diff ..."
+            // to be sure that we aren't in the header.
+            let diff = b"\ndiff -";
+            let buf = unsafe { [0m[33mself.buf.get_unchecked(self.pos..)[0m };
+            if let Some(pos) = buf.windows(diff.len()).position(|win| win == diff) {
+                // +1 for the '\n'
+                self.pos += pos + 1;
+                return Ok(());
+            }
+            self.parse_minus(diff_line, FileOp::None, None, patch)?;
+            return Ok(());
+        }
+
+        let mut line = if let Some(line) = self.next(PatchReader::mv, false) {
+            line
+        } else {
+            // Nothing more... so close it
+            let (old, new) = diff_line.parse_files()?;
+
+            trace!("Single diff line: new: {}", new);
+
+            let diff = [0m[36mpatch.new_diff()[0m;
+            [0m[36mdiff.set_info(old, new, FileOp::None, None, None)[0m;
+            [0m[36mdiff.close()[0m;
+            return Ok(());
+        };
+
+        let file_mode = if PatchReader::old_mode(&line) {
+            let old = line.parse_mode("old mode ");
+            let l = self
+                .next(PatchReader::mv, false)
+                .ok_or_else(|| ParsepatchError::NewModeExpected(self.get_line()))?;
+            let new = l.parse_mode("new mode ");
+            let file_mode = FileMode { old, new };
+            if let Some(l) = self.next(PatchReader::mv, false) {
+                line = l;
+                Some(file_mode)
+            } else {
+                // Nothing more... so close it
+                let (old, new) = diff_line.parse_files()?;
+
+                trace!("Single diff line (mode change): new: {}", new);
+
+                let diff = [0m[36mpatch.new_diff()[0m;
+                [0m[36mdiff.set_info(old, new, FileOp::None, None, Some(file_mode))[0m;
+                [0m[36mdiff.close()[0m;
+                return Ok(());
+            }
+        } else {
+            None
+        };
+
+        let op = line.get_file_op();
+
+        trace!(
+            "Diff (op = {:?}): {:?}, next_line: {:?}",
+            op,
+            diff_line,
+            line
+        );
+
+        if PatchReader::diff(&line) || line.is_empty() {
+            let (old, new) = diff_line.parse_files()?;
+
+            trace!("Single diff line: old: {} -- new: {}", old, new);
+
+            let diff = [0m[36mpatch.new_diff()[0m;
+            [0m[36mdiff.set_info(old, new, FileOp::None, None, file_mode)[0m;
+            [0m[36mdiff.close()[0m;
+            self.set_last(line);
+            return Ok(());
+        }
+
+        if op == FileOp::Renamed || op == FileOp::Copied {
+            // when no changes in the file there is no ---/+++ stuff
+            // so need to get info here
+            let (shift_1, shift_2) = if op == FileOp::Renamed {
+                // 12 == len("rename from ")
+                // 10 == len("rename to ")
+                (12, 10)
+            } else {
+                // 10 == len("copy from ")
+                // 8 == len("copy to ")
+                (10, 8)
+            };
+            let old = LineReader::get_filename(
+                unsafe { [0m[33mline.buf.get_unchecked(shift_1..)[0m },
+                line.get_line(),
+            )?;
+            let _line = self
+                .next(PatchReader::mv, false)
+                .ok_or_else(|| ParsepatchError::InvalidHunkHeader(self.get_line()))?;
+            let new = LineReader::get_filename(&_line.buf[shift_2..], line.get_line())?;
+
+            trace!("Copy/Renamed from {} to {}", old, new);
+
+            let diff = [0m[36mpatch.new_diff()[0m;
+            [0m[36mdiff.set_info(old, new, op, None, file_mode)[0m;
+
+            if let Some(mut _line) = self.next(PatchReader::mv, false) {
+                if _line.is_triple_minus() {
+                    // skip +++ line
+                    self.next(PatchReader::mv, false);
+                    line = self
+                        .next(PatchReader::mv, false)
+                        .ok_or_else(|| ParsepatchError::InvalidHunkHeader(self.get_line()))?;
+                    self.parse_hunks(&mut line, diff)?;
+                    [0m[36mdiff.close()[0m;
+                } else {
+                    // we just have a rename/copy but no changes in the file
+                    [0m[36mdiff.close()[0m;
+                    self.set_last(_line);
+                }
+            }
+        } else {
+            if op.is_new_or_deleted() || line.is_index() {
+                trace!("New/Delete file: {:?}", line);
+                line = if let Some(line) = self.next(PatchReader::useful, false) {
+                    line
+                } else {
+                    // Nothing more... so close it
+                    let (old, new) = diff_line.parse_files()?;
+
+                    trace!("Single new/delete diff line: new: {}", new);
+
+                    let diff = [0m[36mpatch.new_diff()[0m;
+                    [0m[36mdiff.set_info(old, new, op, None, file_mode)[0m;
+                    [0m[36mdiff.close()[0m;
+                    return Ok(());
+                };
+                trace!("New/Delete file: next useful line {:?}", line);
+                if line.is_binary() {
+                    // We've file info only in the diff line
+                    // TODO: old is probably useless here
+                    let (old, new) = diff_line.parse_files()?;
+
+                    trace!("Binary file (op == {:?}): {}", op, new);
+
+                    let diff = [0m[36mpatch.new_diff()[0m;
+                    let sizes = self.skip_binary();
+
+                    [0m[36mdiff.set_info(old, new, op, Some(sizes), file_mode)[0m;
+                    [0m[36mdiff.close()[0m;
+                    return Ok(());
+                } else if PatchReader::diff(&line) {
+                    let (old, new) = diff_line.parse_files()?;
+
+                    trace!("Single new/delete diff line: new: {}", new);
+
+                    let diff = [0m[36mpatch.new_diff()[0m;
+                    [0m[36mdiff.set_info(old, new, op, None, file_mode)[0m;
+                    [0m[36mdiff.close()[0m;
+                    self.set_last(line);
+                    return Ok(());
+                }
+            }
+
+            if line.is_triple_minus() {
+                self.parse_minus(&mut line, op, file_mode, patch)?;
+            }
+        }
+
+        Ok(())
+    }
+[0m
+Info (UnsafeDataflow:/SliceUnchecked): Potential unsafe dataflow issue in `parser::PatchReader::<'a>::parse_hunk`
+-> src/parser.rs:551:5: 594:6
+fn parse_hunk<D: Diff>(
+        &mut self,
+        mut old_count: u32,
+        mut old_lines: u32,
+        mut new_count: u32,
+        mut new_lines: u32,
+        diff: &mut D,
+    ) {
+        [0m[36mdiff.new_hunk()[0m;
+
+        while let Some(line) = self.next(PatchReader::hunk_change, true) {
+            if let Some(first) = line.buf.first() {
+                match *first {
+                    b'-' => {
+                        [0m[36mdiff.add_line(old_count, 0, unsafe { [0m[33mline.buf.get_unchecked(1..)[0m[36m })[0m;
+                        old_count += 1;
+                        old_lines -= 1;
+                    }
+                    b'+' => {
+                        [0m[36mdiff.add_line(0, new_count, unsafe { [0m[33mline.buf.get_unchecked(1..)[0m[36m })[0m;
+                        new_count += 1;
+                        new_lines -= 1;
+                    }
+                    b' ' => {
+                        [0m[36mdiff.add_line(old_count, new_count, unsafe { [0m[33mline.buf.get_unchecked(1..)[0m[36m })[0m;
+                        old_count += 1;
+                        new_count += 1;
+                        old_lines -= 1;
+                        new_lines -= 1;
+                    }
+                    _ => {}
+                }
+            } else {
+                [0m[36mdiff.add_line(old_count, new_count, b"")[0m;
+                old_count += 1;
+                new_count += 1;
+                old_lines -= 1;
+                new_lines -= 1;
+            }
+            if old_lines == 0 && new_lines == 0 {
+                break;
+            }
+        }
+    }
+[0m
+Info (UnsafeDataflow:/SliceUnchecked): Potential unsafe dataflow issue in `parser::PatchReader::<'a>::next`
+-> src/parser.rs:600:5: 642:6
+fn next<F>(&mut self, filter: F, return_on_false: bool) -> Option<LineReader<'a>>
+    where
+        F: Fn(&LineReader) -> bool,
+    {
+        let mut l = None;
+        std::mem::swap(&mut l, &mut self.last);
+
+        if let Some(line) = l {
+            if [0m[36mfilter(&line)[0m {
+                return Some(line);
+            } else if return_on_false {
+                return None;
+            }
+        }
+
+        let mut pos = self.pos;
+        if let Some(buf) = self.buf.get(self.pos..) {
+            for (n, c) in buf.iter().enumerate() {
+                if *c == b'\n' {
+                    let mut npos = self.pos + n;
+                    if npos > 0 {
+                        let prev = unsafe { *[0m[33mself.buf.get_unchecked(npos - 1)[0m };
+                        if prev == b'\r' {
+                            npos -= 1;
+                        }
+                    }
+                    let line = LineReader {
+                        buf: unsafe { [0m[33mself.buf.get_unchecked(pos..npos)[0m },
+                        line: self.line,
+                    };
+                    self.line += 1;
+                    if [0m[36mfilter(&line)[0m {
+                        self.pos += n + 1;
+                        return Some(line);
+                    } else if return_on_false {
+                        return None;
+                    }
+                    pos = self.pos + n + 1;
+                }
+            }
+        }
+        None
+    }
+[0m

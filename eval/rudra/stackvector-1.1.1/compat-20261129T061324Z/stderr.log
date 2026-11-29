@@ -1,0 +1,87 @@
+Error (SendSyncVariance:/PhantomSendForSend/NaiveSendForSend/RelaxSend): Suspicious impl of `Send` found
+-> src/lib.rs:1058:1: 1058:66
+unsafe impl<A: Array> Send for StackVec<A> where A::Item: Send {}
+Warning (UnsafeDataflow:/CopyFlow/WriteFlow): Potential unsafe dataflow issue in `StackVec::<A>::insert_many`
+-> src/lib.rs:571:5: 635:6
+pub fn insert_many<I: iter::IntoIterator<Item = A::Item>>(
+        &mut self,
+        index: usize,
+        iterable: I,
+    ) {
+        let mut iter = [0m[36miterable.into_iter()[0m;
+        if index == self.len() {
+            return self.extend(iter);
+        }
+
+        let (lower_size_bound, _) = [0m[36miter.size_hint()[0m;
+        assert!(lower_size_bound <= lib::isize::MAX as usize); // Ensure offset is indexable
+        assert!(index + lower_size_bound >= index); // Protect against overflow
+        assert!(self.len() + lower_size_bound <= self.capacity());
+
+        let mut num_added = 0;
+        let old_len = self.len();
+        assert!(index <= old_len);
+
+
+        unsafe {
+            let start = self.as_mut_ptr();
+            let ptr = start.add(index);
+
+            // Move the trailing elements.
+            [0m[31mptr::copy(ptr, ptr.padd(lower_size_bound), old_len - index)[0m;
+
+            // In case the iterator panics, don't double-drop the items we just copied above.
+            self.set_len(0);
+            let mut guard = DropOnPanic {
+                start,
+                skip: index..(index + lower_size_bound),
+                len: old_len + lower_size_bound,
+            };
+
+            while num_added < lower_size_bound {
+                let element = match [0m[36miter.next()[0m {
+                    Some(x) => x,
+                    None => break,
+                };
+                let cur = ptr.add(num_added);
+                [0m[33mptr::write(cur, element)[0m;
+                guard.skip.start += 1;
+                num_added += 1;
+            }
+
+            if num_added < lower_size_bound {
+                // Iterator provided fewer elements than the hint. Move the tail backward.
+                [0m[31mptr::copy(
+                    ptr.add(lower_size_bound),
+                    ptr.add(num_added),
+                    old_len - index,
+                )[0m;
+            }
+            // There are no more duplicate or uninitialized slots, so the guard is not needed.
+            self.set_len(old_len + num_added);
+            mem::forget(guard);
+
+            // Insert any remaining elements one-by-one.
+            for element in [0m[36miter[0m {
+                self.insert(index + num_added, element);
+                num_added += 1;
+            }
+        }
+    }
+[0m
+Warning (UnsafeDataflow:/WriteFlow): Potential unsafe dataflow issue in `StackVec::<A>::from_elem`
+-> src/lib.rs:796:5: 808:6
+pub fn from_elem(elem: A::Item, n: usize) -> Self {
+        assert!(n <= [0m[36mA::size()[0m);
+        let mut v = StackVec::<A>::new();
+        unsafe {
+            let ptr = v.as_mut_ptr();
+            let mut local_len = SetLenOnDrop::new(&mut v.length);
+            for i in 0..n as isize {
+                [0m[33mptr::write(ptr.offset(i), [0m[36melem.clone()[0m[33m)[0m;
+                local_len.increment_len(1);
+            }
+        }
+        v
+    }
+[0m

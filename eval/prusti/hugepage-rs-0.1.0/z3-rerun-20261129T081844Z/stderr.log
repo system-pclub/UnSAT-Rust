@@ -1,0 +1,102 @@
+   Compiling libc v0.2.191
+    Checking lazy_static v1.5.1
+    Checking hugepage-rs v0.1.0 (/work)
+error: [Prusti: unsupported feature] unsupported constant type &'?2 Adt(lazy_static::lazy::Lazy, [isize])
+  --> src/allocator.rs:26:1
+   |
+26 | / lazy_static! {
+27 | |     static ref HUGEPAGE_SIZE: isize = {
+28 | |         let buf = File::open(MEMINFO_PATH).map_or("".to_owned(), |mut f| {
+29 | |             let mut s = String::new();
+...  |
+34 | |     };
+35 | | }
+   | |_^
+   |
+   = note: this error originates in the macro `__lazy_static_internal` which comes from the expansion of the macro `lazy_static` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: [Prusti: unsupported feature] iterators are not fully supported yet
+  --> src/allocator.rs:38:17
+   |
+38 |     for line in s.lines() {
+   |                 ^^^^^^^^^
+
+error: [Prusti: unsupported feature] bitwise operations on non-boolean types are experimental and disabled by default; use `encode_bitvectors` to enable
+  --> src/allocator.rs:58:5
+   |
+58 |     (size + align - 1) & !(align - 1)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: [Prusti: unsupported feature] unsupported constant type &'?2 Adt(lazy_static::lazy::Lazy, [Adt(allocator::HugePageAllocator, [])])
+  --> src/lib.rs:19:1
+   |
+19 | / lazy_static! {
+20 | |     static ref HUGEPAGE_ALLOCATOR: HugePageAllocator = HugePageAllocator;
+21 | | }
+   | |_^
+   |
+   = note: this error originates in the macro `__lazy_static_internal` which comes from the expansion of the macro `lazy_static` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: [Prusti: unsupported feature] unsupported constant type &'?2 Adt(HUGEPAGE_ALLOCATOR, [])
+  --> src/lib.rs:25:6
+   |
+25 |     &HUGEPAGE_ALLOCATOR
+   |      ^^^^^^^^^^^^^^^^^^
+
+error: [Prusti: unsupported feature] unsupported constant type &'?2 Adt(HUGEPAGE_ALLOCATOR, [])
+  --> src/lib.rs:54:14
+   |
+54 |     unsafe { HUGEPAGE_ALLOCATOR.alloc(layout) }
+   |              ^^^^^^^^^^^^^^^^^^
+
+error: [Prusti: unsupported feature] unsupported constant type &'?2 Adt(HUGEPAGE_ALLOCATOR, [])
+  --> src/lib.rs:70:9
+   |
+70 |         HUGEPAGE_ALLOCATOR.dealloc(p, layout) 
+   |         ^^^^^^^^^^^^^^^^^^
+
+error: [Prusti: unsupported feature] unsupported constant type &'?4 Adt(allocator::HUGEPAGE_SIZE, [])
+  --> src/allocator.rs:66:44
+   |
+66 |         let len = align_to(layout.size(), *HUGEPAGE_SIZE as usize);
+   |                                            ^^^^^^^^^^^^^
+
+error: [Prusti: unsupported feature] raw pointers are not supported
+  --> src/allocator.rs:84:22
+   |
+84 |         libc::munmap(p as *mut c_void, layout.size());
+   |                      ^
+
+error: [Prusti: unsupported feature] casts PtrToPtr are not supported
+  --> src/boxed.rs:18:38
+   |
+18 |             let mut p = NonNull::new(default_allocator().alloc(layout) as *mut T).unwrap();
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: [Prusti: unsupported feature] raw pointers are not supported
+  --> src/boxed.rs:26:32
+   |
+26 |             data: NonNull::new(raw).unwrap(),
+   |                                ^^^
+
+error: [Prusti: unsupported feature] casts PtrToPtr are not supported
+  --> src/boxed.rs:34:41
+   |
+34 |             default_allocator().dealloc(self.data.as_ptr() as *mut u8, Layout::new::<T>());
+   |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: [Prusti: internal error] Prusti encountered an unexpected internal error
+  --> src/allocator.rs:45:53
+   |
+45 |               hugepage_size *= parts.next().map_or(1, |x| match x {
+   |  _____________________________________________________^
+46 | |                 "kB" => 1024,
+47 | |                 _ => 1,
+48 | |             });
+   | |_____________^
+   |
+   = note: This is likely to be a bug in Prusti. We would appreciate a bug report: https://github.com/viperproject/prusti-dev/issues/new
+   = note: Details: cannot generate fold-unfold Viper statements. The required permission Pred(_2.val_ref, read) cannot be obtained.
+           
+
+error: could not compile `hugepage-rs` (lib) due to 13 previous errors
