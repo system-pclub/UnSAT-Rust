@@ -859,3 +859,17 @@ mod string_arena_tests {
         assert_eq!(clone.as_str(), "deep-copy test");
     }
 }
+
+#[cfg(test)]
+mod unsat_ir_instantiations {
+    use super::*;
+
+    #[test]
+    #[ignore = "compile-only LLVM IR instantiation"]
+    fn instantiate_impl_vec_mut_for_llvm_ir() {
+        let mut v = U8Vec::from_const_slice(&[1, 2]);
+        let _ = v.as_mut();
+        v.reserve(std::hint::black_box(1));
+        v.push(std::hint::black_box(3));
+    }
+}

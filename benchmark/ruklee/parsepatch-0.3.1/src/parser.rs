@@ -833,3 +833,46 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod unsat_ir_instantiations {
+    use super::*;
+
+    struct DiffImpl;
+
+    struct PatchImpl {
+        diffs: Vec<DiffImpl>,
+    }
+
+    impl Patch<DiffImpl> for PatchImpl {
+        fn new_diff(&mut self) -> &mut DiffImpl {
+            self.diffs.push(DiffImpl {});
+            self.diffs.last_mut().unwrap()
+        }
+
+        fn close(&mut self) {}
+    }
+
+    impl Diff for DiffImpl {
+        fn set_info(
+            &mut self,
+            _old_name: &str,
+            _new_name: &str,
+            _op: FileOp,
+            _binary_sizes: Option<Vec<BinaryHunk>>,
+            _file_mode: Option<FileMode>,
+        ) {
+        }
+
+        fn add_line(&mut self, _old_line: u32, _new_line: u32, _line: &[u8]) {}
+        fn new_hunk(&mut self) {}
+        fn close(&mut self) {}
+    }
+
+    #[test]
+    #[ignore = "compile-only LLVM IR instantiation"]
+    fn instantiate_by_buf_for_llvm_ir() {
+        let mut patch = PatchImpl { diffs: Vec::new() };
+        let _ = PatchReader::by_buf(std::hint::black_box(b"diff"), &mut patch);
+    }
+}
