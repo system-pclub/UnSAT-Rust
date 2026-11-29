@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "violations": [
+    {
+      "file": "src/instructions/control.rs",
+      "function": "instructions::control::rjump",
+      "unsafe_api": "std::ptr::const_ptr::<impl *const T>::offset",
+      "requirement": "If `count * size_of::<T>()` is nonzero, the entire half-open memory range between `self` and the result (`self..result` for nonnegative offsets and `result..self` for negative offsets) must be in bounds of the allocated object from which `self` is derived and must not wrap around the edge of the address space.",
+      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+    }
+  ],
+  "crate": "revm-interpreter-10.0.3",
+  "setting": "full",
+  "function": "instructions::control::rjump",
+  "callsite": {
+    "target_index": 49,
+    "id": "src-instructions-control-rs-14-48",
+    "llvm_id": "src-instructions-control-rs-14-48",
+    "path": "src/instructions/control.rs",
+    "line": 14,
+    "col": 48,
+    "caller": "instructions::control::rjump",
+    "unsafe_callee": "std::ptr::const_ptr::<impl *const T>::offset",
+    "unsafe_callee_path": "rust/library/core/src/ptr/const_ptr.rs",
+    "unsafe_callee_line_start": 420
+  },
+  "rule_id": "step2-core-rule-414",
+  "rule": "If `count * size_of::<T>()` is nonzero, the entire half-open memory range between `self` and the result (`self..result` for nonnegative offsets and `result..self` for negative offsets) must be in bounds of the allocated object from which `self` is derived and must not wrap around the edge of the address space.",
+  "dsl": "$2 * $1.$mem.pointee.size == 0 or ($1.$mem.pointee.allocation.exists and $4.$mem.pointee.allocation.exists and $1.$mem.pointee.allocation.id == $4.$mem.pointee.allocation.id and $1.$mem.pointee.allocation.start <= $1.$mem.pointee.start <= $1.$mem.pointee.allocation.end and $1.$mem.pointee.allocation.start <= $4.$mem.pointee.start <= $1.$mem.pointee.allocation.end and $4.$mem.pointee.start == $1.$mem.pointee.start + $2 * $1.$mem.pointee.size)",
+  "status": "violation",
+  "backend": "klee",
+  "classification": "unconfirmed_candidate",
+  "full_rerun_passed": false,
+  "execution": {
+    "duration_ms": 29771.0,
+    "duration_sec": 29.771,
+    "compose_duration_sec": 29.771,
+    "testcase_duration_sec": null,
+    "returncode": 0,
+    "timed_out": false,
+    "duration_scope": "compose_only"
+  },
+  "validation_status": {
+    "testcase": "error",
+    "rerun": "not-run"
+  },
+  "error": "testcase generation/build failed after 3 attempts:\nFailed to compile '/unsat-rust/crates_inj/revm-interpreter-10.0.3':\nstdout: \nstderr:    Compiling revm-interpreter v10.0.3 (/unsat-rust/crates_inj/revm-interpreter-10.0.3)\nerror[E0433]: failed to resolve: `crate` in paths can only be used in start position\n   --> src/instructions/control.rs:429:17\n    |\n429 |     use crate::{crate::gas::Gas, crate::instructions::control, crate::interpreter::Interpreter, DummyHost};\n    |                 ^^^^^ `crate` in paths can only be used in start position\n\nerror[E0433]: failed to resolve: `crate` in paths can only be used in start position\n   --> src/instructions/control.rs:429:34\n    |\n429 |     use crate::{crate::gas::Gas, crate::instructions::control, crate::interpreter::Interpreter, DummyHost};\n    |                                  ^^^^^ `crate` in paths can only be used in start position\n\nerror[E0433]: failed to resolve: `crate` in paths can only be used in start position\n   --> src/instructions/control.rs:429:64\n    |\n429 |     use crate::{crate::gas::Gas, crate::instructions::control, crate::interpreter::Interpreter, DummyHost};\n    |                                                                ^^^^^ `crate` in paths can only be used in start position\n\nwarning: extern crate `alloc` is unused in crate `revm_interpreter`\n  |\n  = help: remove the dependency or add `use alloc as _;` to the crate root\nnote: the lint level is defined here\n --> src/lib.rs:4:29\n  |\n4 | #![cfg_attr(not(test), warn(unused_crate_dependencies))]\n  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: extern crate `compiler_builtins` is unused in crate `revm_interpreter`\n  |\n  = help: remove the dependency or add `use compiler_builtins as _;` to the crate root\n\nwarning: extern crate `panic_abort` is unused in crate `revm_interpreter`\n  |\n  = help: remove the dependency or add `use panic_abort as _;` to the crate root\n\nwarning: extern crate `panic_unwind` is unused in crate `revm_interpreter`\n  |\n  = help: remove the dependency or add `use panic_unwind as _;` to the crate root\n\nwarning: extern crate `proc_macro` is unused in crate `revm_interpreter`\n  |\n  = help: remove the dependency or add `use proc_macro as _;` to the crate root\n\nwarning: unused macro definition: `debug_unreachable`\n --> src/macros.rs:1:14\n  |\n1 | macro_rules! debug_unreachable {\n  |              ^^^^^^^^^^^^^^^^^\n  |\n  = note: `#[warn(unused_macros)]` on by default\n\nwarning: unused macro definition: `assume`\n  --> src/macros.rs:11:14\n   |\n11 | macro_rules! assume {\n   |              ^^^^^^\n\nFor more information about this error, try `rustc --explain E0433`.\nwarning: `revm-interpreter` (lib) generated 7 warnings\nerror: could not compile `revm-interpreter` (lib) due to 3 previous errors; 7 warnings emitted\n\n\ncommand: ['cargo', 'build', '--lib', '--features', 'unsat-poc-src-instructions-control-rs-14-48-step2-core-rule-414-b3ba4160d5', '-Zbuild-std=std,panic_abort', '-Zbuild-std-features=std_detect_file_io,std_detect_dlsym_getauxval', '--target', 'x86_64-unknown-linux-gnu']\nreturncode: 101\n\n[stdout]\n\n[stderr]\n   Compiling revm-interpreter v10.0.3 (/unsat-rust/crates_inj/revm-interpreter-10.0.3)\nerror[E0433]: failed to resolve: `crate` in paths can only be used in start position\n   --> src/instructions/control.rs:429:17\n    |\n429 |     use crate::{crate::gas::Gas, crate::instructions::control, crate::interpreter::Interpreter, DummyHost};\n    |                 ^^^^^ `crate` in paths can only be used in start position\n\nerror[E0433]: failed to resolve: `crate` in paths can only be used in start position\n   --> src/instructions/control.rs:429:34\n    |\n429 |     use crate::{crate::gas::Gas, crate::instructions::control, crate::interpreter::Interpreter, DummyHost};\n    |                                  ^^^^^ `crate` in paths can only be used in start position\n\nerror[E0433]: failed to resolve: `crate` in paths can only be used in start position\n   --> src/instructions/control.rs:429:64\n    |\n429 |     use crate::{crate::gas::Gas, crate::instructions::control, crate::interpreter::Interpreter, DummyHost};\n    |                                                                ^^^^^ `crate` in paths can only be used in start position\n\nwarning: extern crate `alloc` is unused in crate `revm_interpreter`\n  |\n  = help: remove the dependency or add `use alloc as _;` to the crate root\nnote: the lint level is defined here\n --> src/lib.rs:4:29\n  |\n4 | #![cfg_attr(not(test), warn(unused_crate_dependencies))]\n  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: extern crate `compiler_builtins` is unused in crate `revm_interpreter`\n  |\n  = help: remove the dependency or add `use compiler_builtins as _;` to the crate root\n\nwarning: extern crate `panic_abort` is unused in crate `revm_interpreter`\n  |\n  = help: remove the dependency or add `use panic_abort as _;` to the crate root\n\nwarning: extern crate `panic_unwind` is unused in crate `revm_interpreter`\n  |\n  = help: remove the dependency or add `use panic_unwind as _;` to the crate root\n\nwarning: extern crate `proc_macro` is unused in crate `revm_interpreter`\n  |\n  = help: remove the dependency or add `use proc_macro as _;` to the crate root\n\nwarning: unused macro definition: `debug_unreachable`\n --> src/macros.rs:1:14\n  |\n1 | macro_rules! debug_unreachable {\n  |              ^^^^^^^^^^^^^^^^^\n  |\n  = note: `#[warn(unused_macros)]` on by default\n\nwarning: unused macro definition: `assume`\n  --> src/macros.rs:11:14\n   |\n11 | macro_rules! assume {\n   |              ^^^^^^\n\nFor more information about this error, try `rustc --explain E0433`.\nwarning: `revm-interpreter` (lib) generated 7 warnings\nerror: could not compile `revm-interpreter` (lib) due to 3 previous errors; 7 warnings emitted\n",
+  "evidence": {
+    "native_result": "/unsat-rust/eval/ruklee-full/revm-interpreter-10.0.3/src-instructions-control-rs-14-48/step2-core-rule-414/native-result.json",
+    "metadata": "/unsat-rust/crates/revm-interpreter-10.0.3.json",
+    "archive_index": "/unsat-rust/eval/ruklee-full/revm-interpreter-10.0.3/archive-index.json",
+    "compose_log": "/unsat-rust/eval/ruklee-full/revm-interpreter-10.0.3/src-instructions-control-rs-14-48/step2-core-rule-414/klee.log",
+    "control_chain": "/unsat-rust/eval/ruklee-full/revm-interpreter-10.0.3/src-instructions-control-rs-14-48/step2-core-rule-414/klee-control-chains.json",
+    "testcase_prompt": null,
+    "testcase_response": null,
+    "generation_request": null,
+    "generation_response": null,
+    "rerun_log": null
+  }
+}

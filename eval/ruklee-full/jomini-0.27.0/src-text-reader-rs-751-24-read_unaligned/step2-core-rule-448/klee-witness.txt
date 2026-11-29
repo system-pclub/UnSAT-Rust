@@ -1,0 +1,78 @@
+Target callsite id: src-text-reader-rs-751-24-read_unaligned
+
+Rule id: step2-core-rule-448
+
+Safety requirement of the target callee (violated): A pointer to an unaligned packed-struct field constructed using `&raw const` may be used with this method, provided it is valid for reads and points to a properly initialized value of type `T`.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $1.$mem.pointee.readable and $1.$mem.pointee.valid
+  $1 = self: * const T (argument)
+  $2 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  compose_vec_base1302 = 7417620258268994170 (8 bytes)
+  _ZN6jomini4text6reader18TokenReaderBuilder5build17h71e076526985c2ccE.arg1.buffer.buffer_len = 7233602040943389203 (8 bytes)
+  _ZN6jomini4text6reader20TokenReader$LT$R$GT$4read17ha7f62ff3e9c56e85E.arg0.discriminant = 0 (8 bytes)
+  _ZN6jomini4text6reader18TokenReaderBuilder5build17h71e076526985c2ccE.arg2.slice_data.virtual_base = 139196874342400 (8 bytes)
+  _ZN6jomini4text6reader18TokenReaderBuilder5build17h71e076526985c2ccE.arg3 = 0 (8 bytes)
+  _ZN6jomini4text6reader18TokenReaderBuilder5build17h71e076526985c2ccE.arg1.buffer.buffer.discriminant = 0 (8 bytes)
+  __klee_keep_ZN4text6reader18TokenReaderBuilder10buffer_lenE.arg2 = 7233602040943389203 (8 bytes)
+  _ZN6jomini4text6reader20TokenReader$LT$R$GT$10read_bytes17h21449e799b65393bE.arg2 = 65280 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `read` (including macro-generated wrappers). If an argument of the target caller cannot be built in safe code (e.g. a generic `M: Machine` instance whose constructor is unsafe), call the enclosing safe wrapper shown here instead (it is visible from the same module even when private):
+src/binary/de.rs:96
+```rust
+88:     type Error = Error;
+89: 
+90:     #[inline]
+91:     fn next_key_seed<K>(&mut self, seed: K) -> Result<Option<K::Value>, Self::Error>
+92:     where
+93:         K: DeserializeSeed<'de>,
+94:     {
+95:         loop {
+96:             match unsafe { self.de.read() }.reader.next() {
+97:                 Ok(Some(Token::Close)) => return Ok(None),
+98:                 Ok(Some(Token::Open)) => {
+```
+src/binary/de.rs:99
+```rust
+91:     fn next_key_seed<K>(&mut self, seed: K) -> Result<Option<K::Value>, Self::Error>
+92:     where
+93:         K: DeserializeSeed<'de>,
+94:     {
+95:         loop {
+96:             match unsafe { self.de.read() }.reader.next() {
+97:                 Ok(Some(Token::Close)) => return Ok(None),
+98:                 Ok(Some(Token::Open)) => {
+99:                     let _ = unsafe { self.de.read() }.reader.read();
+100:                 }
+101:                 Ok(Some(token)) => {
+```
+src/binary/de.rs:109
+```rust
+101:                 Ok(Some(token)) => {
+102:                     return seed
+103:                         .deserialize(BinaryReaderTokenDeserializer { de: self.de, token })
+104:                         .map(Some)
+105:                 }
+106:                 Ok(None) if self.root => return Ok(None),
+107:                 Ok(None) => {
+108:                     return Err(LexError::Eof
+109:                         .at(unsafe { self.de.read() }.reader.position())
+110:                         .into())
+111:                 }
+```
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg1.buffer.buffer_len = 7233602040943389203 (8 bytes)
+counterexample value: target call arg0.discriminant = 0 (8 bytes)
+counterexample value: target call arg2.slice_data.virtual_base = 139196874342400 (8 bytes)
+counterexample value: target call arg3 = 0 (8 bytes)
+counterexample value: target call arg1.buffer.buffer.discriminant = 0 (8 bytes)
+counterexample value: __klee_keeptarget call arg2 = 7233602040943389203 (8 bytes)
+counterexample value: target call arg2 = 65280 (8 bytes)

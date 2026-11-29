@@ -1,0 +1,22 @@
+Target callsite id: src-buffer-rs-24-13
+
+Rule id: step2-core-rule-476
+
+Safety requirement of the target callee (violated): `src` must be valid for reads of `count * size_of::<T>()` bytes. For a nonzero byte count, this requires a non-null pointer whose entire accessed range lies within the allocated object determined by its provenance; these conditions are necessary but not always sufficient for validity.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $3 * $1.$mem.pointee.size == 0 or ($1.$mem.pointee.start != 0 and $3 * $1.$mem.pointee.size <= $1.$mem.pointee.readable_size)
+  $1 = src: * const T (argument)
+  $2 = dst: * mut T (argument)
+  $3 = count: usize (argument)
+  $4 = T: type metadata (type_parameter)
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN6buffer13NetworkBuffer5drainE_src_buffer_rs_24_13.arg0.offset = 71776119061217280 (8 bytes)
+  __klee_target_ZN6buffer13NetworkBuffer5drainE_src_buffer_rs_24_13.arg1 = 0 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg0.offset = 71776119061217280 (8 bytes)
+counterexample value: target call arg1 = 0 (8 bytes)

@@ -1,0 +1,23 @@
+Target callsite id: src-capstone-rs-394-28
+
+Rule id: step2-core-rule-617
+
+Safety requirement of the target callee (violated): If count * size_of::<T>() is non-zero, the entire memory range between self and the resulting pointer must be within the bounds of the allocated object from which self is derived, and must not wrap around the edge of the address space.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.pointee.size == 0 or ($1.$mem.pointee.allocation.exists and $4.$mem.pointee.allocation.exists and $1.$mem.pointee.allocation.id == $4.$mem.pointee.allocation.id and $1.$mem.pointee.allocation.start <= $1.$mem.pointee.start <= $1.$mem.pointee.allocation.end and $1.$mem.pointee.allocation.start <= $4.$mem.pointee.start <= $1.$mem.pointee.allocation.end and $4.$mem.pointee.start == $1.$mem.pointee.start + $2 * $1.$mem.pointee.size)
+  $1 = self: * mut T (argument)
+  $2 = count: usize (argument)
+  $3 = T: type metadata (type_parameter)
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN8capstone8InstrBuf3getE_src_capstone_rs_394_28.arg2 = 5250953393370954080 (8 bytes)
+  __klee_keep_ZN8capstone8InstrBuf3newE.arg1 = 0 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+  __klee_call_arg1 = (ReadLSB w64 0 __klee_target_ZN8capstone8InstrBuf3getE_src_capstone_rs_394_28.arg2)
+  __klee_call_arg0 = (ReadLSB w64 0 __klee_keep_ZN8capstone8InstrBuf3newE.arg1)
+counterexample value: target call arg2 = 5250953393370954080 (8 bytes)
+counterexample value: __klee_keeptarget call arg1 = 0 (8 bytes)

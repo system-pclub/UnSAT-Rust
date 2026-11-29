@@ -1,0 +1,78 @@
+Target callsite id: src-binary-reader-rs-103-30
+
+Rule id: step2-core-rule-865
+
+Safety requirement of the target callee (violated): `data` must be valid for reads of `len * size_of::<T>()` bytes, where `len` is the number of elements of type `T`.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.pointee.size <= $1.$mem.pointee.readable_size
+  $1 = data: * const T (argument)
+  $2 = len: usize (argument)
+  $3 = 'a: lifetime metadata (lifetime_parameter)
+  $4 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  _ZN6jomini6binary6reader20TokenReader$LT$R$GT$10read_bytes17h64b08809f66d7c0bE.arg2 = 1878076120776048646 (8 bytes)
+  compose_vec_base5 = 7572391578092175360 (8 bytes)
+  _ZN6jomini6binary6reader18TokenReaderBuilder5build17h20babfb0ee3899c3E.arg1.buffer.buffer_len = 1840911450869071872 (8 bytes)
+  _ZN6jomini6binary6reader18TokenReaderBuilder5build17h20babfb0ee3899c3E.arg2.slice_data.virtual_base = 131798904324096 (8 bytes)
+  _ZN6jomini6binary6reader18TokenReaderBuilder5build17h20babfb0ee3899c3E.arg3 = 0 (8 bytes)
+  _ZN6jomini6binary6reader18TokenReaderBuilder5build17h20babfb0ee3899c3E.arg1.buffer.buffer.discriminant = 0 (8 bytes)
+  __klee_keep_ZN6binary6reader18TokenReaderBuilder10buffer_lenE.arg2 = 1840911450869071872 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `read_bytes` (including macro-generated wrappers). If an argument of the target caller cannot be built in safe code (e.g. a generic `M: Machine` instance whose constructor is unsafe), call the enclosing safe wrapper shown here instead (it is visible from the same module even when private):
+src/binary/lexer.rs:758
+```rust
+750:         Ok(result)
+751:     }
+752: 
+753:     /// Advance a given number of bytes and return them
+754:     ///
+755:     /// ```rust
+756:     /// use jomini::binary::{Lexer, LexError};
+757:     /// let mut lexer = Lexer::new(b"EU4bin");
+758:     /// assert_eq!(lexer.read_bytes(6), Ok(&b"EU4bin"[..]));
+759:     /// assert_eq!(lexer.read_bytes(1).unwrap_err().kind(), &LexError::Eof);
+760:     /// ```
+```
+src/binary/lexer.rs:759
+```rust
+751:     }
+752: 
+753:     /// Advance a given number of bytes and return them
+754:     ///
+755:     /// ```rust
+756:     /// use jomini::binary::{Lexer, LexError};
+757:     /// let mut lexer = Lexer::new(b"EU4bin");
+758:     /// assert_eq!(lexer.read_bytes(6), Ok(&b"EU4bin"[..]));
+759:     /// assert_eq!(lexer.read_bytes(1).unwrap_err().kind(), &LexError::Eof);
+760:     /// ```
+761:     #[inline]
+```
+src/binary/reader.rs:90
+```rust
+82: 
+83:     /// Advance a given number of bytes and return them.
+84:     ///
+85:     /// The internal buffer must be large enough to accomodate all bytes.
+86:     ///
+87:     /// ```rust
+88:     /// use jomini::binary::{TokenReader, LexError, ReaderErrorKind};
+89:     /// let mut reader = TokenReader::new(&b"EU4bin"[..]);
+90:     /// assert_eq!(reader.read_bytes(6).unwrap(), &b"EU4bin"[..]);
+91:     /// assert!(matches!(reader.read_bytes(1).unwrap_err().kind(), ReaderErrorKind::Lexer(LexError::Eof)));
+92:     /// ```
+```
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg2 = 1878076120776048646 (8 bytes)
+counterexample value: target call arg1.buffer.buffer_len = 1840911450869071872 (8 bytes)
+counterexample value: target call arg2.slice_data.virtual_base = 131798904324096 (8 bytes)
+counterexample value: target call arg3 = 0 (8 bytes)
+counterexample value: target call arg1.buffer.buffer.discriminant = 0 (8 bytes)
+counterexample value: __klee_keeptarget call arg2 = 1840911450869071872 (8 bytes)

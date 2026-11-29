@@ -1,0 +1,25 @@
+Target callsite id: src-lib-rs-37-13
+
+Rule id: step2-core-rule-429
+
+Safety requirement of the target callee (violated): If count * size_of::<T>() is nonzero, the entire memory range between self and the resulting pointer must be within the bounds of the allocated object from which self is derived, and must not wrap around the edge of the address space.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.pointee.size == 0 or ($1.$mem.pointee.allocation.exists and $4.$mem.pointee.allocation.exists and $1.$mem.pointee.allocation.id == $4.$mem.pointee.allocation.id and $1.$mem.pointee.allocation.start <= $1.$mem.pointee.start and $4.$mem.pointee.start == $1.$mem.pointee.start + $2 * $1.$mem.pointee.size and $4.$mem.pointee.start <= $1.$mem.pointee.allocation.end)
+  $1 = self: * const T (argument)
+  $2 = count: usize (argument)
+  $3 = T: type metadata (type_parameter)
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  _ZN17halo2curves_axiom8prefetch17h4d35412748fcb338E.arg2 = 128 (8 bytes)
+  _ZN17halo2curves_axiom8prefetch17h4d35412748fcb338E.arg0.slice_data.virtual_base = 140399070920704 (8 bytes)
+  _ZN17halo2curves_axiom8prefetch17h4d35412748fcb338E.arg1 = 0 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+  __klee_call_arg1 = (ReadLSB w64 0 _ZN17halo2curves_axiom8prefetch17h4d35412748fcb338E.arg2)
+  __klee_call_arg0 = (ReadLSB w64 0 _ZN17halo2curves_axiom8prefetch17h4d35412748fcb338E.arg0.slice_data.virtual_base)
+counterexample value: target call arg2 = 128 (8 bytes)
+counterexample value: target call arg0.slice_data.virtual_base = 140399070920704 (8 bytes)
+counterexample value: target call arg1 = 0 (8 bytes)

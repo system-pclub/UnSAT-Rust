@@ -1,0 +1,11 @@
+#[allow(missing_docs)]
+#[cfg(feature = "unsat-poc-src-util-rs-51-24-step2-supplement-1-0466a11efd")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_util_rs_51_24_step2_supplement_1_0466a11efd() {
+    let mut __unsat_rerun_sym_000 = 1u8;
+    klee_ext_bind::make_symbolic!(&mut __unsat_rerun_sym_000, "__unsat_rerun_sym_000");
+    let lhs = [__unsat_rerun_sym_000];
+    let rhs: [u8; 0] = [];
+    let _ = fixed_time_eq(&lhs, &rhs);
+}
+

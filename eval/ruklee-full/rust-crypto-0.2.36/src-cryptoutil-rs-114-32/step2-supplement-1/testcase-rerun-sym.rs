@@ -1,0 +1,11 @@
+#[allow(missing_docs)]
+#[cfg(feature = "unsat-poc-src-cryptoutil-rs-114-32-step2-supplement-1-f833badc83")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_cryptoutil_rs_114_32_step2_supplement_1_f833badc83() {
+    let mut __unsat_rerun_sym_000 = 0u64;
+    klee_ext_bind::make_symbolic!(&mut __unsat_rerun_sym_000, "__unsat_rerun_sym_000");
+    let mut dst = [__unsat_rerun_sym_000; 1];
+    let input: [u8; 0] = [];
+    crate::cryptoutil::read_u64v_le(&mut dst[..], &input[..]);
+}
+

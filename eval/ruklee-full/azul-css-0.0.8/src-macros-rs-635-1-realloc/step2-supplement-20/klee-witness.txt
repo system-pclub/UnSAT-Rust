@@ -1,0 +1,84 @@
+Target callsite id: src-macros-rs-635-1-realloc
+
+Rule id: step2-supplement-20
+
+Safety requirement of the target callee (violated): `layout` must be the same layout that was used to allocate the memory block pointed to by `ptr` (alloc:rule-951, previously unexpressible: the allocation request is now retained as allocation.minimum_size/requested_align). Checked when `ptr` has an allocation record; a pointer without one is covered by the provenance rule.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  not $1.$mem.pointee.allocation.exists or ($2.size == $1.$mem.pointee.allocation.minimum_size and $2.align == $1.$mem.pointee.allocation.requested_align)
+  $1 = ptr: * mut u8 (argument)
+  $2 = layout: core::alloc::layout::Layout (argument)
+  $3 = new_size: usize (argument)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  _ZN8azul_css3css17CssDeclarationVec16from_const_slice17h512ac489d2ba5f0fE.arg1.slice_data.virtual_base = 127549678060296 (8 bytes)
+  _ZN8azul_css3css17CssDeclarationVec16from_const_slice17h512ac489d2ba5f0fE.arg2 = 17 (8 bytes)
+  extdsl_alloc_request_size_m_14328962865982306870 = 0 (8 bytes)
+  extdsl_alloc_request_size_55993 = 0 (8 bytes)
+  extdsl_alloc_request_size_55992 = 0 (8 bytes)
+  extdsl_alloc_request_size_60704 = 0 (8 bytes)
+  extdsl_alloc_request_align_m_14328962865982306870 = 0 (8 bytes)
+  extdsl_alloc_request_align_55993 = 0 (8 bytes)
+  extdsl_alloc_request_align_55992 = 0 (8 bytes)
+  extdsl_alloc_request_align_60704 = 0 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `push` (including macro-generated wrappers). If an argument of the target caller cannot be built in safe code (e.g. a generic `M: Machine` instance whose constructor is unsafe), call the enclosing safe wrapper shown here instead (it is visible from the same module even when private):
+src/corety.rs:336
+```rust
+328:     /// The caller is responsible for freeing this memory.
+329:     ///
+330:     /// Use this when you need to pass a string to C code that expects `const char*`.
+331:     #[inline]
+332:     pub fn to_c_str(&self) -> U8Vec {
+333:         let bytes = self.as_bytes();
+334:         let mut result = Vec::with_capacity(bytes.len() + 1);
+335:         result.extend_from_slice(bytes);
+336:         result.push(0); // null terminator
+337:         U8Vec::from_vec(result)
+338:     }
+```
+src/corety.rs:742
+```rust
+734:                 let remaining: &mut usize = &mut *self.inner.current_remaining.get();
+735: 
+736:                 // Oversized strings get their own dedicated chunk so we
+737:                 // don't waste the tail of the current chunk.
+738:                 if len > Self::CHUNK_SIZE / 2 {
+739:                     let mut v = Vec::with_capacity(len);
+740:                     v.extend_from_slice(bytes);
+741:                     let p = v.as_ptr();
+742:                     chunks.push(v);
+743:                     p
+744:                 } else {
+```
+src/corety.rs:746
+```rust
+738:                 if len > Self::CHUNK_SIZE / 2 {
+739:                     let mut v = Vec::with_capacity(len);
+740:                     v.extend_from_slice(bytes);
+741:                     let p = v.as_ptr();
+742:                     chunks.push(v);
+743:                     p
+744:                 } else {
+745:                     if *remaining < len {
+746:                         chunks.push(Vec::with_capacity(Self::CHUNK_SIZE));
+747:                         *remaining = Self::CHUNK_SIZE;
+748:                     }
+```
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg1.slice_data.virtual_base = 127549678060296 (8 bytes)
+counterexample value: target call arg2 = 17 (8 bytes)
+counterexample value: extdsl_alloc_request_size_m_14328962865982306870 = 0 (8 bytes)
+counterexample value: extdsl_alloc_request_size_55993 = 0 (8 bytes)
+counterexample value: extdsl_alloc_request_size_55992 = 0 (8 bytes)
+counterexample value: extdsl_alloc_request_size_60704 = 0 (8 bytes)
+counterexample value: extdsl_alloc_request_align_m_14328962865982306870 = 0 (8 bytes)
+counterexample value: extdsl_alloc_request_align_55993 = 0 (8 bytes)
+counterexample value: extdsl_alloc_request_align_55992 = 0 (8 bytes)
+counterexample value: extdsl_alloc_request_align_60704 = 0 (8 bytes)

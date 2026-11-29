@@ -1,0 +1,41 @@
+Target callsite id: src-source-allocator-rs-97-31
+
+Rule id: step2-supplement-13
+
+Safety requirement of the target callee (violated): `align` must be a non-zero power of two and `size`, rounded up to the nearest multiple of `align`, must not exceed `isize::MAX` (the preconditions of `Layout::from_size_align`, which step1 extracted no rule from).
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 in [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 4194304, 8388608, 16777216, 33554432, 67108864, 134217728, 268435456, 536870912, 1073741824, 2147483648, 4294967296, 8589934592, 17179869184, 34359738368, 68719476736, 137438953472, 274877906944, 549755813888, 1099511627776, 2199023255552, 4398046511104, 8796093022208, 17592186044416, 35184372088832, 70368744177664, 140737488355328, 281474976710656, 562949953421312, 1125899906842624, 2251799813685248, 4503599627370496, 9007199254740992, 18014398509481984, 36028797018963968, 72057594037927936, 144115188075855872, 288230376151711744, 576460752303423488, 1152921504606846976, 2305843009213693952, 4611686018427387904, 9223372036854775808] and ($1 + $2 - 1) // $2 * $2 <= 9223372036854775807
+  $1 = size: usize (argument)
+  $2 = align: usize (argument)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  _ZN90_$LT$talc..source..allocator..AllocatorSource$LT$A$GT$$u20$as$u20$talc..source..Source$GT$7acquire17hb30bb693453f7226E.arg2.__0.raw = 9223372036854776224 (8 bytes)
+  _ZN90_$LT$talc..source..allocator..AllocatorSource$LT$A$GT$$u20$as$u20$talc..source..Source$GT$7acquire17hb30bb693453f7226E.arg1 = 18446744073709551104 (8 bytes)
+  _ZN4talc4cell21TalcCell$LT$S$C$B$GT$10into_inner17hbd26b72bb239f820E.arg1.cell.value.avails[0] = 1 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `acquire` (including macro-generated wrappers). If an argument of the target caller cannot be built in safe code (e.g. a generic `M: Machine` instance whose constructor is unsafe), call the enclosing safe wrapper shown here instead (it is visible from the same module even when private):
+src/base/mod.rs:243
+```rust
+235:     ///
+236:     /// # Safety
+237:     /// `layout.size()` must be nonzero.
+238:     pub unsafe fn allocate(&mut self, layout: Layout) -> Option<NonNull<u8>> {
+239:         loop {
+240:             if let Some(alloc) = self.try_allocate(layout) {
+241:                 return Some(alloc);
+242:             } else {
+243:                 S::acquire(self, layout).ok()?;
+244:             }
+245:         }
+```
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg2.__0.raw = 9223372036854776224 (8 bytes)
+counterexample value: target call arg1 = 18446744073709551104 (8 bytes)
+counterexample value: target call arg1.cell.value.avails[0] = 1 (8 bytes)

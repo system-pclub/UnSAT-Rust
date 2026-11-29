@@ -1,0 +1,79 @@
+Target callsite id: src-macros-rs-78-1-realloc-78-1
+
+Rule id: step2-supplement-20
+
+Safety requirement of the target callee (violated): `layout` must be the same layout that was used to allocate the memory block pointed to by `ptr` (alloc:rule-951, previously unexpressible: the allocation request is now retained as allocation.minimum_size/requested_align). Checked when `ptr` has an allocation record; a pointer without one is covered by the provenance rule.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  not $1.$mem.pointee.allocation.exists or ($2.size == $1.$mem.pointee.allocation.minimum_size and $2.align == $1.$mem.pointee.allocation.requested_align)
+  $1 = ptr: * mut u8 (argument)
+  $2 = layout: core::alloc::layout::Layout (argument)
+  $3 = new_size: usize (argument)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  compose_vec_base2 = 634087718579582930 (8 bytes)
+  _ZN8azul_css5props6layout10dimensions14CalcAstItemVec13with_capacity17hfc90b5b2b1b923f8E.arg1 = 51040814836176215 (8 bytes)
+  extdsl_alloc_request_size_m_11658747100468509431 = 0 (8 bytes)
+  extdsl_alloc_request_size_55992 = 0 (8 bytes)
+  extdsl_alloc_request_size_56936 = 0 (8 bytes)
+  extdsl_alloc_request_align_m_11658747100468509431 = 0 (8 bytes)
+  extdsl_alloc_request_align_55992 = 0 (8 bytes)
+  extdsl_alloc_request_align_56936 = 0 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `reserve` (including macro-generated wrappers). If an argument of the target caller cannot be built in safe code (e.g. a generic `M: Machine` instance whose constructor is unsafe), call the enclosing safe wrapper shown here instead (it is visible from the same module even when private):
+src/corety.rs:872
+```rust
+864: mod unsat_ir_instantiations {
+865:     use super::*;
+866: 
+867:     #[test]
+868:     #[ignore = "compile-only LLVM IR instantiation"]
+869:     fn instantiate_impl_vec_mut_for_llvm_ir() {
+870:         let mut v = U8Vec::from_const_slice(&[1, 2]);
+871:         let _ = v.as_mut();
+872:         v.reserve(std::hint::black_box(1));
+873:         v.push(std::hint::black_box(3));
+874:     }
+```
+src/macros.rs:476
+```rust
+468:             pub fn insert(&mut self, index: usize, element: $struct_type) {
+469:                 let len = self.len();
+470:                 if index > len {
+471:                     return;
+472:                 }
+473: 
+474:                 // space for the new element
+475:                 if len == self.capacity() {
+476:                     self.reserve(1);
+477:                 }
+478: 
+```
+src/macros.rs:654
+```rust
+646:             pub fn reserve(&mut self, additional: usize) {
+647:                 self.buf_reserve(self.len, additional);
+648:             }
+649: 
+650:             /// Appends elements to `Self` from other buffer.
+651:             #[inline]
+652:             unsafe fn append_elements(&mut self, other: *const [$struct_type]) {
+653:                 let count = (&(*other)).len();
+654:                 self.reserve(count);
+655:                 let len = self.len();
+656:                 core::ptr::copy_nonoverlapping(
+```
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg1 = 51040814836176215 (8 bytes)
+counterexample value: extdsl_alloc_request_size_m_11658747100468509431 = 0 (8 bytes)
+counterexample value: extdsl_alloc_request_size_55992 = 0 (8 bytes)
+counterexample value: extdsl_alloc_request_size_56936 = 0 (8 bytes)
+counterexample value: extdsl_alloc_request_align_m_11658747100468509431 = 0 (8 bytes)
+counterexample value: extdsl_alloc_request_align_55992 = 0 (8 bytes)
+counterexample value: extdsl_alloc_request_align_56936 = 0 (8 bytes)
