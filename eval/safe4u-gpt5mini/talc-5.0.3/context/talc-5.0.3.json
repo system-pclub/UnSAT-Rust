@@ -1,0 +1,260 @@
+[
+  {
+    "sample_label": "talc-5.0.3/src/ptr_utils.rs/nonnull_slice_from_raw_parts/10",
+    "repo_name": "talc-5.0.3",
+    "relative_file": "src/ptr_utils.rs",
+    "start_line": 10,
+    "end_line": 13,
+    "start_byte": 188,
+    "end_byte": 439,
+    "name": "nonnull_slice_from_raw_parts",
+    "raw_code": "pub fn nonnull_slice_from_raw_parts(nn: NonNull<u8>, len: usize) -> NonNull<[u8]> {\n    // SAFETY: if `nn` is non-null, then the resulting slice is non-null\n    unsafe { NonNull::new_unchecked(core::ptr::slice_from_raw_parts_mut(nn.as_ptr(), len)) }\n}",
+    "code_with_hints": "pub fn nonnull_slice_from_raw_parts(nn: NonNull<u8>, len: usize) -> NonNull<[u8]> {\n    // SAFETY: if `nn` is non-null, then the resulting slice is non-null\n    unsafe { NonNull::new_unchecked(ptr: core::ptr::slice_from_raw_parts_mut(data: nn.as_ptr(), len)) }\n}",
+    "code_with_type": "pub fn nonnull_slice_from_raw_parts(nn: NonNull<u8>, len: usize) -> NonNull<[u8]> {\n    // SAFETY: if `nn` is non-null, then the resulting slice is non-null\n    unsafe { NonNull::new_unchecked(core::ptr::slice_from_raw_parts_mut(nn.as_ptr(), len)) }\n}",
+    "code_with_param": "pub fn nonnull_slice_from_raw_parts(nn: NonNull<u8>, len: usize) -> NonNull<[u8]> {\n    // SAFETY: if `nn` is non-null, then the resulting slice is non-null\n    unsafe { NonNull::new_unchecked(ptr: core::ptr::slice_from_raw_parts_mut(data: nn.as_ptr(), len)) }\n}",
+    "params": [
+      "nn",
+      "len"
+    ],
+    "return_type": "NonNull<[u8]>",
+    "comment": "",
+    "attributes": "#[inline]\n",
+    "detail_info": [
+      {
+        "src_mod": "non_null",
+        "name": "NonNull",
+        "item_type": "struct",
+        "offset_in_fn": 40,
+        "declaration": "NonNull<T: ?Sized> {\n    // Remember to use `.as_ptr()` instead of `.pointer`, as field projecting to\n    // this is banned by <https://github.com/rust-lang/compiler-team/issues/807>.\n    pointer: *const T,\n}",
+        "documentation": "`*mut T` but non-zero and [covariant].\n\nThis is often the correct thing to use when building data structures using\nraw pointers, but is ultimately more dangerous to use because of its additional\nproperties. If you're not sure if you should use `NonNull<T>`, just use `*mut T`!\n\nUnlike `*mut T`, the pointer must always be non-null, even if the pointer\nis never dereferenced. This is so that enums may use this forbidden value\nas a discriminant -- `Option<NonNull<T>>` has the same size as `*mut T`.\nHowever the pointer may still dangle if it isn't dereferenced.\n\nUnlike `*mut T`, `NonNull<T>` was chosen to be covariant over `T`. This makes it\npossible to use `NonNull<T>` when building covariant types, but introduces the\nrisk of unsoundness if used in a type that shouldn't actually be covariant.\n(The opposite choice was made for `*mut T` even though technically the unsoundness\ncould only be caused by calling unsafe functions.)\n\nCovariance is correct for most safe abstractions, such as `Box`, `Rc`, `Arc`, `Vec`,\nand `LinkedList`. This is the case because they provide a public API that follows the\nnormal shared XOR mutable rules of Rust.\n\nIf your type cannot safely be covariant, you must ensure it contains some\nadditional field to provide invariance. Often this field will be a [`PhantomData`]\ntype like `PhantomData<Cell<T>>` or `PhantomData<&'a mut T>`.\n\nNotice that `NonNull<T>` has a `From` instance for `&T`. However, this does\nnot change the fact that mutating through a (pointer derived from a) shared\nreference is undefined behavior unless the mutation happens inside an\n[`UnsafeCell<T>`]. The same goes for creating a mutable reference from a shared\nreference. When using this `From` instance without an `UnsafeCell<T>`,\nit is your responsibility to ensure that `as_mut` is never called, and `as_ptr`\nis never used for mutation.\n\n# Representation\n\nThanks to the [null pointer optimization],\n`NonNull<T>` and `Option<NonNull<T>>`\nare guaranteed to have the same size and alignment:\n\n```\n# use std::mem::{size_of, align_of};\nuse std::ptr::NonNull;\n\nassert_eq!(size_of::<NonNull<i16>>(), size_of::<Option<NonNull<i16>>>());\nassert_eq!(align_of::<NonNull<i16>>(), align_of::<Option<NonNull<i16>>>());\n\nassert_eq!(size_of::<NonNull<str>>(), size_of::<Option<NonNull<str>>>());\nassert_eq!(align_of::<NonNull<str>>(), align_of::<Option<NonNull<str>>>());\n```\n\n[covariant]: https://doc.rust-lang.org/reference/subtyping.html\n[`PhantomData`]: crate::marker::PhantomData\n[`UnsafeCell<T>`]: crate::cell::UnsafeCell\n[null pointer optimization]: crate::option#representation"
+      },
+      {
+        "src_mod": "",
+        "name": "new_unchecked",
+        "item_type": "function",
+        "offset_in_fn": 179,
+        "declaration": "pub const unsafe fn new_unchecked(ptr: *mut T) -> Self",
+        "documentation": "Creates a new `NonNull`.\n\n# Safety\n\n`ptr` must be non-null.\n\n# Examples\n\n```\nuse std::ptr::NonNull;\n\nlet mut x = 0u32;\nlet ptr = unsafe { NonNull::new_unchecked(&mut x as *mut _) };\n```\n\n*Incorrect* usage of this function:\n\n```rust,no_run\nuse std::ptr::NonNull;\n\n// NEVER DO THAT!!! This is undefined behavior. ⚠️\nlet ptr = unsafe { NonNull::<u32>::new_unchecked(std::ptr::null_mut()) };\n```"
+      },
+      {
+        "src_mod": "ptr",
+        "name": "slice_from_raw_parts_mut",
+        "item_type": "function",
+        "offset_in_fn": 204,
+        "declaration": "pub const fn slice_from_raw_parts_mut<T>(data: *mut T, len: usize) -> *mut [T]",
+        "documentation": "Forms a raw mutable slice from a pointer and a length.\n\nThe `len` argument is the number of **elements**, not the number of bytes.\n\nPerforms the same functionality as [`slice_from_raw_parts`], except that a\nraw mutable slice is returned, as opposed to a raw immutable slice.\n\nThis function is safe, but actually using the return value is unsafe.\nSee the documentation of [`slice::from_raw_parts_mut`] for slice safety requirements.\n\n[`slice::from_raw_parts_mut`]: crate::slice::from_raw_parts_mut\n\n# Examples\n\n```rust\nuse std::ptr;\n\nlet x = &mut [5, 6, 7];\nlet raw_pointer = x.as_mut_ptr();\nlet slice = ptr::slice_from_raw_parts_mut(raw_pointer, 3);\n\nunsafe {\n    (*slice)[2] = 99; // assign a value at an index in the slice\n};\n\nassert_eq!(unsafe { &*slice }[2], 99);\n```\n\nYou must ensure that the pointer is valid and not null before dereferencing\nthe raw slice. A slice reference must never have a null pointer, even if it's empty.\n\n```rust,should_panic\nuse std::ptr;\nlet danger: *mut [u8] = ptr::slice_from_raw_parts_mut(ptr::null_mut(), 0);\nunsafe {\n    danger.as_mut().expect(\"references must not be null\");\n}\n```"
+      }
+    ],
+    "self_info": {
+      "src_mod": "",
+      "name": "",
+      "item_type": "",
+      "offset_in_fn": 0,
+      "declaration": "",
+      "documentation": ""
+    }
+  },
+  {
+    "sample_label": "talc-5.0.3/src/cell.rs/replace_source/141",
+    "repo_name": "talc-5.0.3",
+    "relative_file": "src/cell.rs",
+    "start_line": 141,
+    "end_line": 146,
+    "start_byte": 4834,
+    "end_byte": 5035,
+    "name": "replace_source",
+    "raw_code": "pub fn replace_source(&self, source: S) -> S {\n        unsafe {\n            // SAFETY: See `Self::borrow`'s safety docs\n            core::mem::replace(&mut self.borrow().source, source)\n        }\n    }",
+    "code_with_hints": "pub fn replace_source(&self, source: S) -> S {\n        unsafe {\n            // SAFETY: See `Self::borrow`'s safety docs\n            core::mem::replace(dest: &mut self.borrow().source, src: source)\n        }\n    }",
+    "code_with_type": "pub fn replace_source(&self, source: S) -> S {\n        unsafe {\n            // SAFETY: See `Self::borrow`'s safety docs\n            core::mem::replace(&mut self.borrow().source, source)\n        }\n    }",
+    "code_with_param": "pub fn replace_source(&self, source: S) -> S {\n        unsafe {\n            // SAFETY: See `Self::borrow`'s safety docs\n            core::mem::replace(dest: &mut self.borrow().source, src: source)\n        }\n    }",
+    "params": [
+      "self",
+      "source"
+    ],
+    "return_type": "S",
+    "comment": "/// Swaps out the source for another.\n///\n/// If you just want to clone the source, see [`TalcCell::clone_source`].\n",
+    "attributes": "#[inline]\n#[track_caller]\n",
+    "detail_info": [
+      {
+        "src_mod": "",
+        "name": "S",
+        "item_type": "type_param",
+        "offset_in_fn": 37,
+        "declaration": "",
+        "documentation": ""
+      },
+      {
+        "src_mod": "mem",
+        "name": "replace",
+        "item_type": "function",
+        "offset_in_fn": 143,
+        "declaration": "pub const fn replace<T>(dest: &mut T, src: T) -> T",
+        "documentation": "Moves `src` into the referenced `dest`, returning the previous `dest` value.\n\nNeither value is dropped.\n\n* If you want to replace the values of two variables, see [`swap`].\n* If you want to replace with a default value, see [`take`].\n\n# Examples\n\nA simple example:\n\n```\nuse std::mem;\n\nlet mut v: Vec<i32> = vec![1, 2];\n\nlet old_v = mem::replace(&mut v, vec![3, 4, 5]);\nassert_eq!(vec![1, 2], old_v);\nassert_eq!(vec![3, 4, 5], v);\n```\n\n`replace` allows consumption of a struct field by replacing it with another value.\nWithout `replace` you can run into issues like these:\n\n```compile_fail,E0507\nstruct Buffer<T> { buf: Vec<T> }\n\nimpl<T> Buffer<T> {\n    fn replace_index(&mut self, i: usize, v: T) -> T {\n        // error: cannot move out of dereference of `&mut`-pointer\n        let t = self.buf[i];\n        self.buf[i] = v;\n        t\n    }\n}\n```\n\nNote that `T` does not necessarily implement [`Clone`], so we can't even clone `self.buf[i]` to\navoid the move. But `replace` can be used to disassociate the original value at that index from\n`self`, allowing it to be returned:\n\n```\n# #![allow(dead_code)]\nuse std::mem;\n\n# struct Buffer<T> { buf: Vec<T> }\nimpl<T> Buffer<T> {\n    fn replace_index(&mut self, i: usize, v: T) -> T {\n        mem::replace(&mut self.buf[i], v)\n    }\n}\n\nlet mut buffer = Buffer { buf: vec![0, 1] };\nassert_eq!(buffer.buf[0], 0);\n\nassert_eq!(buffer.replace_index(0, 2), 0);\nassert_eq!(buffer.buf[0], 2);\n```"
+      }
+    ],
+    "self_info": {
+      "src_mod": "cell",
+      "name": "TalcCell",
+      "item_type": "struct",
+      "offset_in_fn": 23,
+      "declaration": "TalcCell<S: Source, B: Binning> {\n    cell: UnsafeCell<Talc<S, B>>,\n\n    #[cfg(debug_assertions)]\n    borrowed_at: core::cell::Cell<Option<&'static core::panic::Location<'static>>>,\n}",
+      "documentation": "[`TalcCell`] implements [`GlobalAlloc`] and [`Allocator`]\nwithout locking, but is [`!Sync`](Sync).\n\nThis type has similar semantics to a [`Cell`](core::cell::Cell).\n\n# Example\n```rust\n# #![cfg_attr(feature = \"nightly\", feature(allocator_api))]\n# extern crate allocator_api2;\n# extern crate talc;\n\nuse allocator_api2::alloc::{Allocator, Layout};\nuse allocator_api2::vec::Vec;\nuse talc::{TalcCell, source::*};\n\nstatic mut HEAP: [u8; 2048] = [0; 2048];\n\nlet talc = TalcCell::new(unsafe { Claim::array(&raw mut HEAP) });\n\nlet mut my_vec = Vec::<u32, _>::with_capacity_in(42, &talc);\nmy_vec.push(123);\n```\n\n# Safety\n[`TalcCell`]'s API does not expose references to the inner [`Talc`] within\nan [`UnsafeCell`] and is `!Sync`, so it's safe to mutate the inner data\nthrough a shared reference.\n\nThere is an exception to this; a reference to the inner [`Talc`] is exposed to\nsources. [`Source`] is thus an unsafe trait to implement, and the\nimplementation must uphold that they don't use the\n[`TalcCell`]/[`TalcLock`](crate::sync::TalcLock) directly or indirectly\n(e.g. calling `dbg!` in [`Source::resize`] when [`TalcLock`](crate::sync::TalcLock) is the global allocator)\nin the implementation.\nThis requirement is not unique to [`TalcCell`].\nIf [`TalcLock`](crate::sync::TalcLock) is used in the source impl, it'll deadlock.\n\nTo help catch bad [`Source`] implementations, [`TalcCell`] tracks\nborrows when `debug_assertions` are enabled, similar to a\n[`RefCell`](core::cell::RefCell)."
+    }
+  },
+  {
+    "sample_label": "talc-5.0.3/src/cell.rs/counters/152",
+    "repo_name": "talc-5.0.3",
+    "relative_file": "src/cell.rs",
+    "start_line": 152,
+    "end_line": 157,
+    "start_byte": 5156,
+    "end_byte": 5339,
+    "name": "counters",
+    "raw_code": "pub fn counters(&self) -> crate::base::Counters {\n        unsafe {\n            // SAFETY: See `Self::borrow`'s safety docs\n            self.borrow().counters().clone()\n        }\n    }",
+    "code_with_hints": "pub fn counters(&self) -> crate::base::Counters {\n        unsafe {\n            // SAFETY: See `Self::borrow`'s safety docs\n            self.borrow().counters().clone()\n        }\n    }",
+    "code_with_type": "pub fn counters(&self) -> crate::base::Counters {\n        unsafe {\n            // SAFETY: See `Self::borrow`'s safety docs\n            self.borrow().counters().clone()\n        }\n    }",
+    "code_with_param": "pub fn counters(&self) -> crate::base::Counters {\n        unsafe {\n            // SAFETY: See `Self::borrow`'s safety docs\n            self.borrow().counters().clone()\n        }\n    }",
+    "params": [
+      "self"
+    ],
+    "return_type": "crate::base::Counters",
+    "comment": "/// Obtain the inner allocation statistics.\n",
+    "attributes": "#[cfg(feature = \"counters\")]\n#[inline]\n#[track_caller]\n",
+    "detail_info": [],
+    "self_info": {
+      "src_mod": "",
+      "name": "",
+      "item_type": "",
+      "offset_in_fn": 0,
+      "declaration": "",
+      "documentation": ""
+    }
+  },
+  {
+    "sample_label": "talc-5.0.3/src/cell.rs/clone_source/209",
+    "repo_name": "talc-5.0.3",
+    "relative_file": "src/cell.rs",
+    "start_line": 209,
+    "end_line": 214,
+    "start_byte": 7227,
+    "end_byte": 7390,
+    "name": "clone_source",
+    "raw_code": "pub fn clone_source(&self) -> S {\n        unsafe {\n            // SAFETY: See `Self::borrow`'s safety docs\n            self.borrow().source.clone()\n        }\n    }",
+    "code_with_hints": "pub fn clone_source(&self) -> S {\n        unsafe {\n            // SAFETY: See `Self::borrow`'s safety docs\n            self.borrow().source.clone()\n        }\n    }",
+    "code_with_type": "pub fn clone_source(&self) -> S {\n        unsafe {\n            // SAFETY: See `Self::borrow`'s safety docs\n            self.borrow().source.clone()\n        }\n    }",
+    "code_with_param": "pub fn clone_source(&self) -> S {\n        unsafe {\n            // SAFETY: See `Self::borrow`'s safety docs\n            self.borrow().source.clone()\n        }\n    }",
+    "params": [
+      "self"
+    ],
+    "return_type": "S",
+    "comment": "/// Returns a clone of [`Talc`]'s source.\n///\n/// To set the source instead, use [`TalcCell::replace_source`].\n",
+    "attributes": "#[inline]\n#[track_caller]\n",
+    "detail_info": [
+      {
+        "src_mod": "",
+        "name": "S",
+        "item_type": "type_param",
+        "offset_in_fn": 30,
+        "declaration": "",
+        "documentation": ""
+      }
+    ],
+    "self_info": {
+      "src_mod": "cell",
+      "name": "TalcCell",
+      "item_type": "struct",
+      "offset_in_fn": 21,
+      "declaration": "TalcCell<S: Source, B: Binning> {\n    cell: UnsafeCell<Talc<S, B>>,\n\n    #[cfg(debug_assertions)]\n    borrowed_at: core::cell::Cell<Option<&'static core::panic::Location<'static>>>,\n}",
+      "documentation": "[`TalcCell`] implements [`GlobalAlloc`] and [`Allocator`]\nwithout locking, but is [`!Sync`](Sync).\n\nThis type has similar semantics to a [`Cell`](core::cell::Cell).\n\n# Example\n```rust\n# #![cfg_attr(feature = \"nightly\", feature(allocator_api))]\n# extern crate allocator_api2;\n# extern crate talc;\n\nuse allocator_api2::alloc::{Allocator, Layout};\nuse allocator_api2::vec::Vec;\nuse talc::{TalcCell, source::*};\n\nstatic mut HEAP: [u8; 2048] = [0; 2048];\n\nlet talc = TalcCell::new(unsafe { Claim::array(&raw mut HEAP) });\n\nlet mut my_vec = Vec::<u32, _>::with_capacity_in(42, &talc);\nmy_vec.push(123);\n```\n\n# Safety\n[`TalcCell`]'s API does not expose references to the inner [`Talc`] within\nan [`UnsafeCell`] and is `!Sync`, so it's safe to mutate the inner data\nthrough a shared reference.\n\nThere is an exception to this; a reference to the inner [`Talc`] is exposed to\nsources. [`Source`] is thus an unsafe trait to implement, and the\nimplementation must uphold that they don't use the\n[`TalcCell`]/[`TalcLock`](crate::sync::TalcLock) directly or indirectly\n(e.g. calling `dbg!` in [`Source::resize`] when [`TalcLock`](crate::sync::TalcLock) is the global allocator)\nin the implementation.\nThis requirement is not unique to [`TalcCell`].\nIf [`TalcLock`](crate::sync::TalcLock) is used in the source impl, it'll deadlock.\n\nTo help catch bad [`Source`] implementations, [`TalcCell`] tracks\nborrows when `debug_assertions` are enabled, similar to a\n[`RefCell`](core::cell::RefCell)."
+    }
+  },
+  {
+    "sample_label": "talc-5.0.3/src/lib.rs/min_first_heap_layout/83",
+    "repo_name": "talc-5.0.3",
+    "relative_file": "src/lib.rs",
+    "start_line": 83,
+    "end_line": 94,
+    "start_byte": 2640,
+    "end_byte": 3016,
+    "name": "min_first_heap_layout",
+    "raw_code": "pub const fn min_first_heap_layout<B: base::binning::Binning>() -> ::core::alloc::Layout {\n    let size = B::BIN_COUNT as usize * core::mem::size_of::<usize>();\n\n    let max_overhead = crate::base::CHUNK_UNIT;\n\n    unsafe {\n        ::core::alloc::Layout::from_size_align_unchecked(\n            size + max_overhead,\n            core::mem::align_of::<usize>(),\n        )\n    }\n}",
+    "code_with_hints": "pub const fn min_first_heap_layout<B: base::binning::Binning>() -> ::core::alloc::Layout {\n    let size: usize = B::BIN_COUNT as usize * core::mem::size_of::<usize>();\n\n    let max_overhead: usize = crate::base::CHUNK_UNIT;\n\n    unsafe {\n        ::core::alloc::Layout::from_size_align_unchecked(\n            size: size + max_overhead,\n            align: core::mem::align_of::<usize>(),\n        )\n    }\n}",
+    "code_with_type": "pub const fn min_first_heap_layout<B: base::binning::Binning>() -> ::core::alloc::Layout {\n    let size: usize = B::BIN_COUNT as usize * core::mem::size_of::<usize>();\n\n    let max_overhead: usize = crate::base::CHUNK_UNIT;\n\n    unsafe {\n        ::core::alloc::Layout::from_size_align_unchecked(\n            size + max_overhead,\n            core::mem::align_of::<usize>(),\n        )\n    }\n}",
+    "code_with_param": "pub const fn min_first_heap_layout<B: base::binning::Binning>() -> ::core::alloc::Layout {\n    let size = B::BIN_COUNT as usize * core::mem::size_of::<usize>();\n\n    let max_overhead = crate::base::CHUNK_UNIT;\n\n    unsafe {\n        ::core::alloc::Layout::from_size_align_unchecked(\n            size: size + max_overhead,\n            align: core::mem::align_of::<usize>(),\n        )\n    }\n}",
+    "params": [],
+    "return_type": "::core::alloc::Layout",
+    "comment": "/// [`Talc`](base::Talc) can always successfully perform the first claim\n/// if the provided `base` and `size` fit the returned\n/// [`Layout`](::core::alloc::Layout).\n///\n/// # Example\n///\n/// ```rust\n/// # extern crate talc;\n/// use talc::{*, source::Manual};\n///\n/// let talc = TalcCell::new(Manual);\n/// let heap_layout = min_first_heap_layout::<DefaultBinning>();\n///\n/// unsafe {\n///     let heap_ptr = std::alloc::alloc(heap_layout);\n///\n///     if !heap_ptr.is_null() {\n///         let _heap_end = talc.claim(heap_ptr, heap_layout.size()).unwrap();\n///     }\n///\n///     // ...\n///\n///     unsafe { std::alloc::dealloc(heap_ptr, heap_layout) };\n/// }\n/// ```\n",
+    "attributes": "",
+    "detail_info": [
+      {
+        "src_mod": "",
+        "name": "B",
+        "item_type": "type_param",
+        "offset_in_fn": 35,
+        "declaration": "",
+        "documentation": ""
+      },
+      {
+        "src_mod": "binning",
+        "name": "Binning",
+        "item_type": "trait",
+        "offset_in_fn": 53,
+        "declaration": "pub trait Binning\nwhere\n    Self: Sized,",
+        "documentation": "Implementors describe a binning strategy for [`Talc`](super::Talc) to use.\n\nDifferent binning strategies greatly affect the performance and efficiency\nof the allocator, and different bit-fields are better depending on the\ninstruction set architecture.\n\nA binning strategy determines:\n- [`Binning::BIN_COUNT`]: how many free lists there are.\n- [`Binning::size_to_bin`]: which chunks go into which lists based on size.\n- [`Binning::AvailabilityBitField`]: what type is used to track the availability of chunks in the free lists."
+      },
+      {
+        "src_mod": "layout",
+        "name": "Layout",
+        "item_type": "struct",
+        "offset_in_fn": 82,
+        "declaration": "Layout {\n    // size of the requested block of memory, measured in bytes.\n    size: usize,\n\n    // alignment of the requested block of memory, measured in bytes.\n    // we ensure that this is always a power-of-two, because API's\n    // like `posix_memalign` require it and it is a reasonable\n    // constraint to impose on Layout constructors.\n    //\n    // (However, we do not analogously require `align >= sizeof(void*)`,\n    //  even though that is *also* a requirement of `posix_memalign`.)\n    align: Alignment,\n}",
+        "documentation": "Layout of a block of memory.\n\nAn instance of `Layout` describes a particular layout of memory.\nYou build a `Layout` up as an input to give to an allocator.\n\nAll layouts have an associated size and a power-of-two alignment. The size, when rounded up to\nthe nearest multiple of `align`, does not overflow `isize` (i.e., the rounded value will always be\nless than or equal to `isize::MAX`).\n\n(Note that layouts are *not* required to have non-zero size,\neven though `GlobalAlloc` requires that all memory requests\nbe non-zero in size. A caller must either ensure that conditions\nlike this are met, use specific allocators with looser\nrequirements, or use the more lenient `Allocator` interface.)"
+      },
+      {
+        "src_mod": "",
+        "name": "from_size_align_unchecked",
+        "item_type": "function",
+        "offset_in_fn": 255,
+        "declaration": "pub const unsafe fn from_size_align_unchecked(size: usize, align: usize) -> Self",
+        "documentation": "Creates a layout, bypassing all checks.\n\n# Safety\n\nThis function is unsafe as it does not verify the preconditions from\n[`Layout::from_size_align`]."
+      }
+    ],
+    "self_info": {
+      "src_mod": "",
+      "name": "",
+      "item_type": "",
+      "offset_in_fn": 0,
+      "declaration": "",
+      "documentation": ""
+    }
+  },
+  {
+    "sample_label": "talc-5.0.3/src/source/vheaps.rs/heap_end/596",
+    "repo_name": "talc-5.0.3",
+    "relative_file": "src/source/vheaps.rs",
+    "start_line": 596,
+    "end_line": 599,
+    "start_byte": 26317,
+    "end_byte": 26533,
+    "name": "heap_end",
+    "raw_code": "pub fn heap_end(&self) -> NonNull<u8> {\n        // SAFETY: The commit end should never be so close to the null pointer.\n        unsafe { NonNull::new_unchecked(self.heap_end.as_ptr().wrapping_sub(CHUNK_UNIT)) }\n    }",
+    "code_with_hints": "pub fn heap_end(&self) -> NonNull<u8> {\n        // SAFETY: The commit end should never be so close to the null pointer.\n        unsafe { NonNull::new_unchecked(self.heap_end.as_ptr().wrapping_sub(CHUNK_UNIT)) }\n    }",
+    "code_with_type": "pub fn heap_end(&self) -> NonNull<u8> {\n        // SAFETY: The commit end should never be so close to the null pointer.\n        unsafe { NonNull::new_unchecked(self.heap_end.as_ptr().wrapping_sub(CHUNK_UNIT)) }\n    }",
+    "code_with_param": "pub fn heap_end(&self) -> NonNull<u8> {\n        // SAFETY: The commit end should never be so close to the null pointer.\n        unsafe { NonNull::new_unchecked(self.heap_end.as_ptr().wrapping_sub(CHUNK_UNIT)) }\n    }",
+    "params": [
+      "self"
+    ],
+    "return_type": "NonNull<u8>",
+    "comment": "",
+    "attributes": "",
+    "detail_info": [],
+    "self_info": {
+      "src_mod": "",
+      "name": "",
+      "item_type": "",
+      "offset_in_fn": 0,
+      "declaration": "",
+      "documentation": ""
+    }
+  }
+]

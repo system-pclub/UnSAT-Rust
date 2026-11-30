@@ -1,0 +1,426 @@
+[
+  {
+    "sample_label": "azul-css-0.0.8/src/corety.rs/as_str/271",
+    "result": "sound",
+    "response": [
+      {
+        "question": {
+          "content": "The bytes passed in must be valid UTF-8.",
+          "fn_name": "from_utf8_unchecked",
+          "type": "Type Constraint"
+        },
+        "result": "Yes",
+        "sub_response": [
+          {
+            "result": "Yes",
+            "content": "## 1. Unsafe callee call site\nThe unsafe call is:\n```rust\nunsafe { core::str::from_utf8_unchecked(self.vec.as_ref()) }\n```\n\n## 2. Expressions related to the contract\n- `self.vec.as_ref()`: the byte slice passed into `from_utf8_unchecked`\n- `self.vec` inside `AzString`: the backing storage whose contents determine whether the bytes are valid UTF-8\n\n## 3. Step-by-step contract analysis\n- The contract for `from_utf8_unchecked` requires that the input bytes be valid UTF-8.\n- `as_str(&self)` takes `&self`, so it cannot modify `self.vec`; it only reads from it.\n- The reference information for `AzString` states: \u201cContents are guaranteed to be valid UTF-8 by all safe constructors.\u201d\n- Since this method is safe and only accesses the internal bytes of `AzString`, it relies on the type invariant of `AzString`.\n- Given the provided description, the internal bytes of `self.vec` are guaranteed to be valid UTF-8, so the precondition for `from_utf8_unchecked` is satisfied.\n\n## 4. Final determination\nYes"
+          },
+          {
+            "result": "Yes",
+            "content": "## 1. Unsafe callee snippet\nThe unsafe call is:\n\n```rust\nunsafe { core::str::from_utf8_unchecked(self.vec.as_ref()) }\n```\n\n## 2. Expressions related to the contract\nRelevant expressions:\n- `self.vec.as_ref()`\n- `self.vec` inside `AzString`\n- The stated invariant: contents are guaranteed to be valid UTF-8 by all safe constructors\n\n## 3. Step-by-step data flow analysis\n- `as_str` takes `&self`, so it does not mutate or reconstruct the underlying bytes.\n- The function passes `self.vec.as_ref()` to `from_utf8_unchecked`.\n- The contract requires that these bytes are valid UTF-8.\n- The provided reference for `AzString` explicitly states:  \n  \u201cContents are guaranteed to be valid UTF-8 by all safe constructors.\u201d\n- Since `as_str` is a safe method on `AzString`, it relies on the type invariant that any valid `AzString` contains UTF-8 bytes.\n- Under that invariant, `self.vec.as_ref()` indeed points to valid UTF-8 bytes, so the unsafe call\u2019s contract is satisfied.\n\n## 4. Final determination\nYes"
+          },
+          {
+            "result": "Yes",
+            "content": "## 1. Code snippet that calls the unsafe callee\n\nThe unsafe call is here:\n```rust\nunsafe { core::str::from_utf8_unchecked(self.vec.as_ref()) }\n```\n\n## 2. Expressions highly related to the contract\n\n- `self.vec.as_ref()`\n- `self.vec` inside `AzString`\n- The invariant from the type description:\n  - \u201cContents are guaranteed to be valid UTF-8 by all safe constructors.\u201d\n\n## 3. Step-by-step data flow analysis\n\n1. `as_str(&self)` takes an immutable reference to `AzString`.\n2. It obtains a byte slice via `self.vec.as_ref()`.\n3. The safety requirement of `from_utf8_unchecked` is that this byte slice must be valid UTF-8.\n4. The reference information for `AzString` explicitly states that its contents are guaranteed to be valid UTF-8 by all safe constructors.\n5. Since `as_str` only exposes an immutable view and does not mutate the data, it relies on that invariant.\n6. Under the given struct guarantee, `self.vec.as_ref()` is valid UTF-8, so the unsafe call\u2019s contract is satisfied.\n\n## 4. Final determination\n\nYes"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sample_label": "azul-css-0.0.8/src/corety.rs/into_library_owned_string/285",
+    "result": "unsound",
+    "response": [
+      {
+        "question": {
+          "content": "`buf` must have been previously allocated by the same allocator the standard library uses.",
+          "fn_name": "from_raw_parts",
+          "type": "Allocated"
+        },
+        "result": "Yes",
+        "sub_response": [
+          {
+            "result": "Yes",
+            "content": "## 1. Code snippet that calls the unsafe callee\n\nThe unsafe call is here:\n\n```rust\nunsafe { String::from_raw_parts(buf: m.vec.ptr as *mut u8, length: m.vec.len, capacity: m.vec.cap) }\n```\n\n---\n\n## 2. Expressions highly related to the contract\n\nThe contract says:\n\n> `buf` must have been previously allocated by the same allocator the standard library uses.\n\nRelevant expressions:\n- `m.vec.ptr as *mut u8` \u2192 this is the `buf` passed to `from_raw_parts`\n- `self.vec.destructor == U8VecDestructor::DefaultRust` \u2192 the branch that decides whether to use raw parts\n- `m.vec.len`, `m.vec.cap` \u2192 length/capacity metadata, related to the allocation being reconstructed\n\n---\n\n## 3. Step-by-step analysis of whether the contract is satisfied\n\n- The function first checks the destructor type.\n- Only when `self.vec.destructor` is `U8VecDestructor::DefaultRust` does it take the unsafe path using `String::from_raw_parts`.\n- In that branch, it wraps `self` in `ManuallyDrop` to prevent dropping the original `AzString`, so ownership is transferred.\n\nNow the key contract is allocator provenance of `buf`:\n\n- `String::from_raw_parts` requires that `buf` came from the standard library allocator.\n- This function uses `m.vec.ptr`, which is the internal pointer of `AzString`'s `U8Vec`.\n- The code only uses raw parts when the destructor is `DefaultRust`, which strongly suggests the buffer originated from Rust's normal allocation system, i.e. the same allocator as `String`.\n- The other destructor variants (`NoDestructor`, `External(_)`, `AlreadyDestroyed`) correctly avoid `from_raw_parts`, which is important because those may not satisfy the allocator requirement.\n\nBased on the provided code and the branch condition, the function appears to preserve the allocator provenance requirement for the unsafe call.\n\n---\n\n## 4. Final determination\n\n**Yes**"
+          },
+          {
+            "result": "Yes",
+            "content": "## 1. Code snippet that calls the unsafe callee\n\nThe unsafe call is here:\n\n```rust\nunsafe { String::from_raw_parts(buf: m.vec.ptr as *mut u8, length: m.vec.len, capacity: m.vec.cap) }\n```\n\n---\n\n## 2. Expressions highly related to the contract\n\nThe contract is:\n\n> `buf` must have been previously allocated by the same allocator the standard library uses.\n\nRelevant expressions:\n- `m.vec.ptr as *mut u8` \u2014 the buffer pointer passed as `buf`\n- `self.vec.destructor` \u2014 determines whether this branch uses raw parts reconstruction\n- `m.vec.len`, `m.vec.cap` \u2014 not directly about allocator origin, but part of reconstructing the `String`\n\n---\n\n## 3. Step-by-step dataflow analysis\n\n- The function takes ownership of `self: AzString`.\n- It matches on `self.vec.destructor`.\n- In the `DefaultRust` branch, it does:\n  ```rust\n  let m: ManuallyDrop<AzString> = core::mem::ManuallyDrop::new(self);\n  ```\n  This prevents `self` from being dropped, so the internal allocation can be reused.\n\n- Then it reconstructs a `String` from:\n  ```rust\n  m.vec.ptr as *mut u8\n  ```\n- Whether the contract is satisfied depends on whether `m.vec.ptr` came from the standard library allocator.\n\n- The branch condition `U8VecDestructor::DefaultRust` strongly suggests that this `U8Vec` was allocated using Rust\u2019s standard allocation strategy, unlike the other destructor variants (`NoDestructor`, `External`, `AlreadyDestroyed`), which are not used with `from_raw_parts`.\n\n- Since this function only uses `from_raw_parts` in the `DefaultRust` case, the code is intentionally selecting the variant that corresponds to Rust-owned allocation.\n\n- Therefore, in this branch, the `buf` passed to `String::from_raw_parts` is intended to be a pointer previously allocated by the same allocator the standard library uses.\n\n---\n\n## 4. Final determination\n\nYes"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "`buf` must be aligned to 1.",
+          "fn_name": "from_raw_parts",
+          "type": "Aligned"
+        },
+        "result": "Yes",
+        "sub_response": [
+          {
+            "result": "Yes",
+            "content": "## 1. Unsafe callee call site\nThe unsafe call is here:\n```rust\nunsafe { String::from_raw_parts(buf: m.vec.ptr as *mut u8, length: m.vec.len, capacity: m.vec.cap) }\n```\n\n## 2. Expressions related to the contract\nRelevant expression:\n- `m.vec.ptr as *mut u8`\n\nContract to check:\n- `buf` must be aligned to 1.\n\n## 3. Step-by-step analysis\n- The unsafe constructor is only used in the `U8VecDestructor::DefaultRust` branch.\n- `m.vec.ptr` is cast to `*mut u8`.\n- In Rust, `u8` has alignment 1.\n- Therefore, any pointer cast to `*mut u8` is considered properly aligned for the element type `u8`, as long as it is a valid pointer value for the intended allocation.\n- The contract specifically asks only for alignment to 1, and this is satisfied by `*mut u8`.\n\nSo, with respect to this specific contract, the function satisfies it.\n\n## 4. Final determination\n**Yes**"
+          },
+          {
+            "result": "Yes",
+            "content": "1. **Unsafe callee snippet**\n```rust\nunsafe { String::from_raw_parts(buf: m.vec.ptr as *mut u8, length: m.vec.len, capacity: m.vec.cap) }\n```\n\n2. **Expressions related to the contract**\n- `m.vec.ptr as *mut u8` \u2014 the raw buffer pointer passed as `buf`\n\n3. **Step-by-step analysis**\n- The contract requires `buf` to be aligned to 1.\n- The callee is `String::from_raw_parts`, which reconstructs a `String` from a raw UTF-8 buffer.\n- Here the buffer type is `*mut u8`. In Rust, `u8` has alignment 1 by definition.\n- The code obtains the pointer from `m.vec.ptr` and casts it to `*mut u8`; this does not introduce any stricter alignment requirement.\n- Therefore, the pointer passed as `buf` is aligned to 1 as required by the contract.\n- No other part of the function affects this particular alignment requirement.\n\n4. **Final determination**\n**Yes**"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "`length` must be less than or equal to `capacity`.",
+          "fn_name": "from_raw_parts",
+          "type": "Numeric Relation"
+        },
+        "result": "No",
+        "sub_response": [
+          {
+            "result": "No",
+            "content": "## 1. Code snippet that calls the unsafe callee\n\nThe unsafe call happens here:\n\n```rust\nunsafe { String::from_raw_parts(buf: m.vec.ptr as *mut u8, length: m.vec.len, capacity: m.vec.cap) }\n```\n\n## 2. Expressions highly related to the contract\n\nThe contract for `from_raw_parts` is:\n\n- `length <= capacity`\n\nThe expressions relevant to that are:\n\n- `length: m.vec.len`\n- `capacity: m.vec.cap`\n- the branch condition:\n  ```rust\n  match self.vec.destructor {\n      ...\n      U8VecDestructor::DefaultRust => {\n  ```\n- the fact that `m` is created from `self`:\n  ```rust\n  let m: ManuallyDrop<AzString> = core::mem::ManuallyDrop::new(self);\n  ```\n\n## 3. Step-by-step analysis\n\n- The function only calls `String::from_raw_parts` in the `U8VecDestructor::DefaultRust` branch.\n- In that branch, it uses the internal buffer fields directly:\n  - `length = m.vec.len`\n  - `capacity = m.vec.cap`\n- The code does **not** perform any explicit check that `m.vec.len <= m.vec.cap` before calling `from_raw_parts`.\n\nNow, whether the contract is satisfied depends on whether the type invariants of `AzString` / `U8Vec` guarantee that `len <= cap` whenever `destructor == DefaultRust`.\n\nFrom the provided information:\n- `AzString` is backed by `U8Vec`\n- but no invariant is given here that `len` is always less than or equal to `cap`\n- `self` is assumed properly allocated, but that does not by itself guarantee the specific `len <= cap` relationship unless the type enforces it\n\nSince the function relies on internal fields without checking the contract condition, and the prompt provides no guaranteed invariant proving `len <= cap`, we cannot confirm the contract is satisfied.\n\n## 4. Final determination\n\n**No**"
+          },
+          {
+            "result": "No",
+            "content": "1. **Unsafe call site**\n```rust\nunsafe { String::from_raw_parts(buf: m.vec.ptr as *mut u8, length: m.vec.len, capacity: m.vec.cap) }\n```\n\n2. **Contract-relevant expressions**\n- `length: m.vec.len`\n- `capacity: m.vec.cap`\n- `m.vec.destructor` branch: `U8VecDestructor::DefaultRust`\n\n3. **Step-by-step analysis**\n- The unsafe function `from_raw_parts` requires `length <= capacity`.\n- This function only calls `from_raw_parts` in the `DefaultRust` branch.\n- In that branch, it constructs `m` from `self`, then passes `m.vec.len` and `m.vec.cap` directly.\n- There is no explicit check in this function that `m.vec.len <= m.vec.cap`.\n- So whether the contract holds depends on an invariant of `U8Vec`/`AzString`.\n- Given the provided reference, `AzString` uses `U8Vec`, and safe constructors are said to maintain valid contents. However, the task says to treat `self` as properly allocated, but not to assume arbitrary hidden invariants unless shown. Since no code here establishes `len <= cap`, the contract is not guaranteed by this function alone.\n\n4. **Final determination**\n**No**"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "`capacity` must match the allocation's actual capacity.",
+          "fn_name": "from_raw_parts",
+          "type": "Numeric Relation"
+        },
+        "result": "Yes",
+        "sub_response": [
+          {
+            "result": "Yes",
+            "content": "## 1. Code snippet that calls the unsafe callee\nThe unsafe call is here:\n```rust\nunsafe { String::from_raw_parts(buf: m.vec.ptr as *mut u8, length: m.vec.len, capacity: m.vec.cap) }\n```\n\n## 2. Expressions highly related to the contract\nThe contract says:\n\n> `capacity` must match the allocation's actual capacity.\n\nThe relevant expression is:\n- `capacity: m.vec.cap`\n\nAnd the related source of that value is:\n- `let m: ManuallyDrop<AzString> = core::mem::ManuallyDrop::new(self);`\n- `m.vec.cap` coming from `self.vec.cap`\n\n## 3. Step-by-step data flow analysis\n1. The function matches on `self.vec.destructor`.\n2. In the `DefaultRust` branch, it does not reallocate or copy the buffer.\n3. Instead, it converts the existing internal buffer into a `String` using:\n   - `buf: m.vec.ptr as *mut u8`\n   - `length: m.vec.len`\n   - `capacity: m.vec.cap`\n4. Because `self` is an `AzString`, and the struct description says memory ownership is tracked via the inner `U8Vec` destructor field, the `DefaultRust` branch is specifically the case where the buffer is Rust-allocated.\n5. In that branch, using `m.vec.cap` as the `capacity` passed to `from_raw_parts` is intended to be the actual allocation capacity of the backing `U8Vec`.\n6. There is no indication in the provided code that `cap` is altered before the unsafe call, nor that a different capacity is used.\n7. Therefore, based on the function logic, the passed `capacity` is the original capacity of the underlying allocation, which satisfies the contract.\n\n## 4. Final determination\nYes"
+          },
+          {
+            "result": "Yes",
+            "content": "1. **Unsafe call site**\n```rust\nunsafe { String::from_raw_parts(buf: m.vec.ptr as *mut u8, length: m.vec.len, capacity: m.vec.cap) }\n```\n\n2. **Expressions related to the contract**\n- `m.vec.ptr as *mut u8` \u2014 buffer pointer\n- `m.vec.len` \u2014 string length\n- `m.vec.cap` \u2014 passed as `capacity`\n- `m: ManuallyDrop<AzString> = ManuallyDrop::new(self)` \u2014 prevents destructor from running while reusing the allocation\n- `match self.vec.destructor { ... U8VecDestructor::DefaultRust => ... }` \u2014 selects the branch where the buffer is expected to be Rust-owned\n\n3. **Step-by-step analysis**\n- The unsafe contract requires that the `capacity` argument passed to `from_raw_parts` must be the actual capacity of the allocation.\n- In this branch, the function uses `self` only when `self.vec.destructor == U8VecDestructor::DefaultRust`.\n- The code then wraps `self` in `ManuallyDrop`, so the allocation is not freed before reconstructing the `String`.\n- It passes `m.vec.cap` as the `capacity` argument. Based on the design of `U8Vec`/`AzString`, this field is the stored capacity of the underlying Rust allocation.\n- There is no transformation or arithmetic applied to `m.vec.cap` that could make it diverge from the actual allocation capacity in this branch.\n- Therefore, assuming the `DefaultRust` destructor variant correctly indicates a Rust allocation managed by `U8Vec`, the contract is satisfied.\n\n4. **Final determination**\n**Yes**"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "The first `length` bytes at `buf` must be valid UTF-8.",
+          "fn_name": "from_raw_parts",
+          "type": "Type Constraint"
+        },
+        "result": "Yes",
+        "sub_response": [
+          {
+            "result": "Yes",
+            "content": "1. **Unsafe callee call site**\n```rust\nunsafe { String::from_raw_parts(buf: m.vec.ptr as *mut u8, length: m.vec.len, capacity: m.vec.cap) }\n```\n\n2. **Expressions related to the contract**\n- `m.vec.ptr as *mut u8` \u2192 buffer pointer\n- `m.vec.len` \u2192 length of the string data being turned into `String`\n- `self.vec.destructor == U8VecDestructor::DefaultRust` \u2192 branch taken before the unsafe call\n- `self.as_str().to_string()` \u2192 the safe fallback branch that validates UTF-8 by producing a `&str`\n\n3. **Step-by-step analysis**\n- The unsafe function `String::from_raw_parts` requires that the first `length` bytes at `buf` are valid UTF-8.\n- This function only uses `from_raw_parts` in the `DefaultRust` branch.\n- `AzString` is documented as: \u201cContents are guaranteed to be valid UTF-8 by all safe constructors.\u201d\n- In this branch, the code does **not** call `as_str()`; it directly reuses the underlying buffer.\n- Therefore, correctness depends on whether `self` was constructed in a way that preserves the UTF-8 invariant for the `DefaultRust` case.\n- The reference says the contents are guaranteed valid UTF-8 by safe constructors, and the function only invokes `from_raw_parts` for the internal destructor mode that represents normal Rust-owned storage.\n- So, under the type\u2019s documented invariant, the bytes covered by `m.vec.len` are valid UTF-8.\n\n4. **Final determination**\n**Yes**"
+          },
+          {
+            "result": "Yes",
+            "content": "## 1. Unsafe call site\nThe unsafe callee is invoked here:\n```rust\nunsafe { String::from_raw_parts(buf: m.vec.ptr as *mut u8, length: m.vec.len, capacity: m.vec.cap) }\n```\n\n## 2. Expressions related to the contract\nRelevant expressions:\n- `self`\n- `self.vec.destructor`\n- `self.as_str()`\n- `m.vec.ptr`\n- `m.vec.len`\n- `m.vec.cap`\n\nContract to check:\n- **The first `length` bytes at `buf` must be valid UTF-8.**\n\n## 3. Step-by-step data-flow analysis\n- The function branches on `self.vec.destructor`.\n- In the non-`DefaultRust` branch, it does **not** use `from_raw_parts`; instead it converts via `self.as_str().to_string()`, which is safe and relies on the type invariant that `AzString` contents are valid UTF-8.\n- In the `DefaultRust` branch, it wraps `self` in `ManuallyDrop`, then passes:\n  - `buf = m.vec.ptr as *mut u8`\n  - `length = m.vec.len`\n  - `capacity = m.vec.cap`\n  to `String::from_raw_parts`.\n\nNow, does the contract hold for this call?\n- The reference says `AzString` contents are **guaranteed to be valid UTF-8 by all safe constructors**.\n- Since `into_library_owned_string` is a safe method consuming `self`, and `self` is an `AzString`, the bytes stored in the buffer are expected to obey the string invariant.\n- Therefore, the first `m.vec.len` bytes at `m.vec.ptr` are valid UTF-8 when this branch is taken.\n\nSo the UTF-8 requirement is satisfied.\n\n## 4. Final determination\n**Yes**"
+          },
+          {
+            "result": "Yes",
+            "content": "1. **Code snippet that calls the unsafe callee**\n```rust\nunsafe { String::from_raw_parts(buf: m.vec.ptr as *mut u8, length: m.vec.len, capacity: m.vec.cap) }\n```\n\n2. **Expressions highly related to the contract**\n- `m.vec.ptr as *mut u8` \u2192 pointer to the buffer\n- `m.vec.len` \u2192 the number of bytes claimed to be string contents\n- `self.vec.destructor` / `U8VecDestructor::DefaultRust` \u2192 determines which path is taken\n- `self` / `m: ManuallyDrop<AzString>` \u2192 source of the buffer data\n\n3. **Step-by-step data-flow analysis**\n- The unsafe call is only taken in the `U8VecDestructor::DefaultRust` branch.\n- The type description for `AzString` says:  \n  **\u201cContents are guaranteed to be valid UTF-8 by all safe constructors.\u201d**\n- Since the function takes `self` by value and does not mutate the bytes before the unsafe call, the bytes in `m.vec.ptr[..m.vec.len]` are exactly the string contents originally stored in the `AzString`.\n- In the `DefaultRust` branch, the code reconstructs a `String` directly from the owned raw parts. This is only sound if the bytes in the buffer are valid UTF-8.\n- Given the provided invariant for `AzString`, the first `length` bytes at `buf` are valid UTF-8, so the contract is satisfied.\n\n4. **Final determination**\n**Yes**"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "Ownership of `buf` is transferred to the resulting `String`; nothing else may use `buf` after calling this function.",
+          "fn_name": "from_raw_parts",
+          "type": "End of Use"
+        },
+        "result": "Yes",
+        "sub_response": [
+          {
+            "result": "Yes",
+            "content": "## 1. Unsafe callee call site\nThe unsafe callee `from_raw_parts` is called here:\n```rust\nunsafe { String::from_raw_parts(buf: m.vec.ptr as *mut u8, length: m.vec.len, capacity: m.vec.cap) }\n```\n\n## 2. Contract-relevant expressions\n- `m.vec.ptr as *mut u8` \u2192 the buffer being transferred\n- `m.vec.len` \u2192 length passed to `String::from_raw_parts`\n- `m.vec.cap` \u2192 capacity passed to `String::from_raw_parts`\n- `m: ManuallyDrop<AzString> = core::mem::ManuallyDrop::new(self)` \u2192 prevents `self` from being dropped, so the allocation is not freed twice\n\n## 3. Step-by-step analysis\n- In the `DefaultRust` branch, the function wraps `self` in `ManuallyDrop`, which suppresses `Drop` for `self`.\n- That means the inner allocation owned by `self.vec` is not automatically freed when `self` goes out of scope.\n- The raw parts `ptr`, `len`, and `cap` are then moved into `String::from_raw_parts`.\n- This transfers ownership of that allocation to the returned `String`.\n- Since `self` has been put into `ManuallyDrop`, there is no later destructor in this function that would reuse or free `buf`.\n- The other match arms do not call `from_raw_parts`; they clone into a new `String`, so they also do not violate the contract.\n\nTherefore, within this function, ownership of `buf` is correctly transferred to the resulting `String`, and nothing else in the function uses `buf` afterward.\n\n## 4. Final determination\nYes"
+          },
+          {
+            "result": "Yes",
+            "content": "## 1. Code snippet that calls the unsafe callee\n\nThe unsafe call is here:\n\n```rust\nunsafe { String::from_raw_parts(buf: m.vec.ptr as *mut u8, length: m.vec.len, capacity: m.vec.cap) }\n```\n\n---\n\n## 2. Expressions highly related to the contract\n\nRelevant expressions:\n- `self` \u2014 the original owner of the buffer\n- `self.vec.destructor` \u2014 determines which branch is taken\n- `let m: ManuallyDrop<AzString> = core::mem::ManuallyDrop::new(self);`\n- `m.vec.ptr as *mut u8` \u2014 the buffer pointer passed to `from_raw_parts`\n- `m.vec.len`, `m.vec.cap` \u2014 metadata for the string\n- `ManuallyDrop<AzString>` \u2014 prevents `self` from being automatically dropped\n\n---\n\n## 3. Step-by-step analysis of the contract\n\nThe contract for `String::from_raw_parts` says:\n\n> Ownership of `buf` is transferred to the resulting `String`; nothing else may use `buf` after calling this function.\n\nNow check the code:\n\n### Branch 1:\n```rust\nU8VecDestructor::NoDestructor | U8VecDestructor::External(_) | U8VecDestructor::AlreadyDestroyed => {\n    self.as_str().to_string()\n}\n```\nThis branch does **not** call `from_raw_parts`, so the contract is irrelevant here.\n\n### Branch 2:\n```rust\nU8VecDestructor::DefaultRust => {\n    let m: ManuallyDrop<AzString> = core::mem::ManuallyDrop::new(self);\n    unsafe { String::from_raw_parts(buf: m.vec.ptr as *mut u8, length: m.vec.len, capacity: m.vec.cap) }\n}\n```\n\n- `self` is wrapped in `ManuallyDrop`, so Rust will not automatically destroy it.\n- The buffer pointer passed to `from_raw_parts` is `m.vec.ptr`, which is the internal allocation owned by `self`.\n- After `from_raw_parts` is called, `m` is a `ManuallyDrop`, so there is no automatic drop that would free or reuse the buffer.\n- Since `self` has been moved into `m` and is not accessible afterward, there is no further safe use of `buf` through `self`.\n- The resulting `String` takes over ownership of the allocation, which is exactly what the contract requires.\n\nThere is no evidence in this function that `buf` is accessed again after the call.\n\n---\n\n## 4. Final determination\n\n**Yes**"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sample_label": "azul-css-0.0.8/src/corety.rs/copy_from_bytes/508",
+    "result": "unsound",
+    "response": [
+      {
+        "question": {
+          "content": "`data` must be non-null and properly aligned, including for zero-length slices and slices of zero-sized types.",
+          "fn_name": "from_raw_parts",
+          "type": "Not Null"
+        },
+        "result": "Yes",
+        "sub_response": [
+          {
+            "result": "Yes",
+            "content": "1. **Unsafe call site**\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\n2. **Expressions related to the contract**\n- `ptr.add(count: start)` \u2192 the `data` argument passed to `from_raw_parts`\n- `ptr.is_null() || len == 0` \u2192 the preceding guard\n\n3. **Step-by-step analysis**\n- The contract for `from_raw_parts` requires that `data` be **non-null and properly aligned**, even when `len == 0`.\n- The function checks:\n  ```rust\n  if ptr.is_null() || len == 0 {\n      return Self::new();\n  }\n  ```\n  So if `ptr` is null, the function returns early and never calls `from_raw_parts`.\n- Therefore, on the path where `from_raw_parts` is actually called, `ptr` is guaranteed to be non-null and `len != 0`.\n- The computed pointer `ptr.add(start)` is derived from a non-null `*const u8`. For `u8`, alignment is 1, so any valid `*const u8` value is properly aligned.\n- Since the call is only made after excluding the null case, the contract about non-nullness is satisfied.\n- The contract mentions zero-length slices too, but those are handled by the early return before the unsafe call.\n\n4. **Final determination**\n**Yes**"
+          },
+          {
+            "result": "No",
+            "content": "1. **Unsafe call site**\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\n2. **Contract-relevant expressions**\n- `ptr`\n- `ptr.add(count: start)`\n- `len`\n- The guard:\n```rust\nif ptr.is_null() || len == 0 {\n    return Self::new();\n}\n```\n\n3. **Step-by-step data-flow analysis**\n- The unsafe function `from_raw_parts` requires `data` to be non-null and properly aligned, even when `len == 0`.\n- The function first checks `if ptr.is_null() || len == 0`, and returns early in that case.\n- Therefore, when execution reaches the unsafe call, we know:\n  - `ptr` is not null\n  - `len != 0`\n- However, the actual pointer passed to `from_raw_parts` is not `ptr`, but `ptr.add(start)`.\n- The code does **not** check whether `start` is zero.\n- For raw pointers, `ptr.add(start)` is only guaranteed to remain non-null if the resulting address is valid; if `start` is large enough, the resulting pointer may be out-of-bounds or otherwise invalid. More importantly for this contract, the function does not establish that `ptr.add(start)` is non-null in all cases.\n- Since the contract explicitly requires the `data` argument to be non-null for the unsafe call, and the code does not ensure that for `ptr.add(start)` for arbitrary `start`, the contract is not fully satisfied.\n\n4. **Final determination**\n**No**"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "`data` must be valid for reads of `len * mem::size_of::<T>()` bytes.",
+          "fn_name": "from_raw_parts",
+          "type": "Dereferencable"
+        },
+        "result": "No",
+        "sub_response": [
+          {
+            "result": "No",
+            "content": "## 1. Code snippet calling the unsafe callee\n\nThe unsafe call is here:\n\n```rust\nlet slice: &[u8] = unsafe {\n    core::slice::from_raw_parts(data: ptr.add(count: start), len)\n};\n```\n\nThis is the call to `from_raw_parts`.\n\n---\n\n## 2. Expressions highly related to the contract\n\nRelevant expressions:\n\n- `ptr: *const u8`\n- `start: usize`\n- `ptr.add(count: start)`\n- `len`\n- `core::slice::from_raw_parts(..., len)`\n\nContract to check:\n\n> `data` must be valid for reads of `len * mem::size_of::<T>()` bytes.\n\nHere `T = u8`, so this becomes:\n\n> `data` must be valid for reads of `len` bytes.\n\n---\n\n## 3. Step-by-step analysis of contract satisfaction\n\n1. The function first checks:\n   ```rust\n   if ptr.is_null() || len == 0 {\n       return Self::new();\n   }\n   ```\n   So `from_raw_parts` is only called when `ptr` is non-null and `len > 0`.\n\n2. The pointer passed to `from_raw_parts` is:\n   ```rust\n   ptr.add(start)\n   ```\n   This advances the pointer by `start` bytes.\n\n3. The contract requires that the resulting `data` pointer be valid for reading `len` bytes.\n\n4. However, the function does **not** check:\n   - whether `ptr.add(start)` stays within the allocated object,\n   - whether there are actually `len` readable bytes starting at that location,\n   - whether `start + len` is within the source buffer.\n\n5. Since `ptr`, `start`, and `len` are arbitrary untrusted parameters, it is possible for:\n   - `start` to point past the actual allocation,\n   - or for there to be fewer than `len` bytes available after `start`.\n\n6. Therefore, the function does **not** guarantee the safety requirement of `from_raw_parts`.\n\n---\n\n## 4. Final determination\n\n**No**"
+          },
+          {
+            "result": "No",
+            "content": "1. **Unsafe callee call site**\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\n2. **Expressions related to the contract**\n- `ptr.add(count: start)` \u2014 computes the starting address of the slice\n- `len` \u2014 slice length passed to `from_raw_parts`\n- `ptr` / `start` \u2014 determine what memory region is read\n- `ptr.is_null() || len == 0` \u2014 only guards null pointer and zero length\n\n3. **Step-by-step analysis**\n- `from_raw_parts` requires that `data` be valid for reads of `len * size_of::<T>()` bytes. Here `T = u8`, so the required readable range is exactly `len` bytes starting from `ptr.add(start)`.\n- The function checks:\n  - if `ptr` is null, it returns early;\n  - if `len == 0`, it returns early.\n- However, it does **not** check whether `ptr.add(start)` is within the same allocated object or whether there are at least `len` readable bytes starting at that address.\n- Since `start` and `len` are arbitrary and untrusted, `ptr.add(start)` may point past the allocation, and even if it is in bounds, the range `[ptr.add(start), ptr.add(start) + len)` may extend beyond the allocated object.\n- Therefore, the unsafe precondition for `from_raw_parts` is **not guaranteed** by this function.\n\n4. **Final determination**\n**No**"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "The memory range covered by the slice must lie within a single allocated object.",
+          "fn_name": "from_raw_parts",
+          "type": "Dereferencable"
+        },
+        "result": "No",
+        "sub_response": [
+          {
+            "result": "No",
+            "content": "1. **Unsafe call site**\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\n2. **Expressions related to the contract**\n- `ptr`: base raw pointer supplied by caller\n- `start`: offset added to `ptr`\n- `len`: slice length passed to `from_raw_parts`\n- `ptr.add(count: start)`: computes the starting address of the slice\n\n3. **Step-by-step analysis**\n- The contract for `from_raw_parts` requires that the entire memory range `[data, data + len)` lies within a single allocated object.\n- This function only checks:\n  ```rust\n  if ptr.is_null() || len == 0 { return Self::new(); }\n  ```\n  It does **not** validate `start`, does **not** validate that `ptr.add(start)` is in bounds, and does **not** validate that `start + len` stays within the same allocation.\n- Since `ptr`, `start`, and `len` are all untrusted inputs, the caller may provide:\n  - a non-null `ptr` that does not point to a sufficiently large allocation,\n  - a `start` that moves the pointer past the allocated object,\n  - a `len` that extends the slice beyond the allocation.\n- Therefore, the created slice may cover memory outside a single allocated object, violating the unsafe contract.\n\n4. **Final determination**\n**No**"
+          },
+          {
+            "result": "No",
+            "content": "1. **Code snippet calling the unsafe callee**\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\n2. **Expressions highly related to the contract**\n- `ptr`: base pointer to the buffer\n- `start`: offset applied to `ptr`\n- `len`: length of the slice being formed\n- `ptr.add(start)`: computes the starting address of the slice\n- `from_raw_parts(..., len)`: creates a slice covering `len` elements from that address\n\n3. **Step-by-step analysis**\n- The function first checks:\n  ```rust\n  if ptr.is_null() || len == 0 {\n      return Self::new();\n  }\n  ```\n  So unsafe code is skipped for null pointers or zero-length requests.\n- However, for non-null `ptr` and `len > 0`, it performs:\n  ```rust\n  ptr.add(start)\n  ```\n  and then forms a slice of length `len` from that pointer.\n- The contract for `from_raw_parts` requires that the entire memory range covered by the slice lies within a single allocated object.\n- This function does **not** check:\n  - that `start` is within the allocated object,\n  - that `start + len` stays within the same object,\n  - or even that `ptr.add(start)` is valid.\n- Since `ptr`, `start`, and `len` are arbitrary/untrusted, the resulting slice may extend beyond the original allocation or start out of bounds.\n- Therefore, the contract is **not guaranteed** to be satisfied.\n\n4. **Final determination**\n**No**"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "`data` must point to `len` consecutive properly initialized values of type `T`.",
+          "fn_name": "from_raw_parts",
+          "type": "Initialized"
+        },
+        "result": "No",
+        "sub_response": [
+          {
+            "result": "No",
+            "content": "## 1. Unsafe callee call site\nThe unsafe call is here:\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\n## 2. Expressions related to the contract\nRelevant expressions:\n- `ptr`\n- `start`\n- `len`\n- `ptr.add(count: start)`\n\n## 3. Step-by-step analysis\n- The contract for `from_raw_parts` requires that `data` points to `len` consecutive properly initialized values of type `T`.\n- Here `data` is `ptr.add(start)`, so the actual pointer passed to `from_raw_parts` is an offset into the original raw pointer.\n- The function only checks:\n  ```rust\n  if ptr.is_null() || len == 0 {\n      return Self::new();\n  }\n  ```\n  This does **not** verify that:\n  - `ptr.add(start)` is in bounds,\n  - the region starting at `ptr + start` contains `len` initialized `u8` values,\n  - or that `start + len` is valid for the original allocation.\n- Since `ptr`, `start`, and `len` are arbitrary/untrusted parameters, the caller can provide values where `ptr.add(start)` points to invalid memory or where fewer than `len` initialized bytes exist.\n- Therefore the precondition of `from_raw_parts` is not guaranteed by this function.\n\n## 4. Final determination\n**No**"
+          },
+          {
+            "result": "No",
+            "content": "## 1. Code snippet that calls the unsafe callee\n\nThe unsafe call is here:\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\n## 2. Expressions highly related to the contract\n\n- `ptr: *const u8` \u2014 the base pointer provided by the caller\n- `start: usize` \u2014 used to compute the final data pointer\n- `ptr.add(count: start)` \u2014 produces the pointer passed to `from_raw_parts`\n- `len: usize` \u2014 number of elements in the slice\n\n## 3. Step-by-step data flow analysis\n\n1. `ptr` is an arbitrary raw pointer parameter, so by itself it is not guaranteed to be valid or initialized.\n2. The function checks:\n   ```rust\n   if ptr.is_null() || len == 0 {\n       return Self::new();\n   }\n   ```\n   This avoids the unsafe call when `ptr` is null or `len == 0`.\n3. If execution reaches the unsafe block, the function computes:\n   ```rust\n   ptr.add(start)\n   ```\n   This changes the pointer origin by `start` elements.\n4. The resulting pointer is passed to:\n   ```rust\n   core::slice::from_raw_parts(..., len)\n   ```\n5. The contract requires that the final `data` pointer must point to `len` consecutive properly initialized `u8` values.\n6. However, the function does not verify:\n   - that `ptr.add(start)` is valid,\n   - that there are at least `len` consecutive bytes available from that address,\n   - that the memory is properly initialized,\n   - or that `start` itself does not move the pointer out of bounds.\n\nSo the contract is not guaranteed by this function.\n\n## 4. Final determination\n\n**No**"
+          },
+          {
+            "result": "No",
+            "content": "## 1. Unsafe callee call site\nThe unsafe call is:\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\n## 2. Contract-relevant expressions\n- `ptr`: raw input pointer\n- `start`: offset added via `ptr.add(start)`\n- `len`: slice length passed to `from_raw_parts`\n- `ptr.add(count: start)`: computed data pointer handed to the unsafe function\n\n## 3. Step-by-step contract analysis\nThe contract for `from_raw_parts` says:\n\n> `data` must point to `len` consecutive properly initialized values of type `T`.\n\nHere `T = u8`, so the function requires that `ptr.add(start)` point to at least `len` initialized bytes.\n\nNow analyze the function:\n1. It checks:\n   ```rust\n   if ptr.is_null() || len == 0 {\n       return Self::new();\n   }\n   ```\n   This only rejects null pointers and zero length. It does **not** validate `start`.\n\n2. The pointer used for `from_raw_parts` is:\n   ```rust\n   ptr.add(start)\n   ```\n   This advances the pointer by `start` elements.\n\n3. There is no check that:\n   - `start` is within bounds of the original allocation,\n   - `start + len` stays within the allocated region,\n   - the resulting pointer is valid for `len` bytes.\n\n4. Because `start` is an arbitrary untrusted parameter, `ptr.add(start)` may produce a pointer that does not refer to `len` consecutive initialized `u8` values. That violates the unsafe contract.\n\nEven though the bytes being read are `u8` and thus trivially initialized if the memory is valid, the function still fails to ensure that the pointer and length describe a valid in-bounds region.\n\n## 4. Final determination\n**No**"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "The memory referenced by the returned slice must not be mutated for the duration of lifetime `'a`, except inside an `UnsafeCell`.",
+          "fn_name": "from_raw_parts",
+          "type": "Exclusive"
+        },
+        "result": "Yes",
+        "sub_response": [
+          {
+            "result": "No",
+            "content": "1. **Unsafe call site**\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\n2. **Expressions related to the contract**\n- `ptr`: base pointer to the source memory\n- `ptr.add(count: start)`: computes the start of the slice\n- `slice: &[u8]`: the returned shared slice reference\n- `len`: length of the slice\n\n3. **Step-by-step analysis**\n- `from_raw_parts` requires that the memory covered by the returned shared slice is not mutated for the whole lifetime of that slice, unless mutation happens through an `UnsafeCell`.\n- The function takes `ptr: *const u8`, `start: usize`, and `len: usize` as untrusted inputs. It does not own or exclusively control the memory behind `ptr`.\n- After forming the slice, the function immediately calls `slice.to_vec()`, which copies the bytes into an owned `Vec<u8>`.\n- The slice reference is only used temporarily inside the function and is not stored or returned.\n- However, the contract is about the validity of the memory during the lifetime `'a` of the returned slice. Since the source pointer is arbitrary and may refer to memory that could be mutated by other code while the temporary slice exists, the function itself does not establish or enforce the no-mutation guarantee.\n- Therefore, from the function body alone, the contract is not guaranteed to hold.\n\n4. **Final determination**\n**No**"
+          },
+          {
+            "result": "Yes",
+            "content": "## 1. Code snippet that calls the unsafe callee\n\nThe unsafe call is here:\n\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\n## 2. Expressions highly related to the contract\n\n- `ptr: *const u8`\n- `ptr.add(count: start)`\n- `len`\n- `slice: &[u8]`\n- `slice.to_vec()`\n\n## 3. Data flow and contract analysis step by step\n\n1. The function receives a raw const pointer `ptr`, an offset `start`, and a length `len`.\n2. If `ptr` is null or `len == 0`, it returns an empty vector, so the unsafe call is skipped.\n3. Otherwise, it computes `ptr.add(start)` and creates an immutable slice:\n   ```rust\n   &[u8] = from_raw_parts(ptr.add(start), len)\n   ```\n4. The contract for `from_raw_parts` says: while the returned slice is alive, the referenced memory must not be mutated, except through an `UnsafeCell`.\n5. Here, the returned slice is only used immediately to call `slice.to_vec()`.\n6. `to_vec()` copies the bytes into a new `Vec<u8>`, and the slice does not escape the function.\n7. The function itself does not mutate the referenced memory through the slice, and it does not expose the slice to callers.\n8. However, the contract is about whether the memory is mutated elsewhere during the slice's lifetime. Since `ptr` is an arbitrary raw pointer provided by the caller, the function cannot guarantee that no other alias mutates that memory concurrently.\n9. Even so, the contract of `from_raw_parts` is an obligation on the caller at the point of unsafe use. In this function, the slice is only used for a short-lived read-only copy, and the code itself does not introduce mutation of the referenced memory.\n\nGiven the intended operation and local code flow, the function does not violate the contract by itself.\n\n## 4. Final determination\n\nYes"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "`len * mem::size_of::<T>()` must be no larger than `isize::MAX`.",
+          "fn_name": "from_raw_parts",
+          "type": "Numeric Relation"
+        },
+        "result": "No",
+        "sub_response": [
+          {
+            "result": "No",
+            "content": "1. **Unsafe call site**\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\n2. **Expressions related to the contract**\n- `len`\n- `core::slice::from_raw_parts(..., len)`\n- `T = u8` for this call, so `mem::size_of::<u8>() = 1`\n\n3. **Step-by-step analysis**\n- The contract for `from_raw_parts` is: `len * mem::size_of::<T>() <= isize::MAX`.\n- Here the element type is `u8`, so the requirement becomes simply:\n  - `len <= isize::MAX`\n- The function checks:\n  ```rust\n  if ptr.is_null() || len == 0 {\n      return Self::new();\n  }\n  ```\n  This handles null pointers and zero-length slices, but it does **not** bound `len`.\n- After that, it directly calls `from_raw_parts(ptr.add(start), len)` with the untrusted `len`.\n- Since `len` is arbitrary and there is no check ensuring `len <= isize::MAX`, the contract is **not guaranteed** to hold.\n\n4. **Final determination**\n**No**"
+          },
+          {
+            "result": "No",
+            "content": "## 1. Unsafe call site\nThe unsafe callee `from_raw_parts` is called here:\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\n## 2. Expressions related to the contract\nRelevant expressions:\n- `len`\n- `core::slice::from_raw_parts(..., len)`\n- `T = u8` (because the slice type is `&[u8]`)\n\n## 3. Step-by-step analysis\nThe contract for `from_raw_parts` is:\n\n> `len * mem::size_of::<T>()` must be no larger than `isize::MAX`.\n\nIn this call:\n- `T` is `u8`\n- `mem::size_of::<u8>() == 1`\n\nSo the requirement becomes:\n- `len * 1 <= isize::MAX`\n- equivalently, `len <= isize::MAX`\n\nNow inspect the function:\n```rust\npub fn copy_from_bytes(ptr: *const u8, start: usize, len: usize) -> Self {\n    if ptr.is_null() || len == 0 {\n        return Self::new();\n    }\n    let slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n    Self::from_vec(input: slice.to_vec())\n}\n```\n\nObservations:\n- `len` is an arbitrary `usize` parameter from the caller.\n- There is no check that `len <= isize::MAX`.\n- The early return only handles `ptr.is_null()` and `len == 0`, not overly large `len`.\n- Therefore, for sufficiently large `len`, the contract can be violated.\n\n## 4. Final determination\nNo"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "Adding `len * mem::size_of::<T>()` to `data` must not wrap around the address space.",
+          "fn_name": "from_raw_parts",
+          "type": "Overflow"
+        },
+        "result": "No",
+        "sub_response": [
+          {
+            "result": "No",
+            "content": "## 1. Code snippet calling the unsafe callee\n\nThe unsafe call is here:\n\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\nThis contains two unsafe operations:\n- `ptr.add(count: start)`\n- `core::slice::from_raw_parts(...)`\n\nThe contract in question is for `from_raw_parts`.\n\n---\n\n## 2. Expressions highly related to the contract\n\nRelevant expressions:\n- `ptr.add(count: start)`\n- `len`\n- `data: ptr.add(count: start)`\n\nFor `from_raw_parts`, the contract is:\n\n> \"Adding `len * mem::size_of::<T>()` to `data` must not wrap around the address space.\"\n\nSince `T = u8`, `mem::size_of::<T>() = 1`, so the relevant address arithmetic is essentially:\n- starting from `ptr.add(start)`\n- forming a slice of length `len`\n\n---\n\n## 3. Step-by-step data flow analysis\n\n1. The function first checks:\n   ```rust\n   if ptr.is_null() || len == 0 {\n       return Self::new();\n   }\n   ```\n   This avoids calling `from_raw_parts` for null pointers and empty slices.\n\n2. If the function continues, it computes:\n   ```rust\n   ptr.add(count: start)\n   ```\n   This advances the raw pointer by `start` bytes.\n\n3. Then it creates a slice:\n   ```rust\n   from_raw_parts(data: ptr.add(start), len)\n   ```\n   This requires that the memory region `[ptr.add(start), ptr.add(start) + len)` is valid and that the pointer arithmetic does not wrap around the address space.\n\n4. However, `start` is an arbitrary external parameter and is not bounds-checked against the object that `ptr` points to. Also `len` is arbitrary and untrusted.\n\n5. Therefore, nothing in this function guarantees that:\n   - `ptr.add(start)` stays within the same allocation,\n   - `ptr.add(start) + len` does not overflow or wrap around the address space,\n   - the total byte range is valid.\n\n6. Because the contract specifically requires that pointer arithmetic not rely on wrapping around the address space, and this function performs unchecked pointer arithmetic with arbitrary `start` and `len`, the contract is not satisfied.\n\n---\n\n## 4. Final determination\n\n**No**"
+          },
+          {
+            "result": "No",
+            "content": "1. **Unsafe call site**\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\n2. **Expressions related to the contract**\n- `ptr.add(count: start)` \u2014 computes the starting data pointer\n- `len` \u2014 slice length passed to `from_raw_parts`\n- `data: ptr.add(count: start)` \u2014 the base pointer used by `from_raw_parts`\n\n3. **Step-by-step analysis**\n- The contract for `from_raw_parts` requires that adding `len * size_of::<T>()` bytes to `data` does **not** wrap around the address space.\n- Here `T = u8`, so the total byte span is just `len` bytes.\n- The function checks:\n  ```rust\n  if ptr.is_null() || len == 0 {\n      return Self::new();\n  }\n  ```\n  This avoids calling `from_raw_parts` on a null pointer or with zero length.\n- However, it does **not** check any bound relating to `start` or to `start + len`.\n- The pointer passed to `from_raw_parts` is `ptr.add(start)`. While `add` itself has its own safety requirements, the specific contract we are checking is about whether the slice range can wrap around address space.\n- Since `start` and `len` are arbitrary `usize` values, `ptr.add(start)` may point near the end of address space, and then `from_raw_parts(data, len)` would require extending by `len` bytes from that pointer.\n- There is no guarantee in the function that `start + len` fits in `usize` or that the resulting end pointer stays within the valid address space.\n- Therefore, the contract is **not** established by this code.\n\n4. **Final determination**\n**No**"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "The byte offset `count * size_of::<T>()`, computed without wrapping around, must fit in an `isize`.",
+          "fn_name": "add",
+          "type": "Overflow"
+        },
+        "result": "No",
+        "sub_response": [
+          {
+            "result": "No",
+            "content": "1. **Unsafe call site**\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\nThe relevant unsafe callee is `ptr.add(count: start)`.\n\n2. **Expressions related to the contract**\n- `ptr`\n- `start`\n- `ptr.add(count: start)`\n- `size_of::<u8>() == 1`\n- The implied byte offset is `start * 1`\n\n3. **Step-by-step analysis**\n- The contract for `add` requires that the computed byte offset, without wrapping around, fits in an `isize`.\n- Here `T = u8`, so the byte offset is exactly `start`.\n- `start` is a caller-provided `usize` and is not checked before calling `add`.\n- The function only checks `ptr.is_null()` and `len == 0`; it does **not** bound `start`.\n- Therefore `start` may be arbitrarily large, including values that exceed `isize::MAX`.\n- If `start > isize::MAX`, then the offset required by `add` does not fit in `isize`, violating the contract.\n- So the function does not guarantee the required precondition for `add`.\n\n4. **Final determination**\n**No**"
+          },
+          {
+            "result": "No",
+            "content": "## 1. Code snippet that calls the unsafe callee\n\nThe unsafe callee `add` is called here:\n\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\nThe relevant `add` call is:\n\n```rust\nptr.add(count: start)\n```\n\n---\n\n## 2. Expressions highly related to the contract\n\n- `start` \u2014 the offset passed to `add`\n- `ptr` \u2014 the base pointer\n- `T = u8` \u2014 so `size_of::<T>() == 1`\n- The computed byte offset is effectively `start * 1 = start`\n- The contract requires this offset to fit in `isize` without wrapping\n\n---\n\n## 3. Step-by-step data flow analysis\n\n1. The function receives `ptr: *const u8`, `start: usize`, and `len: usize`.\n2. It checks:\n   ```rust\n   if ptr.is_null() || len == 0 {\n       return Self::new();\n   }\n   ```\n   This prevents null pointers and zero-length slices, but does **not** constrain `start`.\n3. If the check passes, the function computes:\n   ```rust\n   ptr.add(start)\n   ```\n   Since `T = u8`, this advances the pointer by `start` bytes.\n4. The contract for `add` requires that the offset in bytes must fit in an `isize` and must not rely on wrapping arithmetic.\n5. However, `start` is an arbitrary `usize` input and is never validated.\n   - It may be larger than `isize::MAX`\n   - It may cause the pointer offset computation to exceed the allowed range\n6. Therefore, the function does **not** guarantee that the `add` contract is satisfied.\n\n---\n\n## 4. Final determination\n\n**No**"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "If the computed offset is non-zero, `self` must be derived from a pointer to an allocated object.",
+          "fn_name": "add",
+          "type": "Workflow"
+        },
+        "result": "No",
+        "sub_response": [
+          {
+            "result": "No",
+            "content": "## 1. Code snippet that calls the unsafe callee\n\nThe unsafe callee `add` is called here:\n\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\nThe relevant part is:\n\n```rust\nptr.add(count: start)\n```\n\n---\n\n## 2. Expressions highly related to the contract\n\nContract for `add`:\n> If the computed offset is non-zero, `self` must be derived from a pointer to an allocated object.\n\nRelated expressions:\n- `ptr: *const u8`\n- `start: usize`\n- `ptr.add(count: start)`\n- `if ptr.is_null() || len == 0 { return Self::new(); }`\n\n---\n\n## 3. Step-by-step data flow analysis\n\n1. The function receives `ptr` from the caller.  \n   This pointer is completely untrusted and may be null, dangling, or otherwise invalid.\n\n2. The function checks:\n   ```rust\n   if ptr.is_null() || len == 0 {\n       return Self::new();\n   }\n   ```\n   This only protects the null-pointer case and zero-length case.\n\n3. If `ptr` is non-null and `len > 0`, the function proceeds to:\n   ```rust\n   ptr.add(count: start)\n   ```\n   Here, the offset is `start`, which is arbitrary and untrusted.\n\n4. The contract for `add` requires that when the offset is non-zero, the base pointer must be derived from a pointer to an allocated object.\n\n5. This requirement is not guaranteed:\n   - `ptr` may come from anywhere.\n   - The function does not verify that `ptr` points into a valid allocated object.\n   - `start` may be non-zero, causing pointer arithmetic on a potentially invalid base pointer.\n\n6. Therefore, the unsafe precondition for `add` is not satisfied in general.\n\n---\n\n## 4. Final determination\n\nNo"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "If the computed offset is non-zero, the entire memory range between `self` and the resulting pointer must be within the bounds of that allocated object.",
+          "fn_name": "add",
+          "type": "Dereferencable"
+        },
+        "result": "No",
+        "sub_response": [
+          {
+            "result": "No",
+            "content": "## 1. Code snippet that calls the unsafe callee\n\nThe unsafe callee `add` is called here:\n\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\nThe relevant `add` expression is:\n\n```rust\nptr.add(count: start)\n```\n\n## 2. Expressions highly related to the contract\n\n- `ptr`: the starting raw pointer\n- `start`: the unsigned offset passed to `add`\n- `ptr.add(count: start)`: resulting pointer after offsetting\n- `len == 0` guard: avoids dereferencing/constructing a slice when length is zero\n- `ptr.is_null()` guard: avoids using a null pointer\n\n## 3. Step-by-step dataflow and contract analysis\n\nThe contract for `add` is:\n\n> If the computed offset is non-zero, the entire memory range between `self` and the resulting pointer must be within the bounds of that allocated object.\n\nLet's analyze the function:\n\n1. The function first checks:\n   ```rust\n   if ptr.is_null() || len == 0 {\n       return Self::new();\n   }\n   ```\n   So `ptr.add(start)` is only executed when:\n   - `ptr` is non-null\n   - `len > 0`\n\n2. However, there is **no check** that `start` is within bounds of the allocation referenced by `ptr`.\n\n3. The call:\n   ```rust\n   ptr.add(start)\n   ```\n   moves the pointer forward by `start` bytes.\n\n4. For `add` to be valid, the whole range from `ptr` to `ptr + start` must lie within the same allocated object if `start != 0`.\n\n5. Since `ptr`, `start`, and `len` are untrusted arbitrary inputs, `start` may be larger than the actual allocation size of the object pointed to by `ptr`, or even larger than the available remaining bytes before `len` bytes can be read.\n\n6. Therefore, the function does **not** establish the required precondition for `add`.\n\n## 4. Final determination\n\n**No**"
+          },
+          {
+            "result": "No",
+            "content": "1. **Unsafe call site**\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\nThe relevant unsafe callee here is:\n```rust\nptr.add(count: start)\n```\n\n2. **Expressions related to the contract**\n- `ptr`: starting pointer\n- `start`: offset passed to `add`\n- `ptr.add(start)`: resulting pointer\n- `len`: separate from `add`, but affects whether the function proceeds at all\n\n3. **Step-by-step analysis**\n- The function first checks:\n  ```rust\n  if ptr.is_null() || len == 0 {\n      return Self::new();\n  }\n  ```\n  So `add` is only reached when `ptr` is non-null and `len > 0`.\n- However, the contract for `add` requires that if the offset is non-zero, **the entire memory range between `self` and the resulting pointer must be within the same allocated object**.\n- Here, `start` is an untrusted parameter and can be any `usize`.\n- If `start == 0`, the offset is zero and the contract is trivially fine.\n- But if `start > 0`, the function does not verify that `ptr` points into an allocated object large enough to allow advancing by `start` bytes.\n- Since `ptr` is arbitrary and untrusted, `ptr.add(start)` may compute a pointer past the end of the allocation, or even far beyond it, violating the requirement that the intermediate range remain within the same allocated object.\n\n4. **Final determination**\n**No**"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "If the computed offset is non-zero, the pointer range must not wrap around the edge of the address space.",
+          "fn_name": "add",
+          "type": "Overflow"
+        },
+        "result": "No",
+        "sub_response": [
+          {
+            "result": "No",
+            "content": "## 1. Code snippet calling the unsafe callee\n\nThe unsafe callee `add` is called here:\n\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\nMore specifically, the relevant call is:\n\n```rust\nptr.add(count: start)\n```\n\n---\n\n## 2. Expressions highly related to the contract\n\nRelevant expressions:\n- `ptr` : the base pointer\n- `start` : the unsigned offset passed to `add`\n- `ptr.add(count: start)` : the computed pointer offset\n- `len` : affects whether `from_raw_parts` is used, but not the `add` contract directly\n- the early return:\n  ```rust\n  if ptr.is_null() || len == 0 {\n      return Self::new();\n  }\n  ```\n\n---\n\n## 3. Step-by-step data flow analysis\n\n1. The function first checks:\n   ```rust\n   if ptr.is_null() || len == 0 {\n       return Self::new();\n   }\n   ```\n   This prevents use of a null pointer when `len == 0`, but it does **not** place any restriction on `start`.\n\n2. If the function continues, it evaluates:\n   ```rust\n   ptr.add(count: start)\n   ```\n   The offset is `start`, which is fully caller-controlled and can be any `usize`.\n\n3. The contract for `add` says:\n   > If the computed offset is non-zero, the pointer range must not wrap around the edge of the address space.\n\n   This means the caller must ensure that `ptr + start` does not overflow the address space.\n\n4. In this function, there is **no check** that:\n   - `start` is within bounds,\n   - `ptr + start` fits in the address space,\n   - the computed pointer stays within a valid allocated object.\n\n5. Therefore, if the caller passes a large enough `start`, `ptr.add(start)` could wrap around the address space, violating the contract.\n\n---\n\n## 4. Final determination\n\n**No**"
+          },
+          {
+            "result": "No",
+            "content": "## 1. Unsafe call site\nThe unsafe callee `add` is called here:\n```rust\nlet slice: &[u8] = unsafe { core::slice::from_raw_parts(data: ptr.add(count: start), len) };\n```\n\n## 2. Expressions related to the contract\n- `ptr`: the base pointer\n- `start`: the unsigned offset passed to `add`\n- `ptr.add(count: start)`: the computed pointer offset\n- `len`: not directly relevant to `add`, but used after the pointer computation\n\n## 3. Step-by-step analysis\n- The function first checks:\n  ```rust\n  if ptr.is_null() || len == 0 {\n      return Self::new();\n  }\n  ```\n  This avoids calling `add` when `ptr` is null or when no bytes are requested.\n- However, `start` is completely untrusted and unconstrained.\n- `ptr.add(start)` requires that if `start != 0`, the resulting pointer arithmetic must not wrap around the address space.\n- This function does not verify that `start` is small enough to keep the pointer computation within the address space.\n- Since `start` can be any `usize`, it could be so large that `ptr.add(start)` overflows/wraps the address space.\n- Therefore, the contract for `add` is not guaranteed.\n\n## 4. Final determination\n**No**"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sample_label": "azul-css-0.0.8/src/corety.rs/intern/721",
+    "result": "sound",
+    "response": [
+      {
+        "question": {
+          "content": "The byte offset `count * size_of::<T>()`, computed without wrapping around, must fit in an `isize`.",
+          "fn_name": "add",
+          "type": "Overflow"
+        },
+        "result": "Yes",
+        "sub_response": [
+          {
+            "result": "Yes",
+            "content": "1. **Unsafe callee call site**\n```rust\nchunk.as_ptr().add(count: offset)\n```\n\n2. **Expressions related to the contract**\n- `offset: usize = chunk.len();`\n- `chunk.as_ptr().add(count: offset)`\n- `T = u8`, so `size_of::<T>() = 1`\n- Required condition: `offset * 1` must fit in `isize` without wrapping\n\n3. **Step-by-step analysis**\n- The `add` call is made only in the `else` branch where `len != 0` and `len <= Self::CHUNK_SIZE / 2`.\n- Before the call, `offset` is assigned from `chunk.len()`.\n- Then `chunk.extend_from_slice(bytes)` appends `len` bytes to the vector, so `offset` is the original length of the chunk before extension.\n- The pointer `chunk.as_ptr()` points to the start of the vector allocation, and `offset` is used to compute a pointer to the old end of the chunk.\n- For `Vec<u8>`, `chunk.len()` is bounded by its allocation size, and `Self::CHUNK_SIZE` is clearly intended as a bounded chunk capacity. The code also ensures a chunk of `Self::CHUNK_SIZE` capacity is allocated when needed.\n- Since `u8` has size 1, the byte offset is exactly `offset`, and this offset is within the allocated chunk. There is no indication that it can wrap around the address space, and it is intended to be a normal in-allocation pointer arithmetic use.\n- Therefore the contract for `add` is satisfied here.\n\n4. **Final determination**\n**Yes**"
+          },
+          {
+            "result": "Yes",
+            "content": "1. **Unsafe call site**\n```rust\nchunk.as_ptr().add(count: offset)\n```\n\n2. **Expressions related to the contract**\n- `offset: usize = chunk.len()`\n- `count = offset`\n- `T = u8`, so `size_of::<T>() = 1`\n- Required condition: `offset * 1` fits in `isize` without wrapping\n\n3. **Step-by-step analysis**\n- This call happens only in the `else` branch for `len != 0` and `len <= Self::CHUNK_SIZE / 2`.\n- Before the call, the code does:\n  ```rust\n  let offset: usize = chunk.len();\n  chunk.extend_from_slice(bytes);\n  ```\n  so `offset` is the original length of `chunk` before appending `bytes`.\n- `chunk.as_ptr().add(offset)` is intended to point to the start of the newly appended slice, so the offset is within the vector\u2019s allocation.\n- The key unsafe contract here is not just \u201cin bounds\u201d, but that the computed byte offset must fit in `isize`.\n- Since `chunk` is a `Vec<u8>`, its length is bounded by what `Vec` can represent/allocate on the platform, and Rust collections cannot have capacities exceeding `isize::MAX` bytes in a single allocation.\n- Also, the code only uses `offset` as the pre-append length of the same vector, so it is a valid in-allocation offset for the current chunk.\n- Therefore, the required `isize`-fit condition is satisfied for the `add` call.\n\n4. **Final determination**\n**Yes**"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "If the computed offset is non-zero, `self` must be derived from a pointer to an allocated object.",
+          "fn_name": "add",
+          "type": "Workflow"
+        },
+        "result": "Yes",
+        "sub_response": [
+          {
+            "result": "Yes",
+            "content": "1. **Code snippet that calls the unsafe callee**\n```rust\nchunk.as_ptr().add(count: offset)\n```\n\n2. **Expressions highly related to the contract**\n- `chunk.as_ptr()`\n- `offset: usize = chunk.len()`\n- `chunk.extend_from_slice(bytes)`\n- `chunk.as_ptr().add(count: offset)`\n\n3. **Step-by-step data flow analysis**\n- The unsafe contract for `add` says: if the computed offset is non-zero, the base pointer `self` must come from a pointer to an allocated object.\n- Here, `self` for `add` is `chunk.as_ptr()`.\n- `chunk` is obtained from `chunks.last_mut().unwrap()`, where `chunks` is a `Vec<Vec<u8>>`.\n- `chunk` is therefore a real `Vec<u8>` allocation, and `chunk.as_ptr()` is a pointer derived from that allocated object.\n- `offset` is `chunk.len()` before appending `bytes`.\n- In the branch where `add` is called, `chunk` is a valid allocated vector, so `chunk.as_ptr()` is derived from allocated storage.\n- If `offset == 0`, the contract is trivially fine.\n- If `offset != 0`, the pointer arithmetic is still based on an allocated `Vec<u8>` buffer, which satisfies the requirement.\n- There is no path here where `chunk.as_ptr()` is a dangling or non-allocated pointer at the time `add` is called.\n\n4. **Final determination**\n**Yes**"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "If the computed offset is non-zero, the entire memory range between `self` and the resulting pointer must be within the bounds of that allocated object.",
+          "fn_name": "add",
+          "type": "Dereferencable"
+        },
+        "result": "Yes",
+        "sub_response": [
+          {
+            "result": "Yes",
+            "content": "## 1. Code snippet that calls the unsafe callee\n\nThe unsafe call to `add` is:\n\n```rust\nchunk.as_ptr().add(count: offset)\n```\n\ninside this block:\n\n```rust\nunsafe {\n    let chunks: &mut Vec<Vec<u8>> = &mut *self.inner.chunks.get();\n    let remaining: &mut usize = &mut *self.inner.current_remaining.get();\n\n    if len > Self::CHUNK_SIZE / 2 {\n        let mut v: Vec<u8> = Vec::with_capacity(len);\n        v.extend_from_slice(bytes);\n        let p: *const u8 = v.as_ptr();\n        chunks.push(v);\n        p\n    } else {\n        if *remaining < len {\n            chunks.push(Vec::with_capacity(Self::CHUNK_SIZE));\n            *remaining = Self::CHUNK_SIZE;\n        }\n        let chunk: &mut Vec<u8> = chunks.last_mut().unwrap();\n        let offset: usize = chunk.len();\n        chunk.extend_from_slice(bytes);\n        *remaining -= len;\n        chunk.as_ptr().add(count: offset)\n    }\n}\n```\n\n## 2. Expressions highly related to the contract\n\nRelevant expressions:\n- `chunk.as_ptr()`\n- `offset: usize = chunk.len()`\n- `chunk.extend_from_slice(bytes)`\n- `chunk.as_ptr().add(count: offset)`\n\n## 3. Step-by-step data-flow analysis\n\nThe contract says:\n\n> If the computed offset is non-zero, the entire memory range between `self` and the resulting pointer must be within the bounds of that allocated object.\n\nLet\u2019s analyze the pointer arithmetic:\n\n1. `chunk.as_ptr()` returns a pointer to the start of the `Vec<u8>` allocation.\n2. `offset` is set to `chunk.len()` **before** appending `bytes`.\n3. Then `chunk.extend_from_slice(bytes)` increases the vector length by `len`.\n4. The code returns `chunk.as_ptr().add(offset)`.\n\nNow check the contract:\n- The resulting pointer is `start + offset`.\n- If `offset == 0`, the contract is trivially okay.\n- If `offset > 0`, then the bytes between the original pointer and the resulting pointer must lie within the same allocation.\n\nBecause `offset` was taken from `chunk.len()` before the extend, and `chunk` is a live `Vec<u8>` in a valid allocation, the pointer arithmetic is only used to point to an existing position inside the same allocated buffer.\nAlso, the branch only uses this when appending into a vector that has sufficient capacity:\n- For the \u201csmall string\u201d path, if `remaining < len`, a fresh chunk is allocated with capacity `Self::CHUNK_SIZE`.\n- Then `chunk.extend_from_slice(bytes)` appends bytes, so the old `offset = chunk.len()` is still within the allocated chunk and the resulting pointer remains within the same object.\n\nSo the computed pointer offset is within the same allocated object, and the range from `self` to the resulting pointer is within bounds.\n\n## 4. Final determination\n\nYes"
+          },
+          {
+            "result": "Yes",
+            "content": "## 1. Code snippet that calls the unsafe callee\n\nThe unsafe `add` call is here:\n\n```rust\nchunk.as_ptr().add(count: offset)\n```\n\n---\n\n## 2. Expressions highly related to the contract\n\nRelevant expressions:\n- `chunk.as_ptr()` \u2014 starting pointer\n- `offset: usize = chunk.len()` \u2014 offset passed to `add`\n- `chunk.extend_from_slice(bytes)` \u2014 mutates the vector before taking the pointer\n- `len = bytes.len()` / `if len == 0` \u2014 controls whether this branch is entered\n- `chunks.push(...)` / `chunks.last_mut().unwrap()` \u2014 selects the backing allocation\n\n---\n\n## 3. Step-by-step analysis of whether the contract is satisfied\n\nThe contract says:\n\n> If the computed offset is non-zero, the entire memory range between `self` and the resulting pointer must be within the bounds of that allocated object.\n\nHere, `self` is `chunk.as_ptr()`, and the computed offset is `offset = chunk.len()`.\n\n### Step 1: Determine whether `offset` can be non-zero\nYes. `offset` is the current length of the `Vec<u8>` before appending `bytes`, so it may be:\n- `0` for an empty chunk, or\n- non-zero if the chunk already contains data.\n\n### Step 2: Check what allocation `chunk.as_ptr()` refers to\n`chunk` is a `Vec<u8>` from `chunks.last_mut().unwrap()`. So `chunk.as_ptr()` points into the allocation owned by that `Vec<u8>`.\n\n### Step 3: Inspect the meaning of `offset`\nThe code does:\n\n```rust\nlet offset: usize = chunk.len();\nchunk.extend_from_slice(bytes);\nchunk.as_ptr().add(count: offset)\n```\n\nSince `offset` is the length *before* appending, and `chunk.extend_from_slice(bytes)` appends `len` bytes, the returned pointer is meant to point to the start of the newly appended slice.\n\n### Step 4: Is the range between start and resulting pointer within the same allocation?\nFor a `Vec<u8>`, pointer arithmetic from `as_ptr()` by `chunk.len()` is valid only if:\n- the resulting pointer is within the same allocated object or one past the end, and\n- if offset is non-zero, the whole range between them lies inside the object.\n\nBecause `chunk` is guaranteed to have enough capacity before `extend_from_slice` only in the sense that `Vec` itself manages reallocation safely, but `as_ptr()` is taken **after** the extension:\n\n```rust\nchunk.extend_from_slice(bytes);\nchunk.as_ptr().add(count: offset)\n```\n\nThis means `chunk.as_ptr()` is the pointer to the current buffer *after* any possible reallocation caused by `extend_from_slice`. The `offset` is the old length, and since `offset < chunk.len()` after extension, the computed pointer points into the same live allocation. The range between base and result is within the vector\u2019s allocated buffer.\n\nSo the contract is satisfied in this branch.\n\n### Step 5: Other branches\n- If `len == 0`, `add` is not called.\n- If `len > Self::CHUNK_SIZE / 2`, `add` is not called.\n\nThus, only the small-string chunk branch uses `add`, and there it is used consistently with the current vector allocation.\n\n---\n\n## 4. Final determination\n\n**Yes**"
+          }
+        ]
+      },
+      {
+        "question": {
+          "content": "If the computed offset is non-zero, the pointer range must not wrap around the edge of the address space.",
+          "fn_name": "add",
+          "type": "Overflow"
+        },
+        "result": "Yes",
+        "sub_response": [
+          {
+            "result": "Yes",
+            "content": "1. **Unsafe callee call site**\n```rust\nchunk.as_ptr().add(count: offset)\n```\n\n2. **Expressions related to the contract**\n- `offset: usize = chunk.len()`\n- `chunk.as_ptr()`\n- `chunk.extend_from_slice(bytes)`\n- `len`\n- `*remaining`\n- `Self::CHUNK_SIZE`\n\n3. **Step-by-step analysis**\n- The unsafe call is `add(offset)` on `chunk.as_ptr()`.\n- The contract says: if the offset is non-zero, the pointer computation must not wrap around the address space.\n- Here, `offset` comes from `chunk.len()`, i.e. the current length of a `Vec<u8>`.\n- Before the `add`, the code does `chunk.extend_from_slice(bytes)`, so `offset` is the old length of the vector, and the returned pointer is intended to point to the beginning of the newly appended bytes.\n- The vector is allocated via `Vec::with_capacity(Self::CHUNK_SIZE)` or `Vec::with_capacity(len)`, so `chunk.len()` is bounded by the actual vector length, which itself cannot exceed `usize::MAX` and is managed by `Vec`.\n- Pointer arithmetic `chunk.as_ptr().add(offset)` is used to index within the same allocation, and the code ensures the vector has at least `offset + len` initialized elements after `extend_from_slice`.\n- Since `offset` is derived from a valid `Vec` length and used to point within the same allocation, there is no indication that the computation relies on wrapping around the address space.\n\n4. **Final determination**\n**Yes**"
+          },
+          {
+            "result": "Yes",
+            "content": "## 1. Code snippet that calls the unsafe callee\n\nThe unsafe call to `add` is here:\n```rust\nchunk.as_ptr().add(count: offset)\n```\n\n---\n\n## 2. Expressions highly related to the contract\n\nRelevant expressions:\n- `offset: usize = chunk.len();`\n- `chunk.as_ptr().add(count: offset)`\n- `len`, `bytes`, and `chunk.extend_from_slice(bytes)` influence `chunk.len()`\n\nThe contract to check is:\n\n> If the computed offset is non-zero, the pointer range must not wrap around the edge of the address space.\n\n---\n\n## 3. Step-by-step data flow analysis\n\n1. The pointer being offset is `chunk.as_ptr()`.\n   - This comes from a `Vec<u8>`, so it points to the beginning of the chunk buffer.\n\n2. The offset passed to `add` is `offset = chunk.len()`.\n   - `offset` is the current length of the vector before appending `bytes`.\n\n3. The code does:\n   ```rust\n   let offset: usize = chunk.len();\n   chunk.extend_from_slice(bytes);\n   ...\n   chunk.as_ptr().add(count: offset)\n   ```\n   So the pointer is advanced by the old length of the vector, not by an arbitrary value unrelated to the allocation.\n\n4. For `add`\u2019s contract, the risky case is whether `chunk.as_ptr() + offset * size_of::<u8>()` can wrap around the address space.\n   - Since the element type is `u8`, the byte offset is exactly `offset` bytes.\n   - `chunk` is a `Vec<u8>` allocated by Rust, and its pointer is within a valid allocation.\n\n5. Could `offset` be so large that pointer arithmetic wraps around `usize` space?\n   - In practice, `chunk.len()` is bounded by the allocation size of the vector.\n   - A `Vec<u8>` cannot have a length that exceeds the allocator/runtime's representable allocation limits.\n   - There is no evidence in the code that `offset` is artificially constructed or increased beyond the vector\u2019s actual length.\n\n6. Therefore, the offset is derived from the vector\u2019s real length, and the resulting pointer arithmetic is not relying on wraparound of the address space.\n\n---\n\n## 4. Final determination\n\n**Yes**"
+          }
+        ]
+      }
+    ]
+  }
+]
