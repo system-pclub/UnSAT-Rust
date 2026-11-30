@@ -1,0 +1,21 @@
+{
+  "path": "rust/library/core/src/ptr/mod.rs",
+  "line": 1170,
+  "name": "replace",
+  "declaration": "const unsafe fn replace < T > (dst : * mut T , src : T) -> T",
+  "parent": null,
+  "documentation": " Moves `src` into the pointed `dst`, returning the previous `dst` value.\n\n Neither value is dropped.\n\n This function is semantically equivalent to [`mem::replace`] except that it\n operates on raw pointers instead of references. When references are\n available, [`mem::replace`] should be preferred.\n\n # Safety\n\n Behavior is undefined if any of the following conditions are violated:\n\n * `dst` must be [valid] for both reads and writes.\n\n * `dst` must be properly aligned.\n\n * `dst` must point to a properly initialized value of type `T`.\n\n Note that even if `T` has size `0`, the pointer must be properly aligned.\n\n [valid]: self#safety\n\n # Examples\n\n ```\n use std::ptr;\n\n let mut rust = vec!['b', 'u', 's', 't'];\n\n // `mem::replace` would have the same effect without requiring the unsafe\n // block.\n let b = unsafe {\n     ptr::replace(&mut rust[0], 'r')\n };\n\n assert_eq!(b, 'b');\n assert_eq!(rust, &['r', 'u', 's', 't']);\n ```",
+  "model": "gpt-6.1-sol",
+  "mode": "batch",
+  "rules": [
+    "For `replace(dst, src)` to be safe, `dst` must be valid for reading `size_of::<T>()` bytes and writing `size_of::<T>()` bytes.",
+    "For `replace(dst, src)` to be safe, `dst` must be aligned to `align_of::<T>()`, even when `T` has size zero.",
+    "For `replace(dst, src)` to be safe, `dst` must point to a properly initialized value of type `T`.",
+    "If `size_of::<T>()` is nonzero, safety of `replace(dst, src)` requires `dst` to be non-null.",
+    "If `size_of::<T>()` is nonzero, safety of `replace(dst, src)` requires the entire `size_of::<T>()`-byte memory range starting at `dst` to lie within the bounds of the allocated object determined by `dst`'s provenance. Each stack-allocated variable is a separate allocated object. This dereferenceability condition is necessary but not sufficient for validity.",
+    "The memory accesses performed by `replace(dst, src)` are non-atomic. For safety, no access performed by the call may run concurrently with an access to the same location from another thread unless both accesses only read memory.",
+    "For the zero-byte accesses of `replace(dst, src)` when `T` has size zero, every pointer, including a null pointer, satisfies the pointer-validity requirement; the separate alignment and properly initialized value requirements still apply.",
+    "If `dst` is obtained by casting a reference to a pointer, it is guaranteed valid for access for as long as the underlying object is live and no reference is used to access the same memory; only raw pointers may be used for such accesses during that period. This validity guarantee does not waive `replace`'s separate alignment and initialization requirements."
+  ],
+  "status": "extracted"
+}

@@ -9,7 +9,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "When calling `get_disjoint_unchecked_mut`, the keys in `ks` must not overlap; overlapping keys cause undefined behavior even if the resulting references are not used."
+      "The keys in `ks` must not overlap: calling `get_disjoint_unchecked_mut` with overlapping keys is undefined behavior even if the resulting references are not used."
     ],
     "status": "extracted"
   },
@@ -23,9 +23,10 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "Calling `set_var` is safe in a single-threaded program.",
-      "Calling `set_var` on Windows is always safe, in both single-threaded and multi-threaded programs.",
-      "When calling `set_var` in a multi-threaded program on an operating system other than Windows, the caller must ensure that no other threads concurrently write or read the environment through functions or global variables other than those in `std::env`."
+      "Calling set_var is safe in a single-threaded program.",
+      "On Windows, calling set_var is always safe in both single-threaded and multithreaded programs.",
+      "In a multithreaded program on an operating system other than Windows, the only safe option is not to call set_var.",
+      "For a call to set_var in a multithreaded program on an operating system other than Windows, the caller must ensure that no other threads concurrently write or read the environment through functions or global variables other than those in std::env."
     ],
     "status": "extracted"
   },
@@ -39,9 +40,9 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "Calling remove_var is safe in a single-threaded program.",
-      "Calling remove_var on Windows is always safe, in both single-threaded and multi-threaded programs.",
-      "When calling remove_var in a multi-threaded program on an operating system other than Windows, the caller must ensure that no other threads concurrently read or write the environment through functions or global variables other than those in std::env."
+      "remove_var is safe to call in a single-threaded program.",
+      "On Windows, remove_var is always safe to call in both single-threaded and multi-threaded programs.",
+      "In a multi-threaded program on an operating system other than Windows, the caller must ensure that no other threads concurrently write or read the environment through functions or global variables other than those in std::env while remove_var executes."
     ],
     "status": "extracted"
   },
@@ -55,8 +56,8 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `bytes` must originate as a mixture of validated UTF-8 and bytes obtained from `OsStr::as_encoded_bytes` within the same Rust version built for the same target platform.",
-      "When constructing `bytes` from validated UTF-8 and bytes obtained from `OsStr::as_encoded_bytes` within the same Rust version built for the same target platform, the `OsStr::as_encoded_bytes` bytes may safely be split immediately before or immediately after any valid non-empty UTF-8 substring."
+      "The caller must ensure that `bytes` originated as a mixture of validated UTF-8 and bytes obtained from `OsStr::as_encoded_bytes` within the same Rust version built for the same target platform.",
+      "For use in `bytes`, bytes obtained from `OsStr::as_encoded_bytes` within the same Rust version built for the same target platform may be split immediately before or immediately after any valid non-empty UTF-8 substring."
     ],
     "status": "extracted"
   },
@@ -70,8 +71,8 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `bytes` must originate as a mixture of validated UTF-8 and bytes from `OsStr::as_encoded_bytes` produced within the same Rust version built for the same target platform.",
-      "For use as `bytes`, bytes from `OsStr::as_encoded_bytes` produced within the same Rust version built for the same target platform may safely be split immediately before or immediately after any valid non-empty UTF-8 substring."
+      "Callers must ensure that `bytes` originated as a mixture of validated UTF-8 and bytes obtained from `OsStr::as_encoded_bytes` within the same Rust version built for the same target platform.",
+      "For use as `bytes` in `OsStr::from_encoded_bytes_unchecked`, bytes obtained from `OsStr::as_encoded_bytes` within the same Rust version built for the same target platform may be split immediately before or immediately after any valid non-empty UTF-8 substring."
     ],
     "status": "extracted"
   },
@@ -101,7 +102,7 @@
     "mode": "batch",
     "rules": [
       "The `fd` passed to `from_raw_fd` must be an owned file descriptor; in particular, it must be open.",
-      "For safety, `from_raw_fd` need not consume ownership of `fd`."
+      "Calling `from_raw_fd` does not require consuming ownership of `fd`, provided `fd` is an owned, open file descriptor."
     ],
     "status": "extracted"
   },
@@ -116,7 +117,7 @@
     "mode": "batch",
     "rules": [
       "The `fd` passed to `from_raw_fd` must be an owned file descriptor; in particular, it must be open.",
-      "Consuming ownership of `fd` is not required for safety when calling `from_raw_fd`."
+      "Calling `from_raw_fd` does not require consuming ownership of `fd`."
     ],
     "status": "extracted"
   },
@@ -130,8 +131,8 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The resource pointed to by `fd` must remain open for the lifetime of the returned `BorrowedFd`.",
-      "`fd` must not have the value `SOLID_NET_INVALID_FD`."
+      "The resource pointed to by `fd` must remain open for the duration of the returned `BorrowedFd`.",
+      "`fd` must not equal `SOLID_NET_INVALID_FD`."
     ],
     "status": "extracted"
   },
@@ -145,8 +146,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The `fd` passed to `from_raw_fd` must be an owned file descriptor; in particular, it must be open.",
-      "For safety, `from_raw_fd` is not required to consume ownership of `fd`."
+      "The `fd` passed to `from_raw_fd` must be an owned file descriptor; in particular, it must be open."
     ],
     "status": "extracted"
   },
@@ -160,9 +160,8 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The caller must ensure that f is safe to run in the child process after fork, including compliance with applicable async-signal-safety requirements. Operations such as malloc, accessing environment variables through std::env, and acquiring a mutex are not guaranteed to be safe in this context.",
-      "The caller must ensure that f does not violate library invariants through invalid use of resources duplicated by fork, including file descriptors and memory-mapped regions.",
-      "Panicking in f is safe only if all format arguments for the panic message can be safely formatted in the child process after fork, even though Command calls std::panic::always_abort before invoking f."
+      "The closure passed to pre_exec must not violate library invariants by making invalid use of resources duplicated by fork, including file descriptors and memory-mapped regions.",
+      "Panicking in the closure passed to pre_exec is safe only if all format arguments for the panic message can be safely formatted."
     ],
     "status": "extracted"
   },
@@ -176,9 +175,9 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The closure `f`, which runs in the child process after `fork` and just before `exec`, must perform only async-signal-safe operations.",
-      "The closure `f`, which runs in the child process after `fork` and just before `exec`, must not violate library invariants by making invalid use of resources duplicated by `fork`, including file descriptors and memory-mapped regions.",
-      "Panicking in the closure `f`, which runs in the child process after `fork` and just before `exec`, is safe only if all format arguments for the panic message can be safely formatted, even though `Command` calls `std::panic::always_abort` before invoking the closure."
+      "The closure `f` passed to `before_exec` must perform only async-signal-safe operations when run in the child process after `fork` and before `exec`.",
+      "The caller of `before_exec` must ensure that `f`, when run in the child process after `fork`, does not violate library invariants by making invalid use of resources duplicated by `fork`, such as file descriptors and memory-mapped regions.",
+      "Panicking in the closure `f` passed to `before_exec` is safe only if all format arguments for the panic message can be safely formatted."
     ],
     "status": "extracted"
   },
@@ -194,8 +193,8 @@
     "rules": [
       "The resource pointed to by `handle` must be a valid open handle.",
       "The resource pointed to by `handle` must remain open for the duration of the returned `BorrowedHandle`.",
-      "For safety, `handle` may have the value `INVALID_HANDLE_VALUE` (-1), which is sometimes a valid handle value.",
-      "For safety, `handle` may have the value `NULL` (0), which can occur when consoles are detached from processes or when `windows_subsystem` is used."
+      "`handle` may have the value `INVALID_HANDLE_VALUE` (-1), which is sometimes a valid handle value.",
+      "`handle` may have the value `NULL` (0), which can occur when consoles are detached from processes or when `windows_subsystem` is used."
     ],
     "status": "extracted"
   },
@@ -209,10 +208,9 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "If `handle` is not null, it must be an owned, open handle.",
-      "If `handle` is not null, it must refer to a resource that may be freed via `CloseHandle`, rather than `RegCloseKey` or another close function.",
-      "`handle` may be null.",
-      "`handle` may have the value `INVALID_HANDLE_VALUE` (-1), provided it is an owned, open handle for a resource that may be freed via `CloseHandle`."
+      "The passed `handle` must be null or an owned handle that is open.",
+      "The passed `handle` must be null or a handle for a resource that may be freed via `CloseHandle`, rather than `RegCloseKey` or another close function.",
+      "The passed `handle` may have the value `INVALID_HANDLE_VALUE` (-1) if it is an owned, open handle for a resource that may be freed via `CloseHandle`."
     ],
     "status": "extracted"
   },
@@ -226,9 +224,8 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "Unless `handle` is `INVALID_HANDLE_VALUE` (-1), it must be an owned handle; in particular, it must be open.",
-      "Unless `handle` is `INVALID_HANDLE_VALUE` (-1), it must refer to a resource that may be freed via `CloseHandle`, rather than `RegCloseKey` or another close function.",
-      "`handle` may be `INVALID_HANDLE_VALUE` (-1), without satisfying the requirements for an owned, open handle to a resource that may be freed via `CloseHandle`."
+      "Unless `handle` is `INVALID_HANDLE_VALUE` (-1), `handle` must be an owned handle; in particular, it must be open.",
+      "Unless `handle` is `INVALID_HANDLE_VALUE` (-1), `handle` must refer to a resource that may be freed via `CloseHandle`, rather than `RegCloseKey` or another close function."
     ],
     "status": "extracted"
   },
@@ -242,11 +239,10 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `handle` must be an owned handle; in particular, it must be open.",
-      "For safety, `handle` must refer to a resource that may be freed via `CloseHandle`, rather than requiring `RegCloseKey` or another close function.",
-      "For safety, `handle` may have the value `INVALID_HANDLE_VALUE` (-1) when that value is a valid handle.",
-      "Consuming ownership of `handle` is not required for safety.",
-      "When `from_raw_handle` is used to consume ownership of `handle`, the returned object takes responsibility for closing the handle when the object goes out of scope."
+      "The `handle` passed to `from_raw_handle` must be an owned handle; in particular, it must be open.",
+      "The `handle` passed to `from_raw_handle` must refer to a resource that may be freed via `CloseHandle`, rather than `RegCloseKey` or another close function.",
+      "Calling `from_raw_handle` does not strictly require consuming ownership of `handle`.",
+      "The `handle` passed to `from_raw_handle` may have the value `INVALID_HANDLE_VALUE` (-1), provided it is an owned, open handle for a resource that may be freed via `CloseHandle`."
     ],
     "status": "extracted"
   },
@@ -260,9 +256,9 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The sock passed to from_raw_socket must be an owned socket; in particular, it must be open.",
-      "The sock passed to from_raw_socket must be a socket that may be freed via closesocket.",
-      "from_raw_socket is not required to consume ownership of sock."
+      "The `sock` passed to `from_raw_socket` must be an owned socket; in particular, it must be open.",
+      "The `sock` passed to `from_raw_socket` must be a socket that may be freed via `closesocket`.",
+      "Calling `from_raw_socket` does not strictly require consuming ownership of `sock`."
     ],
     "status": "extracted"
   },
@@ -330,7 +326,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `Context::wait_until` may only be called from the thread that the `Context` belongs to."
+      "`Context::wait_until` may only be called from the thread that this `Context` belongs to."
     ],
     "status": "extracted"
   },
@@ -366,12 +362,11 @@
     "parent": "Thread",
     "documentation": " # Safety\n\n See `thread::Builder::spawn_unchecked` for safety requirements.",
     "model": "gpt-6.1-sol",
-    "mode": "llm",
+    "mode": "batch",
     "rules": [
-      "The caller must ensure that the spawned thread does not outlive any references in the supplied closure `p`."
+      "The caller must ensure that the spawned thread does not outlive any references in the supplied closure `p` (its return type is `()`). This lifetime-safety requirement can be satisfied by ensuring that the spawned thread is joined before any referenced data is dropped, or by using only types with `'static` lifetime bounds, meaning types containing no references or only `'static` references."
     ],
-    "status": "extracted",
-    "repair_request_cache": "/unsat-rust/eval/rule/std/requests/2dbd1b6b9bb9d764b6b139db"
+    "status": "extracted"
   },
   {
     "path": "rust/library/std/src/sys/pal/sgx/abi/usercalls/alloc.rs",
@@ -383,16 +378,14 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "A type implementing `UserSafeSized` must be safe to read from and write to userspace.",
-      "A type implementing `UserSafeSized` must be `Copy` and must not be `Drop`; destructors will not be called when copying values from or to userspace.",
-      "A type implementing `UserSafeSized` must contain no references or Rust-style owned pointers, such as `Vec` or `Arc`.",
-      "A type implementing `UserSafeSized` must contain neither `User` nor `UserRef`.",
-      "A type implementing `UserSafeSized` must contain no fat pointers.",
-      "For reading from userspace, every bit pattern must be valid for a type implementing `UserSafeSized`; enums are not allowed.",
-      "Reading a type implementing `UserSafeSized` from userspace must not create references into enclave memory.",
-      "For writing to userspace, a type implementing `UserSafeSized` must contain no pointers to enclave memory.",
-      "Writing a type implementing `UserSafeSized` to userspace must not leak memory addresses of data in enclave memory, including vtable pointers.",
-      "For writing to userspace, a type implementing `UserSafeSized` must contain no internal padding."
+      "For safe reading from or writing to userspace, a type implementing `UserSafeSized` must be `Copy` and therefore must not implement `Drop`; destructors will not be called.",
+      "For safe reading from or writing to userspace, a type implementing `UserSafeSized` must contain no references.",
+      "For safe reading from or writing to userspace, a type implementing `UserSafeSized` must contain no Rust-style owned pointers, such as `Vec` or `Arc`.",
+      "For safe reading from or writing to userspace, a type implementing `UserSafeSized` must contain neither `User` nor `UserRef`.",
+      "For safe reading from or writing to userspace, a type implementing `UserSafeSized` must contain no fat pointers.",
+      "For safe reading from userspace, every bit pattern must be valid for a type implementing `UserSafeSized` (no `enum`s).",
+      "For safe writing to userspace, a type implementing `UserSafeSized` must contain no pointers to enclave memory; memory addresses of data in enclave memory must not be leaked.",
+      "For safe writing to userspace, a type implementing `UserSafeSized` must contain no internal padding."
     ],
     "status": "extracted"
   },
@@ -405,9 +398,7 @@
     "documentation": " A type that can be represented in memory as one or more `UserSafeSized`s.",
     "model": "gpt-6.1-sol",
     "mode": "batch",
-    "rules": [
-      "A type implementing `UserSafe` must be representable in memory as one or more `UserSafeSized` values."
-    ],
+    "rules": [],
     "status": "extracted"
   },
   {
@@ -420,8 +411,8 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The caller must ensure that the memory range specified by `ptr` and `size` is in user memory.",
-      "The caller must ensure that `size`, which is a size rather than a length, is correct for `Self`.",
+      "The caller must ensure that the memory range identified by `ptr` and `size` is in user memory, where `size` is a size in bytes, not an element count.",
+      "The caller must ensure that the memory range identified by `ptr` and `size` has the correct size for `Self`.",
       "The caller must ensure that `ptr` is correctly aligned for `Self`.",
       "The caller must ensure that `ptr` points to the right type, `Self`."
     ],
@@ -437,7 +428,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The caller must ensure that the memory range starting at `ptr` with size `size` in bytes points to the correct type, `Self`."
+      "The caller must ensure that the memory range specified by `ptr` and `size`, where `size` is a size in bytes rather than an element count, points to the correct type `Self`."
     ],
     "status": "extracted"
   },
@@ -451,7 +442,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The caller must ensure that `ptr` points to a memory range of the correct type (`Self`) and, if `Self` is a slice, the correct length."
+      "The caller of `check_ptr` must ensure that `ptr` points to a memory range of the correct type and, if it is a slice, the correct length."
     ],
     "status": "extracted"
   },
@@ -479,9 +470,9 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The caller must ensure that `ptr` points to a `T`.",
-      "The caller must ensure that `ptr` is freeable with the `free` usercall using the alignment of `T`.",
-      "The caller must ensure that `ptr` is uniquely owned."
+      "The caller must ensure `ptr` points to a `T`.",
+      "The caller must ensure `ptr` is freeable with the `free` usercall using the alignment of `T`.",
+      "The caller must ensure `ptr` is uniquely owned."
     ],
     "status": "extracted"
   },
@@ -511,7 +502,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The caller must ensure that `ptr` points to a `T`."
+      "The caller must ensure that `ptr` points to `T`."
     ],
     "status": "extracted"
   },
@@ -539,7 +530,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The caller must ensure that `ptr` points to `len` elements of `T`."
+      "The caller must ensure `ptr` points to `n` elements of `T`."
     ],
     "status": "extracted"
   },
@@ -553,7 +544,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The caller must ensure that `ptr` points to `len` elements of `T`."
+      "The caller must ensure that `ptr` points to `n` elements of `T`."
     ],
     "status": "extracted"
   },
@@ -580,7 +571,7 @@
     "mode": "batch",
     "rules": [
       "The caller must ensure that p1, p2, p3, p4, and abort are appropriate for the usercall identified by nr.",
-      "The caller must observe all requirements specified in the ABI for the usercall identified by nr."
+      "The caller must observe all requirements specified in the ABI."
     ],
     "status": "extracted"
   },
@@ -594,8 +585,8 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The entry passed to `push` must remain allocated until it has been removed from the list and the caller who popped it is done using it.",
-      "The caller of `push` must ensure that unwinding does not destroy the stack frame containing the entry before the entry has been removed from the list and the caller who popped it is done using it."
+      "The entry passed to `push` must remain allocated until both the entry has been removed from the list and the caller who popped it is done using it.",
+      "The caller of `push` must ensure that unwinding does not destroy the stack frame containing the entry while the entry must remain allocated: until both the entry has been removed from the list and the caller who popped it is done using it."
     ],
     "status": "extracted"
   },
@@ -609,7 +600,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The caller must synchronize the end of the borrow of the value returned by `pop` with deallocation of the entry containing that value, so that the entry is not deallocated while the returned borrow is active."
+      "The caller must synchronize the end of the borrow of any reference returned by `pop` with deallocation of the entry containing the referenced value."
     ],
     "status": "extracted"
   },
@@ -637,8 +628,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "cleanup must be called only once during runtime cleanup.",
-      "cleanup is not guaranteed to run, including when the program aborts."
+      "`cleanup` must be called only once during runtime cleanup."
     ],
     "status": "extracted"
   },
@@ -664,7 +654,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `init` must have been called on this `Condvar` instance before calling `notify_one`."
+      "Before calling `notify_one`, `init` must have been called on this `Condvar` instance."
     ],
     "status": "extracted"
   },
@@ -678,7 +668,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `init` must have been called on this `Condvar` instance before calling `notify_all`."
+      "Before calling `Condvar::notify_all`, `init` must have been called on the same `Condvar` instance."
     ],
     "status": "extracted"
   },
@@ -692,8 +682,8 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "`init` must have been called on this condition variable before calling `wait`.",
-      "The `mutex` passed to `wait` must be locked by the current thread.",
+      "Before calling `Condvar::wait`, `init` must have been called on this condition variable instance.",
+      "When calling `Condvar::wait`, `mutex` must be locked by the current thread.",
       "This condition variable must only be used with the same mutex."
     ],
     "status": "extracted"
@@ -710,7 +700,7 @@
     "rules": [
       "Before calling `wait_timeout`, `init` must have been called on this condition variable instance.",
       "When calling `wait_timeout`, `mutex` must be locked by the current thread.",
-      "For safety, this condition variable may only be used with the same mutex."
+      "This condition variable must only be used with the same mutex across all uses."
     ],
     "status": "extracted"
   },
@@ -724,7 +714,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `Condvar::init` may only be called once per instance of `Condvar`."
+      "For safety, `Condvar::init` may only be called once per instance of `Self`."
     ],
     "status": "extracted"
   },
@@ -738,7 +728,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `Condvar::init` may only be called once per instance of `Condvar`."
+      "Condvar::init may only be called once per instance of Self."
     ],
     "status": "extracted"
   },
@@ -752,7 +742,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `Mutex::init` may only be called once per instance of `Mutex`."
+      "Mutex::init may only be called once per instance of Mutex."
     ],
     "status": "extracted"
   },
@@ -766,8 +756,8 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "If `init` was not called on this mutex instance, locking it reentrantly causes undefined behaviour.",
-      "This mutex must not be destroyed while locked."
+      "If `init` was not called on this mutex instance, calling `lock` reentrantly on it causes undefined behaviour.",
+      "This mutex must not be destroyed while it is locked."
     ],
     "status": "extracted"
   },
@@ -781,8 +771,8 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "If `init` was not called on this mutex instance, `try_lock` must not lock it reentrantly; doing so causes undefined behaviour.",
-      "This mutex must not be destroyed while locked; doing so causes undefined behaviour."
+      "If `init` has not been called on this mutex instance, reentrant locking through `try_lock` causes undefined behaviour.",
+      "This mutex must not be destroyed while it is locked; doing so causes undefined behaviour."
     ],
     "status": "extracted"
   },
@@ -810,8 +800,8 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For an implementation of `SetFileInformation` to be safe, `as_ptr` must return a pointer to memory readable for `size` bytes.",
-      "For an implementation of `SetFileInformation` to be safe, `CLASS` must accurately identify the type pointed to by `as_ptr`; for example, `FILE_BASIC_INFO` must use the class `FileBasicInfo`."
+      "Implementors of `SetFileInformation` must ensure that `as_ptr` returns a pointer to memory readable for `size` bytes.",
+      "Implementors of `SetFileInformation` must ensure that `CLASS` accurately reflects the type pointed to by `as_ptr`."
     ],
     "status": "extracted"
   },
@@ -825,7 +815,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `Module::new(name)` must only be used for modules that exist for the lifetime of std."
+      "The module named by `name` must exist for the lifetime of `std`."
     ],
     "status": "extracted"
   },
@@ -839,7 +829,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `name` must end with a zero value."
+      "For `Thread::set_name_wide(name)` to be safe, `name` must end with a zero value."
     ],
     "status": "extracted"
   },
@@ -853,7 +843,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "Reads of T from the DWARF stream must be performed with alignment 1."
+      "`DwarfReader::read` must read every type `T` with alignment 1."
     ],
     "status": "extracted"
   },
@@ -879,8 +869,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "Before calling `OnceBox<T>::get_unchecked`, the value must already be initialized.",
-      "Before calling `OnceBox<T>::get_unchecked`, the current thread must have observed the value's initialization."
+      "Calling `OnceBox<T>::get_unchecked` is safe only if the value is already initialized and that initialization has been observed by the current thread; violating either condition causes undefined behavior."
     ],
     "status": "extracted"
   },
@@ -894,7 +883,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "To call `RwLock::read_unlock` safely, the `RwLock` must be read-locked (N readers)."
+      "To call `RwLock::read_unlock(&self)` safely, the `RwLock` must be read-locked (N readers)."
     ],
     "status": "extracted"
   },
@@ -908,7 +897,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "To call `RwLock::write_unlock` safely, the `RwLock` must be write-locked with a single writer."
+      "To call `RwLock::write_unlock`, the `RwLock` must be write-locked with a single writer."
     ],
     "status": "extracted"
   },
@@ -922,7 +911,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "To call `RwLock::downgrade` safely, the `RwLock` must be write-locked with a single writer."
+      "To call `RwLock::downgrade(&self)`, the `RwLock` must be write-locked with a single writer."
     ],
     "status": "extracted"
   },
@@ -936,7 +925,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `RwLock::downgrade` must be called only when the lock is write-locked by the calling thread."
+      "The lock must be write-locked by the calling thread when calling `RwLock::downgrade`."
     ],
     "status": "extracted"
   },
@@ -964,7 +953,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "On UNIX, the new `Parker` must be created in place at `parker`."
+      "On UNIX, the `Parker` at `parker` must be created in place."
     ],
     "status": "extracted"
   },
@@ -978,7 +967,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The Parker constructed in place at `parker` must never be moved."
+      "The Parker constructed in-place at `parker` must never be moved."
     ],
     "status": "extracted"
   },
@@ -1004,7 +993,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `run` may only be called on thread exit, when there are no live references to TLS variables while they are destroyed."
+      "`run` must only be called on thread exit, when there are no live references to TLS variables while they are destroyed."
     ],
     "status": "extracted"
   },
@@ -1018,7 +1007,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `run_dtors` must only be called by the destructor callback in `guard`."
+      "run_dtors must only be run by the destructor callback in guard."
     ],
     "status": "extracted"
   },
@@ -1048,7 +1037,7 @@
     "mode": "batch",
     "rules": [
       "The `self` reference must remain valid until the TLS destructor is run.",
-      "The pointer returned by `get_or_init` must not be used after reentrant initialization or thread destruction has occurred."
+      "The returned pointer must not be used after reentrant initialization or thread destruction has occurred."
     ],
     "status": "extracted"
   },
@@ -1076,7 +1065,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `value` must be less than or equal to 0x10FFFF when calling `CodePoint::from_u32_unchecked`."
+      "The caller must ensure that `value` is less than or equal to 0x10FFFF when calling `CodePoint::from_u32_unchecked`."
     ],
     "status": "extracted"
   },
@@ -1090,7 +1079,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `value` must contain valid WTF-8."
+      "The caller must ensure that `value` contains valid WTF-8."
     ],
     "status": "extracted"
   },
@@ -1104,7 +1093,7 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The byte slice `value` must contain valid WTF-8."
+      "The `value` byte slice must contain valid WTF-8."
     ],
     "status": "extracted"
   },
@@ -1130,7 +1119,9 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The caller must ensure that the thread spawned by `Builder::spawn_unchecked` does not outlive any references in the supplied closure `f` or its return type `T`. This may be guaranteed by calling `JoinHandle::join` before any referenced data is dropped, or by using only types with `'static` lifetime bounds—types containing no references or only `'static` references—for both `f` and `T`."
+      "The caller must ensure that the spawned thread does not outlive any references in the supplied closure f or its return type T.",
+      "It is sufficient for lifetime safety to ensure that JoinHandle::join is called before any data referenced by the supplied closure f or its return type T is dropped.",
+      "It is sufficient for lifetime safety to use only types with 'static lifetime bounds for the supplied closure f and its return type T, meaning types with no references or only 'static references."
     ],
     "status": "extracted"
   },
@@ -1142,12 +1133,11 @@
     "parent": "Thread",
     "documentation": " Constructs a `Thread` from a raw pointer.\n\n The raw pointer must have been previously returned\n by a call to [`Thread::into_raw`].\n\n # Safety\n\n This function is unsafe because improper use may lead\n to memory unsafety, even if the returned `Thread` is never\n accessed.\n\n Creating a `Thread` from a pointer other than one returned\n from [`Thread::into_raw`] is **undefined behavior**.\n\n Calling this function twice on the same raw pointer can lead\n to a double-free if both `Thread` instances are dropped.",
     "model": "gpt-6.1-sol",
-    "mode": "llm",
+    "mode": "batch",
     "rules": [
       "The pointer passed to Thread::from_raw must have been previously returned by Thread::into_raw; passing any other pointer is undefined behavior, even if the returned Thread is never accessed.",
       "If Thread::from_raw is called twice on the same raw pointer, the two resulting Thread instances must not both be dropped, as this can cause a double-free."
     ],
-    "status": "extracted",
-    "repair_request_cache": "/unsat-rust/eval/rule/std/requests/2dbd1b6b9bb9d764b6b139db"
+    "status": "extracted"
   }
 ]

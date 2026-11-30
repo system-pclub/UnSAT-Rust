@@ -1,0 +1,24 @@
+{
+  "path": "rust/library/core/src/alloc/mod.rs",
+  "line": 229,
+  "name": "grow_zeroed",
+  "declaration": "unsafe fn grow_zeroed (& self , ptr : NonNull < u8 > , old_layout : Layout , new_layout : Layout ,) -> Result < NonNull < [u8] > , AllocError >",
+  "parent": "Allocator",
+  "documentation": " Behaves like `grow`, but also ensures that the new contents are set to zero before being\n returned.\n\n The memory block will contain the following contents after a successful call to\n `grow_zeroed`:\n   * Bytes `0..old_layout.size()` are preserved from the original allocation.\n   * Bytes `old_layout.size()..old_size` will either be preserved or zeroed, depending on\n     the allocator implementation. `old_size` refers to the size of the memory block prior\n     to the `grow_zeroed` call, which may be larger than the size that was originally\n     requested when it was allocated.\n   * Bytes `old_size..new_size` are zeroed. `new_size` refers to the size of the memory\n     block returned by the `grow_zeroed` call.\n\n # Safety\n\n * `ptr` must denote a block of memory [*currently allocated*] via this allocator.\n * `old_layout` must [*fit*] that block of memory (The `new_layout` argument need not fit it.).\n * `new_layout.size()` must be greater than or equal to `old_layout.size()`.\n\n Note that `new_layout.align()` need not be the same as `old_layout.align()`.\n\n [*currently allocated*]: #currently-allocated-memory\n [*fit*]: #memory-fitting\n\n # Errors\n\n Returns `Err` if the new layout does not meet the allocator's size and alignment\n constraints of the allocator, or if growing otherwise fails.\n\n Implementations are encouraged to return `Err` on memory exhaustion rather than panicking or\n aborting, but this is not a strict requirement. (Specifically: it is *legal* to implement\n this trait atop an underlying native allocation library that aborts on memory exhaustion.)\n\n Clients wishing to abort computation in response to an allocation error are encouraged to\n call the [`handle_alloc_error`] function, rather than directly invoking `panic!` or similar.\n\n [`handle_alloc_error`]: ../../alloc/alloc/fn.handle_alloc_error.html",
+  "model": "gpt-6.1-sol",
+  "mode": "batch",
+  "rules": [
+    "For safety, `ptr` must denote a block currently allocated via this allocator: its starting address must have been returned by `allocate`, `grow`, or `shrink`, and it must not subsequently have been deallocated. A call to `deallocate`, or a call to `grow` or `shrink` returning `Ok`, deallocates the old block; a call to `grow` or `shrink` returning `Err` does not.",
+    "For safety, `old_layout` must fit the block denoted by `ptr`: the block must be currently allocated with alignment `old_layout.align()`, and `old_layout.size()` must be in the inclusive range from the size of the layout used to allocate the block to the actual block size returned by `allocate`, `grow`, or `shrink`. Currently allocated means its starting address was previously returned by `allocate`, `grow`, or `shrink` via this allocator and it has not subsequently been deallocated by `deallocate` or a successful `grow` or `shrink`.",
+    "For safety, `new_layout.size()` must be greater than or equal to `old_layout.size()`.",
+    "For safety, `new_layout` need not fit the block denoted by `ptr`.",
+    "For safety, `new_layout.align()` need not equal `old_layout.align()`.",
+    "If `grow_zeroed` returns `Ok`, the returned pointer is suitable for holding data described by `new_layout`.",
+    "If `grow_zeroed` returns `Ok`, ownership of the block referenced by `ptr` transfers to the allocator, and any subsequent access through the old `ptr` is undefined behavior, even if growth occurred in place; only the newly returned pointer is valid for accessing this memory.",
+    "If `grow_zeroed` returns `Err`, ownership of the block referenced by `ptr` has not transferred to the allocator, and the block's contents are unaltered.",
+    "After a successful `grow_zeroed` call, bytes `0..old_layout.size()` are preserved from the original allocation.",
+    "After a successful `grow_zeroed` call, bytes `old_layout.size()..old_size` are either preserved or zeroed, where `old_size` is the actual size of the memory block before the call, which may exceed the originally requested size.",
+    "After a successful `grow_zeroed` call, bytes `old_size..new_size` are zeroed, where `old_size` is the actual size of the memory block before the call and `new_size` is the actual size of the returned memory block."
+  ],
+  "status": "extracted"
+}
