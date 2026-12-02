@@ -40,7 +40,9 @@
     "mode": "batch",
     "rules": [
       "The caller must ensure that `ptr` points to a block of memory currently allocated via this allocator.",
-      "The caller must ensure that `layout` is the same layout that was used to allocate the block of memory at `ptr`."
+      "The caller must ensure that `layout` is the same layout that was used to allocate the block of memory at `ptr`.",
+      "`ptr` must be the start of a live allocation, a necessary condition of `ptr` pointing to a block of memory currently allocated via this allocator.",
+      "When `ptr` has an allocation record, `layout` must be the same layout (size and alignment) that was used to allocate the memory block pointed to by `ptr`."
     ],
     "status": "extracted"
   },
@@ -75,7 +77,8 @@
       "The caller must ensure that `new_size`, rounded up to the nearest multiple of `layout.align()`, is less than or equal to `isize::MAX`.",
       "If `realloc` returns a non-null pointer, ownership of the memory block referenced by `ptr` has transferred to this allocator; any access through the old `ptr` is undefined behavior, even if the allocation remained in place, and the returned pointer is the only valid pointer for accessing this memory.",
       "If `realloc` returns a non-null pointer, deallocating the new memory block with `dealloc` must use `layout` with its size updated to `new_size` bytes.",
-      "If `realloc` returns null, ownership of the memory block referenced by `ptr` has not transferred to this allocator."
+      "If `realloc` returns null, ownership of the memory block referenced by `ptr` has not transferred to this allocator.",
+      "When `ptr` has an allocation record, `layout` must be the same layout (size and alignment) that was used to allocate the memory block referenced by `ptr`."
     ],
     "status": "extracted"
   },
@@ -88,7 +91,9 @@
     "documentation": " Creates a layout, bypassing all checks.\n\n # Safety\n\n This function is unsafe as it does not verify the preconditions from\n [`Layout::from_size_align`].",
     "model": "gpt-6.1-sol",
     "mode": "batch",
-    "rules": [],
+    "rules": [
+      "`align` must be a non-zero power of two, and `size`, rounded up to the nearest multiple of `align`, must not exceed `isize::MAX`."
+    ],
     "status": "extracted"
   },
   {
@@ -489,7 +494,8 @@
       "`ptr` must be non-null, even for a zero-length C string.",
       "The memory referenced by the returned `CStr` must not be mutated for the duration of lifetime `'a`.",
       "The total size of the nul-terminated buffer must be smaller than `isize::MAX` bytes in memory.",
-      "The nul terminator must be within `isize::MAX` bytes from `ptr`."
+      "The nul terminator must be within `isize::MAX` bytes from `ptr`.",
+      "`ptr` must be valid for reads of its first byte, a necessary condition of `ptr` being valid for reads of all bytes up to and including the nul terminator."
     ],
     "status": "extracted"
   },
@@ -573,7 +579,8 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, execution must never reach `unreachable_unchecked()`; reaching it is undefined behavior."
+      "For safety, execution must never reach `unreachable_unchecked()`; reaching it is undefined behavior.",
+      "Execution must never reach a call to `unreachable_unchecked()`; reaching it is undefined behavior."
     ],
     "status": "extracted"
   },
@@ -959,7 +966,8 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "Before calling `MaybeUninit<T>::assume_init`, the caller must guarantee that `self` contains a fully initialized value of `T`; calling it when the contents are not fully initialized causes immediate undefined behavior."
+      "Before calling `MaybeUninit<T>::assume_init`, the caller must guarantee that `self` contains a fully initialized value of `T`; calling it when the contents are not fully initialized causes immediate undefined behavior.",
+      "Before calling `MaybeUninit<T>::assume_init`, every byte of `self` must be initialized."
     ],
     "status": "extracted"
   },
@@ -3370,7 +3378,13 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "For safety, `index` passed to `get_unchecked` must be in bounds for the slice, even if the resulting reference is never used or is immediately converted to a pointer."
+      "For safety, `index` passed to `get_unchecked` must be in bounds for the slice, even if the resulting reference is never used or is immediately converted to a pointer.",
+      "For safety, `index` must be in bounds for the slice when calling `get_unchecked` with `I = usize`.",
+      "For safety, `index` must be in bounds for the slice when calling `get_unchecked` with `I = Range<usize>`.",
+      "For safety, `index` must be in bounds for the slice when calling `get_unchecked` with `I = RangeFrom<usize>`.",
+      "For safety, `index` must be in bounds for the slice when calling `get_unchecked` with `I = RangeTo<usize>`.",
+      "For safety, `index` must be in bounds for the slice when calling `get_unchecked` with `I = RangeToInclusive<usize>`.",
+      "For safety, `index` must be in bounds for the slice when calling `get_unchecked` with `I = RangeInclusive<usize>`."
     ],
     "status": "extracted"
   },
@@ -3384,7 +3398,13 @@
     "model": "gpt-6.1-sol",
     "mode": "batch",
     "rules": [
-      "The index passed to get_unchecked_mut must be in bounds for the slice, even if the resulting reference is not used or is immediately converted to a pointer."
+      "The index passed to get_unchecked_mut must be in bounds for the slice, even if the resulting reference is not used or is immediately converted to a pointer.",
+      "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` with `I = usize`.",
+      "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` with `I = Range<usize>`.",
+      "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` with `I = RangeFrom<usize>`.",
+      "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` with `I = RangeTo<usize>`.",
+      "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` with `I = RangeToInclusive<usize>`.",
+      "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` with `I = RangeInclusive<usize>`."
     ],
     "status": "extracted"
   },
@@ -3532,7 +3552,8 @@
       "For safety, `data` must point to `len` consecutive, properly initialized values of type `T`.",
       "For safety, the memory referenced by the returned slice must not be mutated for the duration of lifetime `'a`, except inside an `UnsafeCell`.",
       "For safety, the total slice size `len * size_of::<T>()` bytes must be no larger than `isize::MAX`.",
-      "For safety, adding `len * size_of::<T>()` bytes to `data` must not wrap around the address space."
+      "For safety, adding `len * size_of::<T>()` bytes to `data` must not wrap around the address space.",
+      "`data` must point to `len` consecutive properly initialized values of type `T`, checked as typed validity of the returned slice."
     ],
     "status": "extracted"
   },
@@ -3553,7 +3574,8 @@
       "`data` must point to `len` consecutive, properly initialized values of type `T`.",
       "For the duration of the returned slice's lifetime `'a`, the memory referenced by that slice must not be read or written through any pointer not derived from the return value.",
       "The total size `len * size_of::<T>()` of the slice must be no larger than `isize::MAX` bytes.",
-      "Adding `len * size_of::<T>()` bytes to `data` must not wrap around the address space."
+      "Adding `len * size_of::<T>()` bytes to `data` must not wrap around the address space.",
+      "`data` must point to `len` consecutive properly initialized values of type `T`, checked as typed validity of the returned slice."
     ],
     "status": "extracted"
   },

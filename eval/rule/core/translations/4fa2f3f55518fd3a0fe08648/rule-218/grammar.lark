@@ -1,16 +1,17 @@
-memory_allocation_term: (memory_storage_2_term "." "alloc" | memory_storage_3_term "." "alloc" | "(" memory_allocation_term ")")
-memory_bool_term: (memory_storage_2_term "." "readable" | memory_storage_2_term "." "writable" | memory_storage_2_term "." "initialized" | memory_storage_2_term "." "valid" | memory_storage_3_term "." "readable" | memory_storage_3_term "." "writable" | memory_storage_3_term "." "initialized" | memory_storage_3_term "." "valid" | "(" memory_bool_term ")")
-memory_integer_term: (memory_storage_2_term "." "start" | memory_storage_2_term "." "size" | memory_storage_2_term "." "end" | memory_storage_2_term "." "align" | memory_storage_2_term "." "readable_size" | memory_storage_2_term "." "writable_size" | memory_storage_3_term "." "start" | memory_storage_3_term "." "size" | memory_storage_3_term "." "end" | memory_storage_3_term "." "align" | memory_storage_3_term "." "readable_size" | memory_storage_3_term "." "writable_size" | "(" memory_integer_term ")")
-memory_storage_1_term: (sequence_1_term "." "$mem" | "(" memory_storage_1_term ")")
-memory_storage_2_term: (sequence_2_term "." "$mem" | "(" memory_storage_2_term ")")
-memory_storage_3_term: (cstr_term "." "$mem" | "(" memory_storage_3_term ")")
-memory_storage_4_term: (u8_term "." "$mem" | "(" memory_storage_4_term ")")
-sequence_1_term: (cstr_term "." "inner" | "(" sequence_1_term ")")
-sequence_2_term: ("$1" | "(" sequence_2_term ")")
-cstr_term: ("$2" | "(" cstr_term ")")
-c_char_term: (sequence_1_term "[" index "]" | "(" c_char_term ")")
-u8_term: (sequence_2_term "[" index "]" | "(" u8_term ")")
-typed_term: (memory_allocation_term | memory_bool_term | memory_integer_term | memory_storage_1_term | memory_storage_2_term | memory_storage_3_term | memory_storage_4_term | sequence_1_term | sequence_2_term | cstr_term | c_char_term | u8_term)
+pointer_term: ("$1" | "(" pointer_term ")")
+memory_allocation_term: (memory_region_term "." "alloc" | memory_storage_2_term "." "alloc" | memory_storage_1_term "." "alloc" | "(" memory_allocation_term ")")
+memory_bool_term: (memory_region_term "." "readable" | memory_region_term "." "writable" | memory_region_term "." "initialized" | memory_region_term "." "valid" | memory_storage_2_term "." "readable" | memory_storage_2_term "." "writable" | memory_storage_2_term "." "initialized" | memory_storage_2_term "." "valid" | memory_allocation_term "." "live" | memory_storage_1_term "." "readable" | memory_storage_1_term "." "writable" | memory_storage_1_term "." "initialized" | memory_storage_1_term "." "valid" | "(" memory_bool_term ")")
+memory_integer_term: (memory_region_term "." "start" | memory_region_term "." "size" | memory_region_term "." "end" | memory_region_term "." "align" | memory_region_term "." "readable_size" | memory_region_term "." "writable_size" | memory_storage_2_term "." "start" | memory_storage_2_term "." "size" | memory_storage_2_term "." "end" | memory_storage_2_term "." "align" | memory_storage_2_term "." "readable_size" | memory_storage_2_term "." "writable_size" | memory_allocation_term "." "start" | memory_allocation_term "." "size" | memory_allocation_term "." "end" | memory_allocation_term "." "align" | memory_allocation_term "." "requested_size" | memory_allocation_term "." "requested_align" | memory_storage_1_term "." "start" | memory_storage_1_term "." "size" | memory_storage_1_term "." "end" | memory_storage_1_term "." "align" | memory_storage_1_term "." "readable_size" | memory_storage_1_term "." "writable_size" | "(" memory_integer_term ")")
+memory_region_term: (pointer_term "." "$mem" | "(" memory_region_term ")")
+memory_storage_1_term: (sequence_term "." "$mem" | "(" memory_storage_1_term ")")
+memory_storage_2_term: (cstr_term "." "$mem" | "(" memory_storage_2_term ")")
+memory_storage_3_term: (c_char_term "." "$mem" | "(" memory_storage_3_term ")")
+memory_string_term: (memory_allocation_term "." "id" | memory_allocation_term "." "allocator" | "(" memory_string_term ")")
+sequence_term: (cstr_term "." "inner" | "(" sequence_term ")")
+cstr_term: ("$3" | "(" cstr_term ")")
+c_char_term: (sequence_term "[" index "]" | "(" c_char_term ")")
+opaque_term: ("$2" | "(" opaque_term ")")
+typed_term: (pointer_term | memory_allocation_term | memory_bool_term | memory_integer_term | memory_region_term | memory_storage_1_term | memory_storage_2_term | memory_storage_3_term | memory_string_term | sequence_term | cstr_term | c_char_term | opaque_term)
 formula: expression
 expression: disjunction ("if" disjunction "else" expression)?
 disjunction: conjunction ("or" conjunction)*
@@ -28,7 +29,7 @@ builtin: (("all" | "any") "(" expression ")" | "len" "(" expression ")")
 index: index_product (("+" | "-") index_product)*
 index_product: index_unary (("*" | "//" | "%") index_unary)*
 index_unary: (("+" | "-"))? index_primary
-index_primary: (integer | "(" index ")" | "len" "(" expression ")" | memory_integer_term | u8_term)
+index_primary: (integer | "(" index ")" | "len" "(" expression ")" | memory_integer_term)
 identifier: IDENTIFIER
 integer: INTEGER
 string: STRING

@@ -1,31 +1,17 @@
 {
   "id": "rule-142",
-  "path": "rust/library/core/src/alloc/layout.rs:190",
-  "name": "const unsafe fn for_value_raw < T : ? Sized > (t : * const T) -> Self",
-  "rule": "If T has an unsized slice tail, calling Layout::for_value_raw(t) requires the size of the entire value (dynamic tail length + statically sized prefix) to fit in isize, except that calling it is safe when the dynamic tail length is 0.",
-  "api": "impl  core::alloc::layout::Layout { const unsafe fn for_value_raw < T : ? Sized > (t : * const T) -> Self }",
+  "path": "rust/library/core/src/alloc/global.rs:203",
+  "name": "unsafe fn realloc (& self , ptr : * mut u8 , layout : Layout , new_size : usize) -> * mut u8",
+  "rule": "When `ptr` has an allocation record, `layout` must be the same layout (size and alignment) that was used to allocate the memory block referenced by `ptr`.",
+  "api": "trait GlobalAlloc  : { unsafe fn realloc (& self , ptr : * mut u8 , layout : core::alloc::layout::Layout , new_size : usize) -> * mut u8 }",
   "attempt": 0,
-  "mode": "batch",
+  "mode": "manual",
   "validation": {
+    "generated_grammar": "passed",
+    "syntax_and_schema": "passed",
     "semantic_fidelity": "not_verified"
   },
-  "status": "unexpressible",
-  "expression": null,
-  "response_id": "resp_0cf6f4ac69bbe987016b0a9d98c0b487d182e47938dc22c0f1",
-  "usage": {
-    "input_tokens": 3294,
-    "input_tokens_details": {
-      "cache_write_tokens": 108,
-      "cache_write_tokens_details": {
-        "ttl_12h_tokens": 0,
-        "ttl_30m_tokens": 108
-      },
-      "cached_tokens": 3183
-    },
-    "output_tokens": 29,
-    "output_tokens_details": {
-      "reasoning_tokens": 19
-    },
-    "total_tokens": 3323
-  }
+  "status": "translated",
+  "expression": "not $2.$mem.alloc.live or ($3.size == $2.$mem.alloc.requested_size and $3.align == $2.$mem.alloc.requested_align)",
+  "note": "Uses the retained allocation request (requested_size/requested_align); a pointer without an allocation record is covered by the provenance rule. Complements rule-136 (unexpressible)."
 }
