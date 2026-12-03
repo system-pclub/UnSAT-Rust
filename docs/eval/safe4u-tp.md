@@ -131,3 +131,18 @@ Safe4U flags these functions, but for a different unsafe API than the `list1` ro
 - `arrow2-0.18.0/src/offset.rs` `start_end`: Safe4U flags `start_end_unchecked`; row 20 is `get_unchecked`.
 - `revm-interpreter-10.0.3/src/interpreter.rs` `step`: Safe4U flags `offset`; row 130 is a raw-pointer dereference.
 - `revm-interpreter-10.0.3/src/instructions/stack.rs` `exchange`: Safe4U flags `offset`; rows 133–134 are `sub` and `swap_nonoverlapping` in `Stack::exchange`.
+
+## Counting check
+
+The crate summary sums to 86 and agrees with all 86 distinct reference row IDs in the detail table. Those rows map to 65 distinct `sample_label` values across 25 crates. A function alert can map to more than one reference row. The 188 local RuKLEE matches share 76 reference rows covering 57 distinct Safe4U function alerts. [RuKLEE TP file](ruklee-full-tp.md)
+
+[The comparison spreadsheet](https://docs.google.com/spreadsheets/d/1R66-C7AFCoK7d3IbhbMm297010pAjeG7TAM-0EKW4iQ/edit?gid=1239422964#gid=1239422964) also gives 65 Safe4U TP overall. Comparing its counts with distinct labels in this table gives four per-crate differences.
+
+| Crate | Spreadsheet TP | Distinct Safe4U samples in this table |
+|---|---:|---:|
+| arrow2 | 5 | 1 |
+| fast-float | 1 | 6 |
+| i_triangle | 6 | 4 |
+| stackvector | 0 | 1 |
+
+The other 26 benchmark crates agree at the function-alert level. The spreadsheet reports 40 FP alerts in aggregate.
