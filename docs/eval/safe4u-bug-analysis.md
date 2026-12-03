@@ -2,7 +2,7 @@
 
 ## TP files and comparison spreadsheet
 
-- **Safe4U TP file.** It maps Safe4U’s `unsound` function alerts to reference rows by crate, function, and flagged unsafe API. The **86 reference rows** represent **65 distinct Safe4U alerts**, because one alert can match multiple rows. The comparison spreadsheet also reports **65 TP alerts and 40 FP alerts**. Four per-crate TP counts differ. The pairs below give the spreadsheet count first and the TP file’s distinct-alert count second. [Safe4U TP file](safe4u-tp.md#counting-check) · [Comparison spreadsheet](https://docs.google.com/spreadsheets/d/1R66-C7AFCoK7d3IbhbMm297010pAjeG7TAM-0EKW4iQ/edit?gid=1239422964#gid=1239422964)
+- **Safe4U TP file.** It maps Safe4U’s `unsound` function alerts to reference rows by crate, function, and flagged unsafe API. The **86 reference rows** represent **65 distinct Safe4U alerts**, because one alert can match multiple rows. The comparison spreadsheet also reports **65 TP alerts and 40 FP alerts**. Four per-crate TP counts differ. The pairs below give the spreadsheet count first and the TP file’s distinct-alert count second. [Safe4U TP file](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/safe4u-tp.md#counting-check) · [Comparison spreadsheet](https://docs.google.com/spreadsheets/d/1R66-C7AFCoK7d3IbhbMm297010pAjeG7TAM-0EKW4iQ/edit?gid=1239422964#gid=1239422964)
 
   | Crate | Spreadsheet TP alerts | Safe4U TP file alerts |
   |---|---:|---:|
@@ -11,7 +11,7 @@
   | `i_triangle` | 6 | 4 |
   | `stackvector` | 0 | 1 |
 
-- **RuKLEE TP file.** It matches **188** of the **215** reported reference rows to archived findings by crate, function, and unsafe API. Its additional table documents the other **27** rows and the available evidence for each. The gap spans eight crates. [RuKLEE TP file](ruklee-full-tp.md) · [Evidence for the additional 27 rows](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches) · [Comparison spreadsheet](https://docs.google.com/spreadsheets/d/1R66-C7AFCoK7d3IbhbMm297010pAjeG7TAM-0EKW4iQ/edit?gid=1239422964#gid=1239422964)
+- **RuKLEE TP file.** It matches **188** of the **215** reported reference rows to archived findings by crate, function, and unsafe API. Its additional table documents the other **27** rows and the available evidence for each. The gap spans eight crates. [RuKLEE TP file](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) · [Evidence for the additional 27 rows](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches) · [Comparison spreadsheet](https://docs.google.com/spreadsheets/d/1R66-C7AFCoK7d3IbhbMm297010pAjeG7TAM-0EKW4iQ/edit?gid=1239422964#gid=1239422964)
 
   | Crate | Spreadsheet TP rows | Local RuKLEE matches | Additional rows |
   |---|---:|---:|---:|
@@ -24,7 +24,7 @@
   | `splay_tree` | 4 | 1 | 3 |
   | `talc` | 13 | 12 | 1 |
 
-The counts and overlaps draw on the two TP files, the archived Safe4U and RuKLEE results, and the comparison spreadsheet. Some entries also cite archived reruns that reproduced a violation. Each entry records the available rerun status and any distinct obligation checked at the matching operation. The entries distinguish source review from executed reproductions and archived RuKLEE reruns. [Safe4U results](../../eval/safe4u-gpt5mini/) · [RuKLEE results](../../eval/ruklee-full/) · [RuKLEE reference-row evidence](ruklee-full-tp.md) · [Comparison spreadsheet](https://docs.google.com/spreadsheets/d/1R66-C7AFCoK7d3IbhbMm297010pAjeG7TAM-0EKW4iQ/edit?gid=1239422964#gid=1239422964)
+The counts and overlaps draw on the two TP files, the archived Safe4U and RuKLEE results, and the comparison spreadsheet. Some entries also cite archived reruns that reproduced a violation. Each entry records the available rerun status and any distinct obligation checked at the matching operation. The entries distinguish source review from executed reproductions and archived RuKLEE reruns. [Safe4U results](https://github.com/BurtonQin/UnSAT-Rust/tree/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini) · [RuKLEE results](https://github.com/BurtonQin/UnSAT-Rust/tree/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full) · [RuKLEE reference-row evidence](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) · [Comparison spreadsheet](https://docs.google.com/spreadsheets/d/1R66-C7AFCoK7d3IbhbMm297010pAjeG7TAM-0EKW4iQ/edit?gid=1239422964#gid=1239422964)
 
 ## Review scope
 
@@ -34,7 +34,7 @@ Each entry preserves the Safe4U ID and the matching RuKLEE reference rows or arc
 
 ## Per-crate totals
 
-Shihao’s columns use the original spreadsheet totals, which differ from the region counts for the four crates listed above. Boqin’s columns use the reviewed verdicts. The TP in RuKLEE column counts each distinct Boqin TP alert once when it matches a RuKLEE reference row by crate, function, and unsafe API. The 65 matching alerts cover 86 reference rows. None of Boqin’s reviewed FPs has an exact match. [Comparison spreadsheet](https://docs.google.com/spreadsheets/d/1R66-C7AFCoK7d3IbhbMm297010pAjeG7TAM-0EKW4iQ/edit?gid=1239422964#gid=1239422964) · [Safe4U reference matches](safe4u-tp.md) · [RuKLEE reference matches](ruklee-full-tp.md)
+Shihao’s columns use the original spreadsheet totals, which differ from the region counts for the four crates listed above. Boqin’s columns use the reviewed verdicts. The TP in RuKLEE column counts each distinct Boqin TP alert once when it matches a RuKLEE reference row by crate, function, and unsafe API. The 65 matching alerts cover 86 reference rows. None of Boqin’s reviewed FPs has an exact match. [Comparison spreadsheet](https://docs.google.com/spreadsheets/d/1R66-C7AFCoK7d3IbhbMm297010pAjeG7TAM-0EKW4iQ/edit?gid=1239422964#gid=1239422964) · [Safe4U reference matches](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/safe4u-tp.md) · [RuKLEE reference matches](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md)
 
 | Crate | Shihao TP | Shihao FP | Boqin TP | Boqin FP | TP in RuKLEE |
 |---|---:|---:|---:|---:|---:|
@@ -88,36 +88,36 @@ Shihao’s columns use the original spreadsheet totals, which differ from the re
 
 ## Safe4U true positives with no exact RuKLEE reference match
 
-Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and unsafe API in RuKLEE’s 215 reference rows. Individual analyses record related archive findings where available. [RuKLEE reference list](ruklee-full-tp.md) · [Safe4U reference matches](safe4u-tp.md)
+Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and unsafe API in RuKLEE’s 215 reference rows. Individual analyses record related archive findings where available. [RuKLEE reference list](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) · [Safe4U reference matches](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/safe4u-tp.md)
 
 | Safe4U ID | Boqin verdict | Source file | Analysis |
 |---|---|---|---|
-| `arrow2-0.18.0/src/offset.rs/start_end/156` | TP | [Source](../../benchmark/safe4u/arrow2-0.18.0/src/offset.rs#L157) | [FP 1](#fp-1--start_end) |
-| `arrow2-0.18.0/src/array/growable/utils.rs/build_extend_null_bits/6` | TP | [Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/growable/utils.rs#L5) | [FP 7](#fp-7--build_extend_null_bits) |
-| `arrow2-0.18.0/src/array/map/mod.rs/slice/114` | TP | [Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/map/mod.rs#L115) | [FP 8](#fp-8--slice) |
-| `arrow2-0.18.0/src/array/list/mod.rs/slice/113` | TP | [Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/list/mod.rs#L114) | [FP 10](#fp-10--slice) |
-| `arrow2-0.18.0/src/array/dictionary/mod.rs/key_value/368` | TP | [Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/mod.rs#L369) | [FP 12](#fp-12--key_value) |
-| `arrow2-0.18.0/src/array/dictionary/mod.rs/value/386` | TP | [Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/mod.rs#L387) | [FP 13](#fp-13--value) |
-| `arrow2-0.18.0/src/array/dictionary/value_map.rs/try_push_valid/133` | TP | [Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/value_map.rs#L134) | [FP 14](#fp-14--try_push_valid) |
-| `arrow2-0.18.0/src/bitmap/immutable.rs/sliced/199` | TP | [Source](../../benchmark/safe4u/arrow2-0.18.0/src/bitmap/immutable.rs#L200) | [FP 15](#fp-15--sliced) |
-| `arrow2-0.18.0/src/buffer/immutable.rs/get_mut_slice/230` | TP | [Source](../../benchmark/safe4u/arrow2-0.18.0/src/buffer/immutable.rs#L231) | [FP 16](#fp-16--get_mut_slice) |
-| `hftbacktest-0.4.0/src/backtest/data/npy/mod.rs/read_npy/167` | TP | [Source](../../benchmark/safe4u/hftbacktest-0.4.0/src/backtest/data/npy/mod.rs#L168) | [FP 24](#fp-24--read_npy) |
-| `i_triangle-0.26.0/src/delaunay/delaunay.rs/to_triangulation/13` | TP | [Source](../../benchmark/safe4u/i_triangle-0.26.0/src/delaunay/delaunay.rs#L14) | [FP 26](#fp-26--to_triangulation) |
+| `arrow2-0.18.0/src/offset.rs/start_end/156` | TP | [Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/offset.rs#L157) | [FP 1](#fp-1--start_end) |
+| `arrow2-0.18.0/src/array/growable/utils.rs/build_extend_null_bits/6` | TP | [Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/growable/utils.rs#L5) | [FP 7](#fp-7--build_extend_null_bits) |
+| `arrow2-0.18.0/src/array/map/mod.rs/slice/114` | TP | [Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/map/mod.rs#L115) | [FP 8](#fp-8--slice) |
+| `arrow2-0.18.0/src/array/list/mod.rs/slice/113` | TP | [Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/list/mod.rs#L114) | [FP 10](#fp-10--slice) |
+| `arrow2-0.18.0/src/array/dictionary/mod.rs/key_value/368` | TP | [Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/mod.rs#L369) | [FP 12](#fp-12--key_value) |
+| `arrow2-0.18.0/src/array/dictionary/mod.rs/value/386` | TP | [Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/mod.rs#L387) | [FP 13](#fp-13--value) |
+| `arrow2-0.18.0/src/array/dictionary/value_map.rs/try_push_valid/133` | TP | [Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/value_map.rs#L134) | [FP 14](#fp-14--try_push_valid) |
+| `arrow2-0.18.0/src/bitmap/immutable.rs/sliced/199` | TP | [Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/bitmap/immutable.rs#L200) | [FP 15](#fp-15--sliced) |
+| `arrow2-0.18.0/src/buffer/immutable.rs/get_mut_slice/230` | TP | [Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/buffer/immutable.rs#L231) | [FP 16](#fp-16--get_mut_slice) |
+| `hftbacktest-0.4.0/src/backtest/data/npy/mod.rs/read_npy/167` | TP | [Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/hftbacktest-0.4.0/src/backtest/data/npy/mod.rs#L168) | [FP 24](#fp-24--read_npy) |
+| `i_triangle-0.26.0/src/delaunay/delaunay.rs/to_triangulation/13` | TP | [Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/i_triangle-0.26.0/src/delaunay/delaunay.rs#L14) | [FP 26](#fp-26--to_triangulation) |
 
 ## TP region (Shihao)
 
 ### arrow2-0.18.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/arrow2-0.18.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/arrow2-0.18.0/run.log) · [Rerun log](../../eval/safe4u-gpt5mini/arrow2-0.18.0/rerun.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/arrow2-0.18.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/arrow2-0.18.0/run.log) · [Rerun log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/arrow2-0.18.0/rerun.log)
 
 #### TP 1 — `last`
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/offset.rs/last/145`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 22.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 22.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/offset.rs#L146) · [RuKLEE run matrix](../../eval/ruklee-full/arrow2-0.18.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/offset.rs#L146) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/arrow2-0.18.0/full-matrix-results.json)
 
 ```text
 // src/offset.rs
@@ -147,16 +147,16 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 ### azul-css-0.0.8
 
-[Raw alerts](../../eval/safe4u-gpt5mini/azul-css-0.0.8/results.json) · [Run log](../../eval/safe4u-gpt5mini/azul-css-0.0.8/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/azul-css-0.0.8/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/azul-css-0.0.8/run.log)
 
 #### TP 2 — `copy_from_bytes`
 
 - **Crate** `azul-css-0.0.8`
 - **Safe4U ID** `azul-css-0.0.8/src/corety.rs/copy_from_bytes/508`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 23, 24. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 23, 24. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/azul-css-0.0.8/src/corety.rs#L509) · [RuKLEE run matrix](../../eval/ruklee-full/azul-css-0.0.8/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/azul-css-0.0.8/src/corety.rs#L509) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/azul-css-0.0.8/full-matrix-results.json)
 
 ```text
 // src/corety.rs
@@ -192,16 +192,16 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 ### bitm-0.4.2
 
-[Raw alerts](../../eval/safe4u-gpt5mini/bitm-0.4.2/results.json) · [Run log](../../eval/safe4u-gpt5mini/bitm-0.4.2/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/bitm-0.4.2/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/bitm-0.4.2/run.log)
 
 #### TP 3 — `try_rank`
 
 - **Crate** `bitm-0.4.2`
 - **Safe4U ID** `bitm-0.4.2/src/rank_select/mod.rs/try_rank/322`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 28. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 28. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/bitm-0.4.2/src/rank_select/mod.rs#L323) · [RuKLEE run matrix](../../eval/ruklee-full/bitm-0.4.2/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/bitm-0.4.2/src/rank_select/mod.rs#L323) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/bitm-0.4.2/full-matrix-results.json)
 
 ```text
 // src/rank_select/mod.rs
@@ -233,10 +233,10 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 - **Crate** `bitm-0.4.2`
 - **Safe4U ID** `bitm-0.4.2/src/rank_select/select.rs/select64/93`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 29. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 29. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/bitm-0.4.2/src/rank_select/select.rs#L94) · [RuKLEE run matrix](../../eval/ruklee-full/bitm-0.4.2/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/bitm-0.4.2/src/rank_select/select.rs#L94) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/bitm-0.4.2/full-matrix-results.json)
 
 ```text
 // src/rank_select/select.rs
@@ -263,20 +263,20 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
  125 | }
 ```
 
-**Analysis.** The non-BMI2 path derives an index outside the 2,048-entry SELECT_U8 table. The archived testcase uses fixed arguments. The symbolic rerun reports SAT for the out-of-bounds check at the same lookup. [`step2-supplement-1` at `src/rank_select/select.rs:115:26`](../../eval/ruklee-full/bitm-0.4.2/src-rank_select-select-rs-115-26/step2-supplement-1/result.json)
+**Analysis.** The non-BMI2 path derives an index outside the 2,048-entry SELECT_U8 table. The archived testcase uses fixed arguments. The symbolic rerun reports SAT for the out-of-bounds check at the same lookup. [`step2-supplement-1` at `src/rank_select/select.rs:115:26`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/bitm-0.4.2/src-rank_select-select-rs-115-26/step2-supplement-1/result.json)
 
 ### cyberex-0.3.12
 
-[Raw alerts](../../eval/safe4u-gpt5mini/cyberex-0.3.12/results.json) · [Run log](../../eval/safe4u-gpt5mini/cyberex-0.3.12/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/cyberex-0.3.12/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/cyberex-0.3.12/run.log)
 
 #### TP 5 — `delete`
 
 - **Crate** `cyberex-0.3.12`
 - **Safe4U ID** `cyberex-0.3.12/src/void.rs/delete/91`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 34. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 34. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/cyberex-0.3.12/src/void.rs#L92) · [RuKLEE run matrix](../../eval/ruklee-full/cyberex-0.3.12/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/cyberex-0.3.12/src/void.rs#L92) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/cyberex-0.3.12/full-matrix-results.json)
 
 ```text
 // src/void.rs
@@ -291,10 +291,10 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 - **Crate** `cyberex-0.3.12`
 - **Safe4U ID** `cyberex-0.3.12/src/xffi/sto.rs/cchar_to_string/12`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 36.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 36.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/cyberex-0.3.12/src/xffi/sto.rs#L13) · [RuKLEE run matrix](../../eval/ruklee-full/cyberex-0.3.12/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/cyberex-0.3.12/src/xffi/sto.rs#L13) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/cyberex-0.3.12/full-matrix-results.json)
 
 ```text
 // src/xffi/sto.rs
@@ -312,10 +312,10 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 - **Crate** `cyberex-0.3.12`
 - **Safe4U ID** `cyberex-0.3.12/src/xffi/xtr.rs/string_to_buffer/2`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 37. Safe4U-only rows for this alert: 38. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 38. Row 38 archive context — Archived full matrix records `reached-timeout` at `src/xffi/xtr.rs:11`. [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 37. Safe4U-only rows for this alert: 38. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 38. Row 38 archive context — Archived full matrix records `reached-timeout` at `src/xffi/xtr.rs:11`. [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/cyberex-0.3.12/src/xffi/xtr.rs#L3) · [RuKLEE run matrix](../../eval/ruklee-full/cyberex-0.3.12/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/cyberex-0.3.12/src/xffi/xtr.rs#L3) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/cyberex-0.3.12/full-matrix-results.json)
 
 ```text
 // src/xffi/xtr.rs
@@ -335,16 +335,16 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 ### falcon_capstone-0.5.2
 
-[Raw alerts](../../eval/safe4u-gpt5mini/falcon_capstone-0.5.2/results.json) · [Run log](../../eval/safe4u-gpt5mini/falcon_capstone-0.5.2/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/falcon_capstone-0.5.2/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/falcon_capstone-0.5.2/run.log)
 
 #### TP 8 — `get`
 
 - **Crate** `falcon_capstone-0.5.2`
 - **Safe4U ID** `falcon_capstone-0.5.2/src/capstone.rs/get/385`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 41. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 41. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/falcon_capstone-0.5.2/src/capstone.rs#L366) · [RuKLEE run matrix](../../eval/ruklee-full/falcon_capstone-0.5.2/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/falcon_capstone-0.5.2/src/capstone.rs#L366) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/falcon_capstone-0.5.2/full-matrix-results.json)
 
 ```text
 // src/capstone.rs
@@ -378,20 +378,20 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
  402 | }
 ```
 
-**Analysis.** The safe public constructor `InstrBuf::new` stores the supplied `insn` pointer and `count` without checking whether the allocation holds `count` instructions. The guard in `get` establishes `index < self.count`, so `self.ptr.add(index)` can still leave the allocation if the recorded count exceeds the number of instructions it holds. RuKLEE reproduced the allocation-range violation in a symbolic rerun. [`step2-core-rule-617` at `src/capstone.rs:394:28`](../../eval/ruklee-full/falcon_capstone-0.5.2/src-capstone-rs-394-28/step2-core-rule-617/result.json)
+**Analysis.** The safe public constructor `InstrBuf::new` stores the supplied `insn` pointer and `count` without checking whether the allocation holds `count` instructions. The guard in `get` establishes `index < self.count`, so `self.ptr.add(index)` can still leave the allocation if the recorded count exceeds the number of instructions it holds. RuKLEE reproduced the allocation-range violation in a symbolic rerun. [`step2-core-rule-617` at `src/capstone.rs:394:28`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/falcon_capstone-0.5.2/src-capstone-rs-394-28/step2-core-rule-617/result.json)
 
 ### fast-able-1.11.17
 
-[Raw alerts](../../eval/safe4u-gpt5mini/fast-able-1.11.17/results.json) · [Run log](../../eval/safe4u-gpt5mini/fast-able-1.11.17/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/fast-able-1.11.17/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/fast-able-1.11.17/run.log)
 
 #### TP 9 — `get_uncheck`
 
 - **Crate** `fast-able-1.11.17`
 - **Safe4U ID** `fast-able-1.11.17/src/vec.rs/get_uncheck/182`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 42. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 42. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/fast-able-1.11.17/src/vec.rs#L183) · [RuKLEE run matrix](../../eval/ruklee-full/fast-able-1.11.17/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/fast-able-1.11.17/src/vec.rs#L183) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/fast-able-1.11.17/full-matrix-results.json)
 
 ```text
 // src/vec.rs
@@ -416,16 +416,16 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 ### fast-float-0.2.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/fast-float-0.2.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/fast-float-0.2.0/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/fast-float-0.2.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/fast-float-0.2.0/run.log)
 
 #### TP 10 — `step_by`
 
 - **Crate** `fast-float-0.2.0`
 - **Safe4U ID** `fast-float-0.2.0/src/common.rs/step_by/21`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 45. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 45. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/fast-float-0.2.0/src/common.rs#L22) · [RuKLEE run matrix](../../eval/ruklee-full/fast-float-0.2.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/fast-float-0.2.0/src/common.rs#L22) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/fast-float-0.2.0/full-matrix-results.json)
 
 ```text
 // src/common.rs
@@ -447,16 +447,16 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 **Analysis.** **Reviewed verdict — TP under the requested function-level counting rule.** AsciiStr::step_by is pub inside the private common module and is not re-exported. In a direct internal call, AsciiStr::new(&[0u8]).step_by(2) performs ptr.add(2) beyond the one-byte allocation, violating pointer arithmetic requirements even before a dereference. Record the visibility restriction separately. The normal public parser callers reviewed here bound their steps. The archived passing symbolic rerun supplies helper-level evidence.
 
-**Supporting source.** [src/number.rs line 62](../../benchmark/safe4u/fast-float-0.2.0/src/number.rs#L62) · [src/lib.rs line 65](../../benchmark/safe4u/fast-float-0.2.0/src/lib.rs#L65)
+**Supporting source.** [src/number.rs line 62](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/fast-float-0.2.0/src/number.rs#L62) · [src/lib.rs line 65](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/fast-float-0.2.0/src/lib.rs#L65)
 
 #### TP 11 — `check_len`
 
 - **Crate** `fast-float-0.2.0`
 - **Safe4U ID** `fast-float-0.2.0/src/common.rs/check_len/76`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 43. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 43. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/fast-float-0.2.0/src/common.rs#L77) · [RuKLEE run matrix](../../eval/ruklee-full/fast-float-0.2.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/fast-float-0.2.0/src/common.rs#L77) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/fast-float-0.2.0/full-matrix-results.json)
 
 ```text
 // src/common.rs
@@ -481,10 +481,10 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 - **Crate** `fast-float-0.2.0`
 - **Safe4U ID** `fast-float-0.2.0/src/common.rs/read_u64/90`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 44. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 44. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/fast-float-0.2.0/src/common.rs#L91) · [RuKLEE run matrix](../../eval/ruklee-full/fast-float-0.2.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/fast-float-0.2.0/src/common.rs#L91) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/fast-float-0.2.0/full-matrix-results.json)
 
 ```text
 // src/common.rs
@@ -520,16 +520,16 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
  104 | }
 ```
 
-**Analysis.** In a default release build, `read_u64` performs the eight-byte copy without its local `debug_assert!`. RuKLEE's archived symbolic rerun reproduced the read-bounds violation in a direct call to `read_u64`. [RuKLEE result](../../eval/ruklee-full/fast-float-0.2.0/src-common-rs-96-18/step2-core-rule-488/result.json)
+**Analysis.** In a default release build, `read_u64` performs the eight-byte copy without its local `debug_assert!`. RuKLEE's archived symbolic rerun reproduced the read-bounds violation in a direct call to `read_u64`. [RuKLEE result](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/fast-float-0.2.0/src-common-rs-96-18/step2-core-rule-488/result.json)
 
 #### TP 13 — `get_at`
 
 - **Crate** `fast-float-0.2.0`
 - **Safe4U ID** `fast-float-0.2.0/src/common.rs/get_at/108`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 46. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 46. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/fast-float-0.2.0/src/common.rs#L109) · [RuKLEE run matrix](../../eval/ruklee-full/fast-float-0.2.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/fast-float-0.2.0/src/common.rs#L109) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/fast-float-0.2.0/full-matrix-results.json)
 
 ```text
 // src/common.rs
@@ -544,16 +544,16 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 **Analysis.** **Reviewed verdict — TP under the requested function-level counting rule.** ByteSlice is a pub trait inside the private common module and is not re-exported. Its default get_at method is public through that trait. An internal call on an empty u8 slice with i=0 reaches get_unchecked(0), violating the slice bound. Record that downstream crates cannot name this trait through the crate API. The public parser callers reviewed here provide the missing range checks. The archived passing symbolic rerun supplies helper-level evidence.
 
-**Supporting source.** [src/number.rs line 222](../../benchmark/safe4u/fast-float-0.2.0/src/number.rs#L222)
+**Supporting source.** [src/number.rs line 222](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/fast-float-0.2.0/src/number.rs#L222)
 
 #### TP 14 — `read_u64`
 
 - **Crate** `fast-float-0.2.0`
 - **Safe4U ID** `fast-float-0.2.0/src/common.rs/read_u64/159`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 47. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 47. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/fast-float-0.2.0/src/common.rs#L160) · [RuKLEE run matrix](../../eval/ruklee-full/fast-float-0.2.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/fast-float-0.2.0/src/common.rs#L160) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/fast-float-0.2.0/full-matrix-results.json)
 
 ```text
 // src/common.rs
@@ -599,16 +599,16 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
  260 | }
 ```
 
-**Analysis.** With debug assertions disabled, `ByteSlice::read_u64` copies eight bytes without checking the source length. RuKLEE's archived symbolic rerun reproduced the read-bounds violation in a direct call to this method. [RuKLEE result](../../eval/ruklee-full/fast-float-0.2.0/src-common-rs-165-18/step2-core-rule-488/result.json)
+**Analysis.** With debug assertions disabled, `ByteSlice::read_u64` copies eight bytes without checking the source length. RuKLEE's archived symbolic rerun reproduced the read-bounds violation in a direct call to this method. [RuKLEE result](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/fast-float-0.2.0/src-common-rs-165-18/step2-core-rule-488/result.json)
 
 #### TP 15 — `write_u64`
 
 - **Crate** `fast-float-0.2.0`
 - **Safe4U ID** `fast-float-0.2.0/src/common.rs/write_u64/169`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 48. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 48. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/fast-float-0.2.0/src/common.rs#L170) · [RuKLEE run matrix](../../eval/ruklee-full/fast-float-0.2.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/fast-float-0.2.0/src/common.rs#L170) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/fast-float-0.2.0/full-matrix-results.json)
 
 ```text
 // src/common.rs
@@ -652,20 +652,20 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
  260 | }
 ```
 
-**Analysis.** With debug assertions disabled, `ByteSlice::write_u64` copies eight bytes without checking the destination length. RuKLEE's archived symbolic rerun reproduced the write-bounds violation in a direct call to this method. [RuKLEE result](../../eval/ruklee-full/fast-float-0.2.0/src-common-rs-174-18/step2-core-rule-489/result.json)
+**Analysis.** With debug assertions disabled, `ByteSlice::write_u64` copies eight bytes without checking the destination length. RuKLEE's archived symbolic rerun reproduced the write-bounds violation in a direct call to this method. [RuKLEE result](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/fast-float-0.2.0/src-common-rs-174-18/step2-core-rule-489/result.json)
 
 ### file_mmap-0.20.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/file_mmap-0.20.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/file_mmap-0.20.0/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/file_mmap-0.20.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/file_mmap-0.20.0/run.log)
 
 #### TP 16 — `write`
 
 - **Crate** `file_mmap-0.20.0`
 - **Safe4U ID** `file_mmap-0.20.0/src/lib.rs/write/82`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 49, 50. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 49, 50. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/file_mmap-0.20.0/src/lib.rs#L83) · [RuKLEE run matrix](../../eval/ruklee-full/file_mmap-0.20.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/file_mmap-0.20.0/src/lib.rs#L83) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/file_mmap-0.20.0/full-matrix-results.json)
 
 ```text
 // src/lib.rs
@@ -689,16 +689,16 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 ### grubbnet-0.1.7
 
-[Raw alerts](../../eval/safe4u-gpt5mini/grubbnet-0.1.7/results.json) · [Run log](../../eval/safe4u-gpt5mini/grubbnet-0.1.7/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/grubbnet-0.1.7/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/grubbnet-0.1.7/run.log)
 
 #### TP 17 — `drain`
 
 - **Crate** `grubbnet-0.1.7`
 - **Safe4U ID** `grubbnet-0.1.7/src/buffer.rs/drain/20`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 51, 52. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 51, 52. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/grubbnet-0.1.7/src/buffer.rs#L21) · [RuKLEE run matrix](../../eval/ruklee-full/grubbnet-0.1.7/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/grubbnet-0.1.7/src/buffer.rs#L21) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/grubbnet-0.1.7/full-matrix-results.json)
 
 ```text
 // src/buffer.rs
@@ -728,16 +728,16 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 ### hftbacktest-0.4.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/hftbacktest-0.4.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/hftbacktest-0.4.0/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/hftbacktest-0.4.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/hftbacktest-0.4.0/run.log)
 
 #### TP 18 — `at`
 
 - **Crate** `hftbacktest-0.4.0`
 - **Safe4U ID** `hftbacktest-0.4.0/src/backtest/data/mod.rs/at/159`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 54. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 54. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/hftbacktest-0.4.0/src/backtest/data/mod.rs#L160) · [RuKLEE run matrix](../../eval/ruklee-full/hftbacktest-0.4.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/hftbacktest-0.4.0/src/backtest/data/mod.rs#L160) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/hftbacktest-0.4.0/full-matrix-results.json)
 
 ```text
 // src/backtest/data/mod.rs
@@ -756,16 +756,16 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
  164 | }
 ```
 
-**Analysis.** The typed index can imply an offset outside the backing allocation. RuKLEE reproduced the pointer-range violation. [`step2-core-rule-429` at `src/backtest/data/mod.rs:162:18`](../../eval/ruklee-full/hftbacktest-0.4.0/src-backtest-data-mod-rs-162-18/step2-core-rule-429/result.json)
+**Analysis.** The typed index can imply an offset outside the backing allocation. RuKLEE reproduced the pointer-range violation. [`step2-core-rule-429` at `src/backtest/data/mod.rs:162:18`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/hftbacktest-0.4.0/src-backtest-data-mod-rs-162-18/step2-core-rule-429/result.json)
 
 #### TP 19 — `new`
 
 - **Crate** `hftbacktest-0.4.0`
 - **Safe4U ID** `hftbacktest-0.4.0/src/utils/aligned.rs/new/37`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 64, 65. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 64, 65. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/hftbacktest-0.4.0/src/utils/aligned.rs#L38) · [RuKLEE run matrix](../../eval/ruklee-full/hftbacktest-0.4.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/hftbacktest-0.4.0/src/utils/aligned.rs#L38) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/hftbacktest-0.4.0/full-matrix-results.json)
 
 ```text
 // src/utils/aligned.rs
@@ -800,20 +800,20 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
  106 | }
 ```
 
-**Analysis.** The records reproduce two separate failures: an invalid allocation layout and a zero-size request to alloc. [`step2-supplement-13` at `src/utils/aligned.rs:48:21`](../../eval/ruklee-full/hftbacktest-0.4.0/src-utils-aligned-rs-48-21/step2-supplement-13/result.json) · [`step2-alloc-rule-946` at `src/utils/aligned.rs:49:27`](../../eval/ruklee-full/hftbacktest-0.4.0/src-utils-aligned-rs-49-27/step2-alloc-rule-946/result.json)
+**Analysis.** The records reproduce two separate failures: an invalid allocation layout and a zero-size request to alloc. [`step2-supplement-13` at `src/utils/aligned.rs:48:21`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/hftbacktest-0.4.0/src-utils-aligned-rs-48-21/step2-supplement-13/result.json) · [`step2-alloc-rule-946` at `src/utils/aligned.rs:49:27`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/hftbacktest-0.4.0/src-utils-aligned-rs-49-27/step2-alloc-rule-946/result.json)
 
 ### i_tree-0.9.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/i_tree-0.9.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/i_tree-0.9.0/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/i_tree-0.9.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/i_tree-0.9.0/run.log)
 
 #### TP 20 — `node`
 
 - **Crate** `i_tree-0.9.0`
 - **Safe4U ID** `i_tree-0.9.0/src/tree.rs/node/62`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 71. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 71. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/i_tree-0.9.0/src/tree.rs#L63) · [RuKLEE run matrix](../../eval/ruklee-full/i_tree-0.9.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/i_tree-0.9.0/src/tree.rs#L63) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/i_tree-0.9.0/full-matrix-results.json)
 
 ```text
 // src/tree.rs
@@ -840,10 +840,10 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 - **Crate** `i_tree-0.9.0`
 - **Safe4U ID** `i_tree-0.9.0/src/tree.rs/mut_node/69`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 70. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 70. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/i_tree-0.9.0/src/tree.rs#L70) · [RuKLEE run matrix](../../eval/ruklee-full/i_tree-0.9.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/i_tree-0.9.0/src/tree.rs#L70) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/i_tree-0.9.0/full-matrix-results.json)
 
 ```text
 // src/tree.rs
@@ -868,16 +868,16 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 ### i_triangle-0.26.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/i_triangle-0.26.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/i_triangle-0.26.0/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/i_triangle-0.26.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/i_triangle-0.26.0/run.log)
 
 #### TP 22 — `neighbor_by_order`
 
 - **Crate** `i_triangle-0.26.0`
 - **Safe4U ID** `i_triangle-0.26.0/src/delaunay/triangle.rs/neighbor_by_order/10`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 74. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 74. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/i_triangle-0.26.0/src/delaunay/triangle.rs#L11) · [RuKLEE run matrix](../../eval/ruklee-full/i_triangle-0.26.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/i_triangle-0.26.0/src/delaunay/triangle.rs#L11) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/i_triangle-0.26.0/full-matrix-results.json)
 
 ```text
 // src/delaunay/triangle.rs
@@ -904,10 +904,10 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 - **Crate** `i_triangle-0.26.0`
 - **Safe4U ID** `i_triangle-0.26.0/src/delaunay/triangle.rs/vertex_by_order/16`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 75. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 75. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/i_triangle-0.26.0/src/delaunay/triangle.rs#L17) · [RuKLEE run matrix](../../eval/ruklee-full/i_triangle-0.26.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/i_triangle-0.26.0/src/delaunay/triangle.rs#L17) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/i_triangle-0.26.0/full-matrix-results.json)
 
 ```text
 // src/delaunay/triangle.rs
@@ -934,10 +934,10 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 - **Crate** `i_triangle-0.26.0`
 - **Safe4U ID** `i_triangle-0.26.0/src/delaunay/delaunay.rs/build/56`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 72, 73. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 72, 73. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/i_triangle-0.26.0/src/delaunay/delaunay.rs#L57) · [RuKLEE run matrix](../../eval/ruklee-full/i_triangle-0.26.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/i_triangle-0.26.0/src/delaunay/delaunay.rs#L57) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/i_triangle-0.26.0/full-matrix-results.json)
 
 ```text
 // src/delaunay/delaunay.rs
@@ -988,16 +988,16 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
  316 | }
 ```
 
-**Analysis.** The traversal depends on valid triangle and neighbor indices. RuKLEE reproduced out-of-bounds unchecked reads and a mutable lookup. [`step2-supplement-1` at `src/delaunay/delaunay.rs:75:46` (representative of 2 records)](../../eval/ruklee-full/i_triangle-0.26.0/src-delaunay-delaunay-rs-75-46/step2-supplement-1/result.json) · [`step2-supplement-7` at `src/delaunay/delaunay.rs:77:22`](../../eval/ruklee-full/i_triangle-0.26.0/src-delaunay-delaunay-rs-77-22/step2-supplement-7/result.json)
+**Analysis.** The traversal depends on valid triangle and neighbor indices. RuKLEE reproduced out-of-bounds unchecked reads and a mutable lookup. [`step2-supplement-1` at `src/delaunay/delaunay.rs:75:46` (representative of 2 records)](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/i_triangle-0.26.0/src-delaunay-delaunay-rs-75-46/step2-supplement-1/result.json) · [`step2-supplement-7` at `src/delaunay/delaunay.rs:77:22`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/i_triangle-0.26.0/src-delaunay-delaunay-rs-77-22/step2-supplement-7/result.json)
 
 #### TP 25 — `new`
 
 - **Crate** `i_triangle-0.26.0`
 - **Safe4U ID** `i_triangle-0.26.0/src/monotone/mslice_buffer.rs/new/37`
 - **RuKLEE** **Outside the 188-row match set, included among the additional 27 RuKLEE TP reports.** Safe4U lists 76.
-- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 76. Row 76 archive context — Archived full matrix records `low-confidence-sat` at lines 44–45 and `verified` at line 48. [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 76. Row 76 archive context — Archived full matrix records `low-confidence-sat` at lines 44–45 and `verified` at line 48. [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/i_triangle-0.26.0/src/monotone/mslice_buffer.rs#L38)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/i_triangle-0.26.0/src/monotone/mslice_buffer.rs#L38)
 
 ```text
 // src/monotone/mslice_buffer.rs
@@ -1036,20 +1036,20 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
  124 | }
 ```
 
-**Analysis.** The two vertex marks depend on slice endpoints `slice.a`, `slice.b` being below `vertex_count`. The matrix records low-confidence SAT for those accesses and verified for the enumerated edge access. [Archived matrix](../../eval/ruklee-full/i_triangle-0.26.0/full-matrix-results.json)
+**Analysis.** The two vertex marks depend on slice endpoints `slice.a`, `slice.b` being below `vertex_count`. The matrix records low-confidence SAT for those accesses and verified for the enumerated edge access. [Archived matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/i_triangle-0.26.0/full-matrix-results.json)
 
 ### jh-0.1.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/jh-0.1.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/jh-0.1.0/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/jh-0.1.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/jh-0.1.0/run.log)
 
 #### TP 26 — `f8_impl`
 
 - **Crate** `jh-0.1.0`
 - **Safe4U ID** `jh-0.1.0/src/compressor.rs/f8_impl/97`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 77, 78.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 77, 78.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/jh-0.1.0/src/compressor.rs#L98) · [RuKLEE run matrix](../../eval/ruklee-full/jh-0.1.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/jh-0.1.0/src/compressor.rs#L98) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/jh-0.1.0/full-matrix-results.json)
 
 ```text
 // src/compressor.rs
@@ -1093,20 +1093,20 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 **Analysis.** **Reviewed verdict — TP.** lib.rs publicly re-exports `f8_impl` even though `compressor` module is private. Its safe signature accepts an arbitrary data pointer, without checking the 64-byte input block. A caller can supply a pointer to a one-byte initialized array with valid machine and state values. The first 16-byte read already exceeds that allocation. With a 16-byte allocation the first read can succeed, while later word offsets/reads exceed it. This is an actual read-validity defect with a public safe entry, regardless of the archive’s unconfirmed candidate status.
 
-**Supporting source.** [src/lib.rs line 40](../../benchmark/safe4u/jh-0.1.0/src/lib.rs#L40)
+**Supporting source.** [src/lib.rs line 40](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/jh-0.1.0/src/lib.rs#L40)
 
 ### jomini-0.27.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/jomini-0.27.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/jomini-0.27.0/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/jomini-0.27.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/jomini-0.27.0/run.log)
 
 #### TP 27 — `advance`
 
 - **Crate** `jomini-0.27.0`
 - **Safe4U ID** `jomini-0.27.0/src/buffer.rs/advance/43`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 79. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 79. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L44) · [RuKLEE run matrix](../../eval/ruklee-full/jomini-0.27.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L44) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/jomini-0.27.0/full-matrix-results.json)
 
 ```text
 // src/buffer.rs
@@ -1138,10 +1138,10 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
 
 - **Crate** `jomini-0.27.0`
 - **Safe4U ID** `jomini-0.27.0/src/buffer.rs/window/50`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 84. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 84. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L51) · [RuKLEE run matrix](../../eval/ruklee-full/jomini-0.27.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L51) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/jomini-0.27.0/full-matrix-results.json)
 
 ```text
 // src/buffer.rs
@@ -1165,16 +1165,16 @@ Of Boqin’s 76 true positives, 11 have no exact match by crate, function, and u
  112 | }
 ```
 
-**Analysis.** Raw slice construction relies on valid window metadata. RuKLEE reproduced non-nullness and single-allocation violations. The separate isize size bound remains unconfirmed. [`step2-core-rule-863` at `src/buffer.rs:52:18`](../../eval/ruklee-full/jomini-0.27.0/src-buffer-rs-52-18/step2-core-rule-863/result.json) · [`step2-core-rule-866` at `src/buffer.rs:52:18`](../../eval/ruklee-full/jomini-0.27.0/src-buffer-rs-52-18/step2-core-rule-866/result.json)
+**Analysis.** Raw slice construction relies on valid window metadata. RuKLEE reproduced non-nullness and single-allocation violations. The separate isize size bound remains unconfirmed. [`step2-core-rule-863` at `src/buffer.rs:52:18`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/jomini-0.27.0/src-buffer-rs-52-18/step2-core-rule-863/result.json) · [`step2-core-rule-866` at `src/buffer.rs:52:18`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/jomini-0.27.0/src-buffer-rs-52-18/step2-core-rule-866/result.json)
 
 #### TP 29 — `get`
 
 - **Crate** `jomini-0.27.0`
 - **Safe4U ID** `jomini-0.27.0/src/buffer.rs/get/70`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 83. Safe4U-only rows for this alert: 82. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 82. Row 82 archive context — Archived full matrix records `reached` at `src/buffer.rs:74`. [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 83. Safe4U-only rows for this alert: 82. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 82. Row 82 archive context — Archived full matrix records `reached` at `src/buffer.rs:74`. [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L71) · [RuKLEE run matrix](../../eval/ruklee-full/jomini-0.27.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L71) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/jomini-0.27.0/full-matrix-results.json)
 
 ```rust
 // std::ops::Range
@@ -1210,20 +1210,20 @@ pub struct Range<Idx> {
  112 | }
 ```
 
-**Analysis.** `Range` allows `start > end`, which represents an empty range. Both debug assertions can pass because they check the endpoints separately. For reversed pointers within one allocation, `offset_from` returns a negative distance, which becomes an out-of-bounds slice length when cast to `usize`. RuKLEE reproduced violations at `from_raw_parts` on line 75 and reached `offset_from` on line 74 without confirming a violation there. [Rust `Range` definition](https://doc.rust-lang.org/std/ops/struct.Range.html) · [Slice readability result](../../eval/ruklee-full/jomini-0.27.0/src-buffer-rs-75-27/step2-core-rule-865/result.json) · [Slice allocation result](../../eval/ruklee-full/jomini-0.27.0/src-buffer-rs-75-27/step2-core-rule-866/result.json)
+**Analysis.** `Range` allows `start > end`, which represents an empty range. Both debug assertions can pass because they check the endpoints separately. For reversed pointers within one allocation, `offset_from` returns a negative distance, which becomes an out-of-bounds slice length when cast to `usize`. RuKLEE reproduced violations at `from_raw_parts` on line 75 and reached `offset_from` on line 74 without confirming a violation there. [Rust `Range` definition](https://doc.rust-lang.org/std/ops/struct.Range.html) · [Slice readability result](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/jomini-0.27.0/src-buffer-rs-75-27/step2-core-rule-865/result.json) · [Slice allocation result](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/jomini-0.27.0/src-buffer-rs-75-27/step2-core-rule-866/result.json)
 
 ### lurk-cli-0.3.8
 
-[Raw alerts](../../eval/safe4u-gpt5mini/lurk-cli-0.3.8/results.json) · [Run log](../../eval/safe4u-gpt5mini/lurk-cli-0.3.8/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/lurk-cli-0.3.8/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/lurk-cli-0.3.8/run.log)
 
 #### TP 30 — `read_string`
 
 - **Crate** `lurk-cli-0.3.8`
 - **Safe4U ID** `lurk-cli-0.3.8/src/arch/mod.rs/read_string/69`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 86. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 86. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/lurk-cli-0.3.8/src/arch/mod.rs#L70) · [RuKLEE run matrix](../../eval/ruklee-full/lurk-cli-0.3.8/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/lurk-cli-0.3.8/src/arch/mod.rs#L70) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/lurk-cli-0.3.8/full-matrix-results.json)
 
 ```text
 // src/arch/mod.rs
@@ -1258,16 +1258,16 @@ pub struct Range<Idx> {
 
 ### memmap-0.7.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/memmap-0.7.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/memmap-0.7.0/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/memmap-0.7.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/memmap-0.7.0/run.log)
 
 #### TP 31 — `flush`
 
 - **Crate** `memmap-0.7.0`
 - **Safe4U ID** `memmap-0.7.0/src/unix.rs/flush/120`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 87. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 87. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/memmap-0.7.0/src/unix.rs#L121) · [RuKLEE run matrix](../../eval/ruklee-full/memmap-0.7.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/memmap-0.7.0/src/unix.rs#L121) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/memmap-0.7.0/full-matrix-results.json)
 
 ```text
 // src/unix.rs
@@ -1300,10 +1300,10 @@ pub struct Range<Idx> {
 
 - **Crate** `memmap-0.7.0`
 - **Safe4U ID** `memmap-0.7.0/src/unix.rs/flush_async/133`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 88. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 88. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/memmap-0.7.0/src/unix.rs#L134) · [RuKLEE run matrix](../../eval/ruklee-full/memmap-0.7.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/memmap-0.7.0/src/unix.rs#L134) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/memmap-0.7.0/full-matrix-results.json)
 
 ```text
 // src/unix.rs
@@ -1339,16 +1339,16 @@ pub struct Range<Idx> {
 
 ### meshopt-0.3.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/meshopt-0.3.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/meshopt-0.3.0/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/meshopt-0.3.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/meshopt-0.3.0/run.log)
 
 #### TP 33 — `simplify`
 
 - **Crate** `meshopt-0.3.0`
 - **Safe4U ID** `meshopt-0.3.0/src/simplify.rs/simplify/28`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 92. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 92. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/meshopt-0.3.0/src/simplify.rs#L29) · [RuKLEE run matrix](../../eval/ruklee-full/meshopt-0.3.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/meshopt-0.3.0/src/simplify.rs#L29) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/full-matrix-results.json)
 
 ```text
 // src/simplify.rs
@@ -1391,16 +1391,16 @@ pub struct Range<Idx> {
  135 | }
 ```
 
-**Analysis.** The position pointer depends on the public offset staying within the vertex buffer. RuKLEE reproduced provenance and allocation-range violations. [`step2-core-rule-428` at `src/simplify.rs:39:30`](../../eval/ruklee-full/meshopt-0.3.0/src-simplify-rs-39-30/step2-core-rule-428/result.json) · [`step2-core-rule-429` at `src/simplify.rs:39:30`](../../eval/ruklee-full/meshopt-0.3.0/src-simplify-rs-39-30/step2-core-rule-429/result.json)
+**Analysis.** The position pointer depends on the public offset staying within the vertex buffer. RuKLEE reproduced provenance and allocation-range violations. [`step2-core-rule-428` at `src/simplify.rs:39:30`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/src-simplify-rs-39-30/step2-core-rule-428/result.json) · [`step2-core-rule-429` at `src/simplify.rs:39:30`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/src-simplify-rs-39-30/step2-core-rule-429/result.json)
 
 #### TP 34 — `simplify_with_locks`
 
 - **Crate** `meshopt-0.3.0`
 - **Safe4U ID** `meshopt-0.3.0/src/simplify.rs/simplify_with_locks/103`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 94. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 94. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/meshopt-0.3.0/src/simplify.rs#L104) · [RuKLEE run matrix](../../eval/ruklee-full/meshopt-0.3.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/meshopt-0.3.0/src/simplify.rs#L104) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/full-matrix-results.json)
 
 ```text
 // src/simplify.rs
@@ -1448,16 +1448,16 @@ pub struct Range<Idx> {
  135 | }
 ```
 
-**Analysis.** The lock argument does not validate the public position offset. RuKLEE reproduced the allocation-range violation. [`step2-core-rule-429` at `src/simplify.rs:114:30`](../../eval/ruklee-full/meshopt-0.3.0/src-simplify-rs-114-30/step2-core-rule-429/result.json)
+**Analysis.** The lock argument does not validate the public position offset. RuKLEE reproduced the allocation-range violation. [`step2-core-rule-429` at `src/simplify.rs:114:30`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/src-simplify-rs-114-30/step2-core-rule-429/result.json)
 
 #### TP 35 — `simplify_sloppy`
 
 - **Crate** `meshopt-0.3.0`
 - **Safe4U ID** `meshopt-0.3.0/src/simplify.rs/simplify_sloppy/188`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 93. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 93. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/meshopt-0.3.0/src/simplify.rs#L189) · [RuKLEE run matrix](../../eval/ruklee-full/meshopt-0.3.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/meshopt-0.3.0/src/simplify.rs#L189) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/full-matrix-results.json)
 
 ```text
 // src/simplify.rs
@@ -1498,16 +1498,16 @@ pub struct Range<Idx> {
  135 | }
 ```
 
-**Analysis.** The position pointer requires the public offset to stay within the vertex buffer. RuKLEE reproduced the allocation-range violation. [`step2-core-rule-429` at `src/simplify.rs:198:30`](../../eval/ruklee-full/meshopt-0.3.0/src-simplify-rs-198-30/step2-core-rule-429/result.json)
+**Analysis.** The position pointer requires the public offset to stay within the vertex buffer. RuKLEE reproduced the allocation-range violation. [`step2-core-rule-429` at `src/simplify.rs:198:30`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/src-simplify-rs-198-30/step2-core-rule-429/result.json)
 
 #### TP 36 — `generate_shadow_indices`
 
 - **Crate** `meshopt-0.3.0`
 - **Safe4U ID** `meshopt-0.3.0/src/shadow.rs/generate_shadow_indices/8`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 91. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 91. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/meshopt-0.3.0/src/shadow.rs#L9) · [RuKLEE run matrix](../../eval/ruklee-full/meshopt-0.3.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/meshopt-0.3.0/src/shadow.rs#L9) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/full-matrix-results.json)
 
 ```text
 // src/shadow.rs
@@ -1539,16 +1539,16 @@ pub struct Range<Idx> {
  135 | }
 ```
 
-**Analysis.** The public offset must point into the vertex allocation. RuKLEE reproduced provenance and allocation-range violations. [`step2-core-rule-428` at `src/shadow.rs:12:30`](../../eval/ruklee-full/meshopt-0.3.0/src-shadow-rs-12-30/step2-core-rule-428/result.json) · [`step2-core-rule-429` at `src/shadow.rs:12:30`](../../eval/ruklee-full/meshopt-0.3.0/src-shadow-rs-12-30/step2-core-rule-429/result.json)
+**Analysis.** The public offset must point into the vertex allocation. RuKLEE reproduced provenance and allocation-range violations. [`step2-core-rule-428` at `src/shadow.rs:12:30`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/src-shadow-rs-12-30/step2-core-rule-428/result.json) · [`step2-core-rule-429` at `src/shadow.rs:12:30`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/src-shadow-rs-12-30/step2-core-rule-429/result.json)
 
 #### TP 37 — `optimize_overdraw_in_place`
 
 - **Crate** `meshopt-0.3.0`
 - **Safe4U ID** `meshopt-0.3.0/src/optimize.rs/optimize_overdraw_in_place/158`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 90. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 90. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/meshopt-0.3.0/src/optimize.rs#L159) · [RuKLEE run matrix](../../eval/ruklee-full/meshopt-0.3.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/meshopt-0.3.0/src/optimize.rs#L159) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/full-matrix-results.json)
 
 ```text
 // src/optimize.rs
@@ -1582,16 +1582,16 @@ pub struct Range<Idx> {
  135 | }
 ```
 
-**Analysis.** The index buffer does not establish whether the public position offset lies within the vertex allocation. RuKLEE reproduced provenance and allocation-range violations. [`step2-core-rule-428` at `src/optimize.rs:166:30`](../../eval/ruklee-full/meshopt-0.3.0/src-optimize-rs-166-30/step2-core-rule-428/result.json) · [`step2-core-rule-429` at `src/optimize.rs:166:30`](../../eval/ruklee-full/meshopt-0.3.0/src-optimize-rs-166-30/step2-core-rule-429/result.json)
+**Analysis.** The index buffer does not establish whether the public position offset lies within the vertex allocation. RuKLEE reproduced provenance and allocation-range violations. [`step2-core-rule-428` at `src/optimize.rs:166:30`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/src-optimize-rs-166-30/step2-core-rule-428/result.json) · [`step2-core-rule-429` at `src/optimize.rs:166:30`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/src-optimize-rs-166-30/step2-core-rule-429/result.json)
 
 #### TP 38 — `pos_ptr`
 
 - **Crate** `meshopt-0.3.0`
 - **Safe4U ID** `meshopt-0.3.0/src/utilities.rs/pos_ptr/184`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 95. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 95. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/meshopt-0.3.0/src/utilities.rs#L185) · [RuKLEE run matrix](../../eval/ruklee-full/meshopt-0.3.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/meshopt-0.3.0/src/utilities.rs#L185) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/full-matrix-results.json)
 
 ```text
 // src/utilities.rs
@@ -1614,20 +1614,20 @@ pub struct Range<Idx> {
  191 | }
 ```
 
-**Analysis.** The public position offset can diverge from the buffer bounds established by the constructor. RuKLEE reproduced the allocation-range violation. [`step2-core-rule-429` at `src/utilities.rs:188:34`](../../eval/ruklee-full/meshopt-0.3.0/src-utilities-rs-188-34/step2-core-rule-429/result.json)
+**Analysis.** The public position offset can diverge from the buffer bounds established by the constructor. RuKLEE reproduced the allocation-range violation. [`step2-core-rule-429` at `src/utilities.rs:188:34`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/meshopt-0.3.0/src-utilities-rs-188-34/step2-core-rule-429/result.json)
 
 ### parsepatch-0.3.1
 
-[Raw alerts](../../eval/safe4u-gpt5mini/parsepatch-0.3.1/results.json) · [Run log](../../eval/safe4u-gpt5mini/parsepatch-0.3.1/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/parsepatch-0.3.1/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/parsepatch-0.3.1/run.log)
 
 #### TP 39 — `parse_numbers`
 
 - **Crate** `parsepatch-0.3.1`
 - **Safe4U ID** `parsepatch-0.3.1/src/parser.rs/parse_numbers/179`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 97.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 97.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/parsepatch-0.3.1/src/parser.rs#L180) · [RuKLEE run matrix](../../eval/ruklee-full/parsepatch-0.3.1/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/parsepatch-0.3.1/src/parser.rs#L180) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/parsepatch-0.3.1/full-matrix-results.json)
 
 ```text
 // src/parser.rs
@@ -1676,20 +1676,20 @@ pub struct Range<Idx> {
  292 | }
 ```
 
-**Analysis.** `LineReader::buf` is public, so code with a mutable `LineReader` can replace it with a slice shorter than four bytes. `parse_numbers` calls `self.buf.get_unchecked(4..)` without checking `self.buf.len() >= 4`. At exactly four bytes the suffix is empty and in bounds. RuKLEE recorded a bounds candidate without a passing rerun. [`step2-supplement-3` at `src/parser.rs:182:28`](../../eval/ruklee-full/parsepatch-0.3.1/src-parser-rs-182-28/step2-supplement-3/result.json)
+**Analysis.** `LineReader::buf` is public, so code with a mutable `LineReader` can replace it with a slice shorter than four bytes. `parse_numbers` calls `self.buf.get_unchecked(4..)` without checking `self.buf.len() >= 4`. At exactly four bytes the suffix is empty and in bounds. RuKLEE recorded a bounds candidate without a passing rerun. [`step2-supplement-3` at `src/parser.rs:182:28`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/parsepatch-0.3.1/src-parser-rs-182-28/step2-supplement-3/result.json)
 
 ### ptr_hash-0.1.1
 
-[Raw alerts](../../eval/safe4u-gpt5mini/ptr_hash-0.1.1/results.json) · [Run log](../../eval/safe4u-gpt5mini/ptr_hash-0.1.1/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/ptr_hash-0.1.1/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/ptr_hash-0.1.1/run.log)
 
 #### TP 40 — `prefetch_index`
 
 - **Crate** `ptr_hash-0.1.1`
 - **Safe4U ID** `ptr_hash-0.1.1/src/util.rs/prefetch_index/9`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 99. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 99. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/ptr_hash-0.1.1/src/util.rs#L10) · [RuKLEE run matrix](../../eval/ruklee-full/ptr_hash-0.1.1/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/ptr_hash-0.1.1/src/util.rs#L10) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/ptr_hash-0.1.1/full-matrix-results.json)
 
 ```text
 // src/util.rs
@@ -1720,10 +1720,10 @@ pub struct Range<Idx> {
 
 - **Crate** `ptr_hash-0.1.1`
 - **Safe4U ID** `ptr_hash-0.1.1/src/tiny_ef.rs/index/33`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 98. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 98. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/ptr_hash-0.1.1/src/tiny_ef.rs#L34) · [RuKLEE run matrix](../../eval/ruklee-full/ptr_hash-0.1.1/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/ptr_hash-0.1.1/src/tiny_ef.rs#L34) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/ptr_hash-0.1.1/full-matrix-results.json)
 
 ```text
 // src/tiny_ef.rs
@@ -1745,16 +1745,16 @@ pub struct Range<Idx> {
 
 ### revm-interpreter-10.0.3
 
-[Raw alerts](../../eval/safe4u-gpt5mini/revm-interpreter-10.0.3/results.json) · [Run log](../../eval/safe4u-gpt5mini/revm-interpreter-10.0.3/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/revm-interpreter-10.0.3/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/revm-interpreter-10.0.3/run.log)
 
 #### TP 42 — `load_eof_code`
 
 - **Crate** `revm-interpreter-10.0.3`
 - **Safe4U ID** `revm-interpreter-10.0.3/src/interpreter.rs/load_eof_code/125`
 - **RuKLEE** **Outside the 188-row match set, included among the additional 27 RuKLEE TP reports.** Safe4U lists 128.
-- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 128. Row 128 archive context — Archived full matrix records `low-confidence-sat` at `src/interpreter.rs:135`. [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 128. Row 128 archive context — Archived full matrix records `low-confidence-sat` at `src/interpreter.rs:135`. [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/revm-interpreter-10.0.3/src/interpreter.rs#L126)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/interpreter.rs#L126)
 
 ```text
 // src/interpreter.rs
@@ -1817,16 +1817,16 @@ pub struct Range<Idx> {
  409 | }
 ```
 
-**Analysis.** `eof.body.code(idx)` checks that section `idx` exists. Its bytes become `self.bytecode`, but `pc` is a separate byte offset. `self.bytecode.as_ptr().add(pc)` relies on the caller to keep the result within the backing allocation or one byte past its end. RuKLEE found satisfiable violation queries at line 135, but both had `has_certain_symbol: false`, so the run classified them as `low-confidence-sat` and excluded them from its violation count. The archived matrix does not identify which value or path condition caused the uncertainty. [Archived matrix](../../eval/ruklee-full/revm-interpreter-10.0.3/full-matrix-results.json) · [RuKLEE reporting criteria](../../dev/run-all-crates.md)
+**Analysis.** `eof.body.code(idx)` checks that section `idx` exists. Its bytes become `self.bytecode`, but `pc` is a separate byte offset. `self.bytecode.as_ptr().add(pc)` relies on the caller to keep the result within the backing allocation or one byte past its end. RuKLEE found satisfiable violation queries at line 135, but both had `has_certain_symbol: false`, so the run classified them as `low-confidence-sat` and excluded them from its violation count. The archived matrix does not identify which value or path condition caused the uncertainty. [Archived matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/revm-interpreter-10.0.3/full-matrix-results.json) · [RuKLEE reporting criteria](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/dev/run-all-crates.md)
 
 #### TP 43 — `program_counter`
 
 - **Crate** `revm-interpreter-10.0.3`
 - **Safe4U ID** `revm-interpreter-10.0.3/src/interpreter.rs/program_counter/339`
 - **RuKLEE** **Outside the 188-row match set, included among the additional 27 RuKLEE TP reports.** Safe4U lists 129.
-- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 129. Row 129 archive context — Archived full matrix records `reached` at `src/interpreter.rs:343`. [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 129. Row 129 archive context — Archived full matrix records `reached` at `src/interpreter.rs:343`. [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/revm-interpreter-10.0.3/src/interpreter.rs#L340)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/interpreter.rs#L340)
 
 ```text
 // src/interpreter.rs
@@ -1882,16 +1882,16 @@ pub struct Range<Idx> {
  409 | }
 ```
 
-**Analysis.** `program_counter()` computes the byte distance from `self.bytecode.as_ptr()` to `self.instruction_pointer`. For different addresses, `offset_from` requires both pointers to belong to the same allocation and the distance to fit in `isize`. Both fields are public, so safe code can change them independently and break the same-allocation invariant. At line 343, RuKLEE recorded `reached` for rules 415 and 416, which cover allocation and element-distance constraints, and exported `violation: false` for both. Neither rule explicitly checks the `isize` distance bound in the Safe4U alert. [Archived matrix](../../eval/ruklee-full/revm-interpreter-10.0.3/full-matrix-results.json#L4635) · [Exported verdicts](../../eval/ruklee-full/revm-interpreter-10.0.3/violations.json#L979)
+**Analysis.** `program_counter()` computes the byte distance from `self.bytecode.as_ptr()` to `self.instruction_pointer`. For different addresses, `offset_from` requires both pointers to belong to the same allocation and the distance to fit in `isize`. Both fields are public, so safe code can change them independently and break the same-allocation invariant. At line 343, RuKLEE recorded `reached` for rules 415 and 416, which cover allocation and element-distance constraints, and exported `violation: false` for both. Neither rule explicitly checks the `isize` distance bound in the Safe4U alert. [Archived matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/revm-interpreter-10.0.3/full-matrix-results.json#L4635) · [Exported verdicts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/revm-interpreter-10.0.3/violations.json#L979)
 
 #### TP 44 — `push`
 
 - **Crate** `revm-interpreter-10.0.3`
 - **Safe4U ID** `revm-interpreter-10.0.3/src/instructions/stack.rs/push/24`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 125, 126. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 125, 126. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/stack.rs#L25) · [RuKLEE run matrix](../../eval/ruklee-full/revm-interpreter-10.0.3/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/stack.rs#L25) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/revm-interpreter-10.0.3/full-matrix-results.json)
 
 ```text
 // src/instructions/stack.rs
@@ -1953,16 +1953,16 @@ pub struct Range<Idx> {
   63 | }
 ```
 
-**Analysis.** The immediate slice must fit in the active bytecode allocation. RuKLEE reproduced the slice-containment failure. Advancing the pointer remains an unconfirmed candidate. [`step2-core-rule-866` at `src/instructions/stack.rs:32:30`](../../eval/ruklee-full/revm-interpreter-10.0.3/src-instructions-stack-rs-32-30/step2-core-rule-866/result.json)
+**Analysis.** The immediate slice must fit in the active bytecode allocation. RuKLEE reproduced the slice-containment failure. Advancing the pointer remains an unconfirmed candidate. [`step2-core-rule-866` at `src/instructions/stack.rs:32:30`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/revm-interpreter-10.0.3/src-instructions-stack-rs-32-30/step2-core-rule-866/result.json)
 
 #### TP 45 — `rjump`
 
 - **Crate** `revm-interpreter-10.0.3`
 - **Safe4U ID** `revm-interpreter-10.0.3/src/instructions/control.rs/rjump/7`
 - **RuKLEE** **Outside the 188-row match set, included among the additional 27 RuKLEE TP reports.** Safe4U lists 122. The archived full matrix does report a violation at a matching operation.
-- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 122. Row 122 archive context — Run discrepancy. The archived full matrix records a violation at `src/instructions/control.rs:14`. The documented comparison used a separate list1-specific run, whose artifacts are unavailable in this checkout. [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 122. Row 122 archive context — Run discrepancy. The archived full matrix records a violation at `src/instructions/control.rs:14`. The documented comparison used a separate list1-specific run, whose artifacts are unavailable in this checkout. [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/control.rs#L8) · [RuKLEE run matrix](../../eval/ruklee-full/revm-interpreter-10.0.3/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/control.rs#L8) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/revm-interpreter-10.0.3/full-matrix-results.json)
 
 ```text
 // src/instructions/control.rs
@@ -2018,16 +2018,16 @@ pub struct Range<Idx> {
   63 | }
 ```
 
-**Analysis.** `rjump` reads `offset` from the bytes at `interpreter.instruction_pointer`, then applies `offset + 2` to that pointer. EOF validation checks the encoded jump, but safe code can change the public `instruction_pointer` independently of `bytecode`. `require_eof!` checks only `is_eof`. The archived full run reported `violation` for the allocation-range rule at line 14. The generated testcase failed to compile, so the archive has no passing rerun. [Rule 414 result](../../eval/ruklee-full/revm-interpreter-10.0.3/src-instructions-control-rs-14-48/step2-core-rule-414/result.json#L30)
+**Analysis.** `rjump` reads `offset` from the bytes at `interpreter.instruction_pointer`, then applies `offset + 2` to that pointer. EOF validation checks the encoded jump, but safe code can change the public `instruction_pointer` independently of `bytecode`. `require_eof!` checks only `is_eof`. The archived full run reported `violation` for the allocation-range rule at line 14. The generated testcase failed to compile, so the archive has no passing rerun. [Rule 414 result](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/revm-interpreter-10.0.3/src-instructions-control-rs-14-48/step2-core-rule-414/result.json#L30)
 
 #### TP 46 — `rjumpi`
 
 - **Crate** `revm-interpreter-10.0.3`
 - **Safe4U ID** `revm-interpreter-10.0.3/src/instructions/control.rs/rjumpi/16`
 - **RuKLEE** **Outside the 188-row match set, included among the additional 27 RuKLEE TP reports.** Safe4U lists 123.
-- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 123. Row 123 archive context — Archived full matrix records `klee-error` at `src/instructions/control.rs:28`. [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 123. Row 123 archive context — Archived full matrix records `klee-error` at `src/instructions/control.rs:28`. [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/control.rs#L17)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/control.rs#L17)
 
 ```text
 // src/instructions/control.rs
@@ -2087,16 +2087,16 @@ pub struct Range<Idx> {
   63 | }
 ```
 
-**Analysis.** `offset` starts at `2` for fallthrough. If `condition` is nonzero, `rjumpi` adds the signed displacement read from `interpreter.instruction_pointer`. Both paths apply `offset` to that same public pointer at line 28 and rely on it still pointing to the immediate bytes in the validated bytecode. RuKLEE recorded `klee-error` (return code `-11`) for both rules at line 28. [Archived matrix](../../eval/ruklee-full/revm-interpreter-10.0.3/full-matrix-results.json#L5299)
+**Analysis.** `offset` starts at `2` for fallthrough. If `condition` is nonzero, `rjumpi` adds the signed displacement read from `interpreter.instruction_pointer`. Both paths apply `offset` to that same public pointer at line 28 and rely on it still pointing to the immediate bytes in the validated bytecode. RuKLEE recorded `klee-error` (return code `-11`) for both rules at line 28. [Archived matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/revm-interpreter-10.0.3/full-matrix-results.json#L5299)
 
 #### TP 47 — `rjumpv`
 
 - **Crate** `revm-interpreter-10.0.3`
 - **Safe4U ID** `revm-interpreter-10.0.3/src/instructions/control.rs/rjumpv/30`
 - **RuKLEE** **Outside the 188-row match set, included among the additional 27 RuKLEE TP reports.** Safe4U lists 124.
-- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 124. Row 124 archive context — Archived full matrix records `klee-error` at lines 45, 48, and 53. [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 124. Row 124 archive context — Archived full matrix records `klee-error` at lines 45, 48, and 53. [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/control.rs#L31)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/control.rs#L31)
 
 ```text
 // src/instructions/control.rs
@@ -2165,16 +2165,16 @@ pub struct Range<Idx> {
   63 | }
 ```
 
-**Analysis.** `rjumpv` reads `max_index` from `interpreter.instruction_pointer`. `case <= max_index` selects an entry via `.offset(1 + case * 2)`, and the final `.offset(offset)` jumps or skips the table. The comparison bounds the entry index against the decoded header. Both pointer operations still rely on `instruction_pointer` pointing into the validated bytecode at the table header, and safe code can change that public field. RuKLEE recorded `klee-error` (return code `-11`) at the archived offset locations on lines 45, 48, and 53. [Archived matrix](../../eval/ruklee-full/revm-interpreter-10.0.3/full-matrix-results.json#L5485)
+**Analysis.** `rjumpv` reads `max_index` from `interpreter.instruction_pointer`. `case <= max_index` selects an entry via `.offset(1 + case * 2)`, and the final `.offset(offset)` jumps or skips the table. The comparison bounds the entry index against the decoded header. Both pointer operations still rely on `instruction_pointer` pointing into the validated bytecode at the table header, and safe code can change that public field. RuKLEE recorded `klee-error` (return code `-11`) at the archived offset locations on lines 45, 48, and 53. [Archived matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/revm-interpreter-10.0.3/full-matrix-results.json#L5485)
 
 #### TP 48 — `exchange`
 
 - **Crate** `revm-interpreter-10.0.3`
 - **Safe4U ID** `revm-interpreter-10.0.3/src/interpreter/stack.rs/exchange/268`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 133. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 133. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/revm-interpreter-10.0.3/src/interpreter/stack.rs#L269) · [RuKLEE run matrix](../../eval/ruklee-full/revm-interpreter-10.0.3/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/interpreter/stack.rs#L269) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/revm-interpreter-10.0.3/full-matrix-results.json)
 
 ```text
 // src/interpreter/stack.rs
@@ -2204,20 +2204,20 @@ pub struct Range<Idx> {
  366 | }
 ```
 
-**Analysis.** The bounds check relies on `n <= n_m_index`, where `n_m_index = n + m`. With overflow checks disabled, the sum can wrap to a value below `len` while `n` is still outside the stack. The check then passes, and `top.sub(n)` can compute a pointer before the stack allocation. RuKLEE's symbolic rerun confirmed the allocation-range violation at `top.sub(n)`. Safe4U's alert names address-space wraparound, which is a separate condition from leaving the allocation. [`step2-core-rule-621` at `src/interpreter/stack.rs:283:44`](../../eval/ruklee-full/revm-interpreter-10.0.3/src-interpreter-stack-rs-283-44/step2-core-rule-621/result.json)
+**Analysis.** The bounds check relies on `n <= n_m_index`, where `n_m_index = n + m`. With overflow checks disabled, the sum can wrap to a value below `len` while `n` is still outside the stack. The check then passes, and `top.sub(n)` can compute a pointer before the stack allocation. RuKLEE's symbolic rerun confirmed the allocation-range violation at `top.sub(n)`. Safe4U's alert names address-space wraparound, which is a separate condition from leaving the allocation. [`step2-core-rule-621` at `src/interpreter/stack.rs:283:44`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/revm-interpreter-10.0.3/src-interpreter-stack-rs-283-44/step2-core-rule-621/result.json)
 
 ### roqoqo-quest-0.14.4
 
-[Raw alerts](../../eval/safe4u-gpt5mini/roqoqo-quest-0.14.4/results.json) · [Run log](../../eval/safe4u-gpt5mini/roqoqo-quest-0.14.4/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/roqoqo-quest-0.14.4/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/roqoqo-quest-0.14.4/run.log)
 
 #### TP 49 — `set`
 
 - **Crate** `roqoqo-quest-0.14.4`
 - **Safe4U ID** `roqoqo-quest-0.14.4/src/quest_bindings.rs/set/258`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 144. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-API match in the additional 27 TP reports.** Related same-function reference row 143 reports core::raw pointer dereference. [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 144. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-API match in the additional 27 TP reports.** Related same-function reference row 143 reports core::raw pointer dereference. [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/roqoqo-quest-0.14.4/src/quest_bindings.rs#L259) · [RuKLEE run matrix](../../eval/ruklee-full/roqoqo-quest-0.14.4/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/roqoqo-quest-0.14.4/src/quest_bindings.rs#L259) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/roqoqo-quest-0.14.4/full-matrix-results.json)
 
 ```text
 // src/quest_bindings.rs
@@ -2250,20 +2250,20 @@ pub struct Range<Idx> {
  275 | }
 ```
 
-**Analysis.** The matrix dimensions must agree with the FFI row allocations. RuKLEE reproduced out-of-allocation pointer offsets. [`step2-core-rule-617` at `src/quest_bindings.rs:267:37` (representative of 4 records)](../../eval/ruklee-full/roqoqo-quest-0.14.4/src-quest_bindings-rs-267-37/step2-core-rule-617/result.json)
+**Analysis.** The matrix dimensions must agree with the FFI row allocations. RuKLEE reproduced out-of-allocation pointer offsets. [`step2-core-rule-617` at `src/quest_bindings.rs:267:37` (representative of 4 records)](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/roqoqo-quest-0.14.4/src-quest_bindings-rs-267-37/step2-core-rule-617/result.json)
 
 ### rust-crypto-0.2.36
 
-[Raw alerts](../../eval/safe4u-gpt5mini/rust-crypto-0.2.36/results.json) · [Run log](../../eval/safe4u-gpt5mini/rust-crypto-0.2.36/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/rust-crypto-0.2.36/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/rust-crypto-0.2.36/run.log)
 
 #### TP 50 — `write_u64v_le`
 
 - **Crate** `rust-crypto-0.2.36`
 - **Safe4U ID** `rust-crypto-0.2.36/src/cryptoutil.rs/write_u64v_le/41`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 146, 147. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 146, 147. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L42) · [RuKLEE run matrix](../../eval/ruklee-full/rust-crypto-0.2.36/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L42) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/full-matrix-results.json)
 
 ```text
 // src/cryptoutil.rs
@@ -2282,16 +2282,16 @@ pub struct Range<Idx> {
   54 | }
 ```
 
-**Analysis.** In `write_u64v_le`, `assert!(dst.len() == 8 * input.len())` passes when both `dst` and `input` are empty. The function then calls `dst.get_unchecked_mut(0)` and `input.get_unchecked(0)` before the loop, so skipping the loop body still leaves both index-zero accesses out of bounds. RuKLEE's symbolic reruns confirmed both violations inside `write_u64v_le`. Reachability through the crate's exported API remains unverified. [`step2-supplement-7` at `src/cryptoutil.rs:45:30`](../../eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-45-30/step2-supplement-7/result.json) · [`step2-supplement-1` at `src/cryptoutil.rs:46:33`](../../eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-46-33/step2-supplement-1/result.json)
+**Analysis.** In `write_u64v_le`, `assert!(dst.len() == 8 * input.len())` passes when both `dst` and `input` are empty. The function then calls `dst.get_unchecked_mut(0)` and `input.get_unchecked(0)` before the loop, so skipping the loop body still leaves both index-zero accesses out of bounds. RuKLEE's symbolic reruns confirmed both violations inside `write_u64v_le`. Reachability through the crate's exported API remains unverified. [`step2-supplement-7` at `src/cryptoutil.rs:45:30`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-45-30/step2-supplement-7/result.json) · [`step2-supplement-1` at `src/cryptoutil.rs:46:33`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-46-33/step2-supplement-1/result.json)
 
 #### TP 51 — `write_u32v_le`
 
 - **Crate** `rust-crypto-0.2.36`
 - **Safe4U ID** `rust-crypto-0.2.36/src/cryptoutil.rs/write_u32v_le/78`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 148, 149. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 148, 149. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L79) · [RuKLEE run matrix](../../eval/ruklee-full/rust-crypto-0.2.36/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L79) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/full-matrix-results.json)
 
 ```text
 // src/cryptoutil.rs
@@ -2310,16 +2310,16 @@ pub struct Range<Idx> {
   91 | }
 ```
 
-**Analysis.** In `write_u32v_le`, `assert!(dst.len() == 4 * input.len())` passes when both `dst` and `input` are empty. The calls to `dst.get_unchecked_mut(0)` and `input.get_unchecked(0)` happen before the loop, so both indices are out of bounds even though the loop body would run zero times. RuKLEE's symbolic reruns confirmed both violations inside `write_u32v_le`. Reachability through the crate's exported API remains unverified. [`step2-supplement-7` at `src/cryptoutil.rs:82:30`](../../eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-82-30/step2-supplement-7/result.json) · [`step2-supplement-1` at `src/cryptoutil.rs:83:33`](../../eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-83-33/step2-supplement-1/result.json)
+**Analysis.** In `write_u32v_le`, `assert!(dst.len() == 4 * input.len())` passes when both `dst` and `input` are empty. The calls to `dst.get_unchecked_mut(0)` and `input.get_unchecked(0)` happen before the loop, so both indices are out of bounds even though the loop body would run zero times. RuKLEE's symbolic reruns confirmed both violations inside `write_u32v_le`. Reachability through the crate's exported API remains unverified. [`step2-supplement-7` at `src/cryptoutil.rs:82:30`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-82-30/step2-supplement-7/result.json) · [`step2-supplement-1` at `src/cryptoutil.rs:83:33`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-83-33/step2-supplement-1/result.json)
 
 #### TP 52 — `read_u64v_be`
 
 - **Crate** `rust-crypto-0.2.36`
 - **Safe4U ID** `rust-crypto-0.2.36/src/cryptoutil.rs/read_u64v_be/93`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 150, 151. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 150, 151. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L94) · [RuKLEE run matrix](../../eval/ruklee-full/rust-crypto-0.2.36/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L94) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/full-matrix-results.json)
 
 ```text
 // src/cryptoutil.rs
@@ -2339,16 +2339,16 @@ pub struct Range<Idx> {
  107 | }
 ```
 
-**Analysis.** The length equality permits an empty destination before its unchecked access. RuKLEE reproduced the destination index failure. The source index remains a candidate. [`step2-supplement-7` at `src/cryptoutil.rs:97:31`](../../eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-97-31/step2-supplement-7/result.json)
+**Analysis.** The length equality permits an empty destination before its unchecked access. RuKLEE reproduced the destination index failure. The source index remains a candidate. [`step2-supplement-7` at `src/cryptoutil.rs:97:31`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-97-31/step2-supplement-7/result.json)
 
 #### TP 53 — `read_u64v_le`
 
 - **Crate** `rust-crypto-0.2.36`
 - **Safe4U ID** `rust-crypto-0.2.36/src/cryptoutil.rs/read_u64v_le/109`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 153, 154. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 153, 154. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L110) · [RuKLEE run matrix](../../eval/ruklee-full/rust-crypto-0.2.36/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L110) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/full-matrix-results.json)
 
 ```text
 // src/cryptoutil.rs
@@ -2368,16 +2368,16 @@ pub struct Range<Idx> {
  123 | }
 ```
 
-**Analysis.** The length equality permits an empty destination before its unchecked access. RuKLEE reproduced the destination index failure. The source index remains a candidate. [`step2-supplement-7` at `src/cryptoutil.rs:113:31`](../../eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-113-31/step2-supplement-7/result.json)
+**Analysis.** The length equality permits an empty destination before its unchecked access. RuKLEE reproduced the destination index failure. The source index remains a candidate. [`step2-supplement-7` at `src/cryptoutil.rs:113:31`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-113-31/step2-supplement-7/result.json)
 
 #### TP 54 — `read_u32v_be`
 
 - **Crate** `rust-crypto-0.2.36`
 - **Safe4U ID** `rust-crypto-0.2.36/src/cryptoutil.rs/read_u32v_be/125`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 156, 157. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 156, 157. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L126) · [RuKLEE run matrix](../../eval/ruklee-full/rust-crypto-0.2.36/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L126) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/full-matrix-results.json)
 
 ```text
 // src/cryptoutil.rs
@@ -2397,16 +2397,16 @@ pub struct Range<Idx> {
  139 | }
 ```
 
-**Analysis.** The length equality permits an empty destination before its unchecked access. RuKLEE reproduced the destination index failure. The source index remains a candidate. [`step2-supplement-7` at `src/cryptoutil.rs:129:31`](../../eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-129-31/step2-supplement-7/result.json)
+**Analysis.** The length equality permits an empty destination before its unchecked access. RuKLEE reproduced the destination index failure. The source index remains a candidate. [`step2-supplement-7` at `src/cryptoutil.rs:129:31`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-129-31/step2-supplement-7/result.json)
 
 #### TP 55 — `read_u32v_le`
 
 - **Crate** `rust-crypto-0.2.36`
 - **Safe4U ID** `rust-crypto-0.2.36/src/cryptoutil.rs/read_u32v_le/141`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 159, 160. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 159, 160. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L142) · [RuKLEE run matrix](../../eval/ruklee-full/rust-crypto-0.2.36/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L142) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/full-matrix-results.json)
 
 ```text
 // src/cryptoutil.rs
@@ -2426,16 +2426,16 @@ pub struct Range<Idx> {
  155 | }
 ```
 
-**Analysis.** The length equality permits an empty destination before its unchecked access. RuKLEE reproduced the destination index failure. The source index remains a candidate. [`step2-supplement-7` at `src/cryptoutil.rs:145:31`](../../eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-145-31/step2-supplement-7/result.json)
+**Analysis.** The length equality permits an empty destination before its unchecked access. RuKLEE reproduced the destination index failure. The source index remains a candidate. [`step2-supplement-7` at `src/cryptoutil.rs:145:31`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/src-cryptoutil-rs-145-31/step2-supplement-7/result.json)
 
 #### TP 56 — `fixed_time_eq`
 
 - **Crate** `rust-crypto-0.2.36`
 - **Safe4U ID** `rust-crypto-0.2.36/src/util.rs/fixed_time_eq/42`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 165. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 165. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/rust-crypto-0.2.36/src/util.rs#L43) · [RuKLEE run matrix](../../eval/ruklee-full/rust-crypto-0.2.36/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/rust-crypto-0.2.36/src/util.rs#L43) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/rust-crypto-0.2.36/full-matrix-results.json)
 
 ```text
 // src/util.rs
@@ -2457,16 +2457,16 @@ pub struct Range<Idx> {
 
 ### shaman-0.1.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/shaman-0.1.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/shaman-0.1.0/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/shaman-0.1.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/shaman-0.1.0/run.log)
 
 #### TP 57 — `write_u64v_le`
 
 - **Crate** `shaman-0.1.0`
 - **Safe4U ID** `shaman-0.1.0/src/cryptoutil.rs/write_u64v_le/41`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 166, 167. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 166, 167. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L42) · [RuKLEE run matrix](../../eval/ruklee-full/shaman-0.1.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L42) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/shaman-0.1.0/full-matrix-results.json)
 
 ```text
 // src/cryptoutil.rs
@@ -2491,10 +2491,10 @@ pub struct Range<Idx> {
 
 - **Crate** `shaman-0.1.0`
 - **Safe4U ID** `shaman-0.1.0/src/cryptoutil.rs/write_u32v_le/78`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 168, 169. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 168, 169. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L79) · [RuKLEE run matrix](../../eval/ruklee-full/shaman-0.1.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L79) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/shaman-0.1.0/full-matrix-results.json)
 
 ```text
 // src/cryptoutil.rs
@@ -2519,10 +2519,10 @@ pub struct Range<Idx> {
 
 - **Crate** `shaman-0.1.0`
 - **Safe4U ID** `shaman-0.1.0/src/cryptoutil.rs/read_u64v_be/93`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 170, 171. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 170, 171. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L94) · [RuKLEE run matrix](../../eval/ruklee-full/shaman-0.1.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L94) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/shaman-0.1.0/full-matrix-results.json)
 
 ```text
 // src/cryptoutil.rs
@@ -2548,10 +2548,10 @@ pub struct Range<Idx> {
 
 - **Crate** `shaman-0.1.0`
 - **Safe4U ID** `shaman-0.1.0/src/cryptoutil.rs/read_u64v_le/109`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 173, 174. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 173, 174. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L110) · [RuKLEE run matrix](../../eval/ruklee-full/shaman-0.1.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L110) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/shaman-0.1.0/full-matrix-results.json)
 
 ```text
 // src/cryptoutil.rs
@@ -2577,10 +2577,10 @@ pub struct Range<Idx> {
 
 - **Crate** `shaman-0.1.0`
 - **Safe4U ID** `shaman-0.1.0/src/cryptoutil.rs/read_u32v_be/125`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 176, 177. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 176, 177. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L126) · [RuKLEE run matrix](../../eval/ruklee-full/shaman-0.1.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L126) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/shaman-0.1.0/full-matrix-results.json)
 
 ```text
 // src/cryptoutil.rs
@@ -2606,10 +2606,10 @@ pub struct Range<Idx> {
 
 - **Crate** `shaman-0.1.0`
 - **Safe4U ID** `shaman-0.1.0/src/cryptoutil.rs/read_u32v_le/141`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) rows 179, 180. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) rows 179, 180. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L142) · [RuKLEE run matrix](../../eval/ruklee-full/shaman-0.1.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L142) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/shaman-0.1.0/full-matrix-results.json)
 
 ```text
 // src/cryptoutil.rs
@@ -2633,16 +2633,16 @@ pub struct Range<Idx> {
 
 ### splay_tree-0.3.1
 
-[Raw alerts](../../eval/safe4u-gpt5mini/splay_tree-0.3.1/results.json) · [Run log](../../eval/safe4u-gpt5mini/splay_tree-0.3.1/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/splay_tree-0.3.1/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/splay_tree-0.3.1/run.log)
 
 #### TP 63 — `node_ref`
 
 - **Crate** `splay_tree-0.3.1`
 - **Safe4U ID** `splay_tree-0.3.1/src/tree_core.rs/node_ref/420`
-- **RuKLEE** **Reported and reproduced in the archived full run.** Reference row 185 is outside the 188 local matches. [Local comparison row](ruklee-full-tp.md#L266)
-- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 185. Row 185 archive context — Caller spelling discrepancy. The archived violation at `src/tree_core.rs:422` uses `Tree::<K, V>::node_ref`. The reason for exclusion from the 188 local matches has not been established. [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Reported and reproduced in the archived full run.** Reference row 185 is outside the 188 local matches. [Local comparison row](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md?plain=1#L266)
+- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 185. Row 185 archive context — Caller spelling discrepancy. The archived violation at `src/tree_core.rs:422` uses `Tree::<K, V>::node_ref`. The reason for exclusion from the 188 local matches has not been established. [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/splay_tree-0.3.1/src/tree_core.rs#L421) · [RuKLEE run matrix](../../eval/ruklee-full/splay_tree-0.3.1/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/splay_tree-0.3.1/src/tree_core.rs#L421) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/splay_tree-0.3.1/full-matrix-results.json)
 
 ```text
 // src/tree_core.rs
@@ -2662,16 +2662,16 @@ pub struct Range<Idx> {
  455 | }
 ```
 
-**Analysis.** `NodeIndex` is a `u32` alias. `node_ref(i)` passes `i` directly to `self.nodes.get_unchecked`, which requires `(i as usize) < self.nodes.len()`. RuKLEE recorded and reproduced a violation of that bound at line 422. The archive names the caller `tree_core::Tree::<K, V>::node_ref`, while reference row 185 uses `tree_core::Tree::node_ref`. The reason this row is outside the 188 local matches remains unverified. [`step2-supplement-1` at `src/tree_core.rs:422:18`](../../eval/ruklee-full/splay_tree-0.3.1/src-tree_core-rs-422-18/step2-supplement-1/result.json)
+**Analysis.** `NodeIndex` is a `u32` alias. `node_ref(i)` passes `i` directly to `self.nodes.get_unchecked`, which requires `(i as usize) < self.nodes.len()`. RuKLEE recorded and reproduced a violation of that bound at line 422. The archive names the caller `tree_core::Tree::<K, V>::node_ref`, while reference row 185 uses `tree_core::Tree::node_ref`. The reason this row is outside the 188 local matches remains unverified. [`step2-supplement-1` at `src/tree_core.rs:422:18`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/splay_tree-0.3.1/src-tree_core-rs-422-18/step2-supplement-1/result.json)
 
 #### TP 64 — `node_mut`
 
 - **Crate** `splay_tree-0.3.1`
 - **Safe4U ID** `splay_tree-0.3.1/src/tree_core.rs/node_mut/423`
-- **RuKLEE** **Reported and reproduced in the archived full run.** Reference row 184 is outside the 188 local matches. [Local comparison row](ruklee-full-tp.md#L265)
-- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 184. Row 184 archive context — Caller spelling discrepancy. The archived violation at `src/tree_core.rs:425` uses `Tree::<K, V>::node_mut`. The reason for exclusion from the 188 local matches has not been established. [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Reported and reproduced in the archived full run.** Reference row 184 is outside the 188 local matches. [Local comparison row](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md?plain=1#L265)
+- **Additional 27 check** **Included in RuKLEE’s additional 27 TP reports**, reference row 184. Row 184 archive context — Caller spelling discrepancy. The archived violation at `src/tree_core.rs:425` uses `Tree::<K, V>::node_mut`. The reason for exclusion from the 188 local matches has not been established. [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/splay_tree-0.3.1/src/tree_core.rs#L424) · [RuKLEE run matrix](../../eval/ruklee-full/splay_tree-0.3.1/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/splay_tree-0.3.1/src/tree_core.rs#L424) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/splay_tree-0.3.1/full-matrix-results.json)
 
 ```text
 // src/tree_core.rs
@@ -2703,20 +2703,20 @@ pub struct Range<Idx> {
  455 | }
 ```
 
-**Analysis.** `NodeIndex` is an alias for `u32` and has no constructor that checks bounds. `Tree::new()` leaves `nodes` empty, and `node_mut(i)` uses its argument directly without checking `i < self.nodes.len()`. RuKLEE reproduced the bounds violation at line 425. The archive names the caller `tree_core::Tree::<K, V>::node_mut`, while reference row 184 uses `tree_core::Tree::node_mut`. The reason this row is outside the 188 local matches remains unverified. [`step2-supplement-7` at `src/tree_core.rs:425:18`](../../eval/ruklee-full/splay_tree-0.3.1/src-tree_core-rs-425-18/step2-supplement-7/result.json)
+**Analysis.** `NodeIndex` is an alias for `u32` and has no constructor that checks bounds. `Tree::new()` leaves `nodes` empty, and `node_mut(i)` uses its argument directly without checking `i < self.nodes.len()`. RuKLEE reproduced the bounds violation at line 425. The archive names the caller `tree_core::Tree::<K, V>::node_mut`, while reference row 184 uses `tree_core::Tree::node_mut`. The reason this row is outside the 188 local matches remains unverified. [`step2-supplement-7` at `src/tree_core.rs:425:18`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/splay_tree-0.3.1/src-tree_core-rs-425-18/step2-supplement-7/result.json)
 
 ### stackvector-1.1.1
 
-[Raw alerts](../../eval/safe4u-gpt5mini/stackvector-1.1.1/results.json) · [Run log](../../eval/safe4u-gpt5mini/stackvector-1.1.1/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/stackvector-1.1.1/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/stackvector-1.1.1/run.log)
 
 #### TP 65 — `insert_from_slice`
 
 - **Crate** `stackvector-1.1.1`
 - **Safe4U ID** `stackvector-1.1.1/src/lib.rs/insert_from_slice/746`
-- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](ruklee-full-tp.md) row 191. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **Yes in the local RuKLEE match table**, shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row 191. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/stackvector-1.1.1/src/lib.rs#L747) · [RuKLEE run matrix](../../eval/ruklee-full/stackvector-1.1.1/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/stackvector-1.1.1/src/lib.rs#L747) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/stackvector-1.1.1/full-matrix-results.json)
 
 ```text
 // src/lib.rs
@@ -2787,22 +2787,22 @@ let items: &mut [A::Item] = std::ops::DerefMut::deref_mut(self);
 let ptr = items.as_mut_ptr().padd(index);
 ```
 
-`deref_mut` creates `items` with `self.len()` elements. With an accurate `len()` and no integer overflow, the assertion proves that `index + slice.len()` fits in the backing array. The copy can still extend beyond `items` into spare capacity, where write access through the slice-derived `ptr` is not guaranteed. RuKLEE reproduced a destination-writability violation in its model. This explanation does not require changing the public `length` field. [Rust pointer provenance](https://doc.rust-lang.org/std/ptr/index.html#provenance) · [RuKLEE writability result](../../eval/ruklee-full/stackvector-1.1.1/src-lib-rs-754-13/step2-core-rule-489/result.json) · [Unconfirmed overlap candidate](../../eval/ruklee-full/stackvector-1.1.1/src-lib-rs-754-13/step2-core-rule-492/result.json)
+`deref_mut` creates `items` with `self.len()` elements. With an accurate `len()` and no integer overflow, the assertion proves that `index + slice.len()` fits in the backing array. The copy can still extend beyond `items` into spare capacity, where write access through the slice-derived `ptr` is not guaranteed. RuKLEE reproduced a destination-writability violation in its model. This explanation does not require changing the public `length` field. [Rust pointer provenance](https://doc.rust-lang.org/std/ptr/index.html#provenance) · [RuKLEE writability result](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/stackvector-1.1.1/src-lib-rs-754-13/step2-core-rule-489/result.json) · [Unconfirmed overlap candidate](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/stackvector-1.1.1/src-lib-rs-754-13/step2-core-rule-492/result.json)
 
 ## FP region (Shihao)
 
 ### arrow2-0.18.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/arrow2-0.18.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/arrow2-0.18.0/run.log) · [Rerun log](../../eval/safe4u-gpt5mini/arrow2-0.18.0/rerun.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/arrow2-0.18.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/arrow2-0.18.0/run.log) · [Rerun log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/arrow2-0.18.0/rerun.log)
 
 #### FP 1 — `start_end`
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/offset.rs/start_end/156`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.** The published RuKLEE table names the underlying unchecked call in row 20.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.** The published RuKLEE table names the underlying unchecked call in row 20.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/offset.rs#L157)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/offset.rs#L157)
 
 ```text
 // src/offset.rs
@@ -2863,16 +2863,16 @@ fn main() {
 
 This source-derived reproducer requires overflow-checks=false, the usual release setting. With overflow checks enabled, construction panics at length + 1. This recheck examined source and archived evidence without executing the reproducer.
 
-**RuKLEE evidence.** The local comparison table includes the underlying get_unchecked operations in row 20. The archived full matrix contains two matching entries at src/offset.rs:160, both using step2-supplement-1 with status low-confidence-sat. Neither records a passing full rerun. The archive supports a candidate detection at this site. The arithmetic above establishes the safe constructor-to-accessor path. [Archived matrix](../../eval/ruklee-full/arrow2-0.18.0/full-matrix-results.json)
+**RuKLEE evidence.** The local comparison table includes the underlying get_unchecked operations in row 20. The archived full matrix contains two matching entries at src/offset.rs:160, both using step2-supplement-1 with status low-confidence-sat. Neither records a passing full rerun. The archive supports a candidate detection at this site. The arithmetic above establishes the safe constructor-to-accessor path. [Archived matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/arrow2-0.18.0/full-matrix-results.json)
 
 #### FP 2 — `slice`
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/array/null.rs/slice/60`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/null.rs#L61)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/null.rs#L61)
 
 ```text
 // src/array/null.rs
@@ -2911,10 +2911,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/array/boolean/mod.rs/get/151`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/boolean/mod.rs#L152)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/boolean/mod.rs#L152)
 
 ```text
 // src/array/boolean/mod.rs
@@ -2958,7 +2958,7 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Analysis.** `Array::is_null` asserts `i < self.len()` before `get` can call `value_unchecked(i)`. For `BooleanArray`, the trait's `len()` delegates to `BooleanArray::len()`, which returns the same bitmap length required by `self.values.get_bit_unchecked(i)`.
 
-**Supporting code.** [BooleanArray length](../../benchmark/safe4u/arrow2-0.18.0/src/array/boolean/mod.rs#L109) · [Trait implementation macro](../../benchmark/safe4u/arrow2-0.18.0/src/array/mod.rs#L628) · [Bitmap lookup](../../benchmark/safe4u/arrow2-0.18.0/src/bitmap/immutable.rs#L227) · [Byte lookup](../../benchmark/safe4u/arrow2-0.18.0/src/bitmap/utils/mod.rs#L77)
+**Supporting code.** [BooleanArray length](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/boolean/mod.rs#L109) · [Trait implementation macro](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/mod.rs#L628) · [Bitmap lookup](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/bitmap/immutable.rs#L227) · [Byte lookup](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/bitmap/utils/mod.rs#L77)
 
 ```text
 // src/array/boolean/mod.rs
@@ -3019,10 +3019,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/array/binary/mod.rs/get/160`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/binary/mod.rs#L161)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/binary/mod.rs#L161)
 
 ```text
 // src/array/binary/mod.rs
@@ -3063,10 +3063,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/array/utf8/mod.rs/get/179`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/utf8/mod.rs#L180)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/utf8/mod.rs#L180)
 
 ```text
 // src/array/utf8/mod.rs
@@ -3107,10 +3107,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/array/fixed_size_binary/mod.rs/get/165`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/fixed_size_binary/mod.rs#L166)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/fixed_size_binary/mod.rs#L166)
 
 ```text
 // src/array/fixed_size_binary/mod.rs
@@ -3152,10 +3152,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 - **Crate** `arrow2-0.18.0`
 - **Reviewed verdict** **TP** for the documented callsite precondition.
 - **Safe4U ID** `arrow2-0.18.0/src/array/growable/utils.rs/build_extend_null_bits/6`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/growable/utils.rs#L5) · [Array trait](../../benchmark/safe4u/arrow2-0.18.0/src/array/mod.rs#L32)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/growable/utils.rs#L5) · [Array trait](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/mod.rs#L32)
 
 ```text
 // src/array/mod.rs
@@ -3255,17 +3255,17 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Validity bitmap.** Each bit records whether an array slot contains a value. A true bit means a present value and a false bit means null. For example, [Some(10), None, Some(30)] has validity bits [true, false, true]. array.validity() returns the source bitmap, and None means every slot is valid. The closure argument validity is the destination MutableBitmap. It appends the selected source bits to that destination. The bitmap offset from as_slice() is measured in bits and accounts for a source bitmap that already represents a slice.
 
-**Analysis.** **TP for the documented callsite precondition.** With debug assertions disabled, the safe closure can pass a range whose end exceeds the source bytes. At line 14 the bound is `start + offset + len <= slice.len() * 8`. For a valid bitmap range, `start + len <= bitmap.len()` and `as_slice()` provides room for `offset + bitmap.len()` bits. The closure only enforces the first bound with `debug_assert!`. A later bounds check in the callee can stop the read after the precondition has already been violated. [Bitmap slice bounds](../../benchmark/safe4u/arrow2-0.18.0/src/bitmap/immutable.rs#L133)
+**Analysis.** **TP for the documented callsite precondition.** With debug assertions disabled, the safe closure can pass a range whose end exceeds the source bytes. At line 14 the bound is `start + offset + len <= slice.len() * 8`. For a valid bitmap range, `start + len <= bitmap.len()` and `as_slice()` provides room for `offset + bitmap.len()` bits. The closure only enforces the first bound with `debug_assert!`. A later bounds check in the callee can stop the read after the precondition has already been violated. [Bitmap slice bounds](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/bitmap/immutable.rs#L133)
 
 #### FP 8 — `slice`
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/array/map/mod.rs/slice/114`
 - **Reviewed verdict** **TP** at the flagged callsite when overflow checks are disabled.
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/map/mod.rs#L115)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/map/mod.rs#L115)
 
 ```text
 // src/array/map/mod.rs
@@ -3303,16 +3303,16 @@ This source-derived reproducer requires overflow-checks=false, the usual release
  152 | }
 ```
 
-**Analysis.** **Boqin’s verdict — TP when overflow checks are disabled.** Ending a slice exactly at `self.len()` is valid because the offsets buffer includes the final end offset. The reviewed finding concerns integer overflow in the same bounds check. With overflow checks disabled, `offset + length` can wrap to a small value that passes `assert!`. The wrapper then passes the original `offset` and `length` to `slice_unchecked`. If a validity bitmap is present, its unchecked slice receives those same arguments even though the requested range exceeds the bitmap. [Offsets buffer length and slicing](../../benchmark/safe4u/arrow2-0.18.0/src/offset.rs#L382)
+**Analysis.** **Boqin’s verdict — TP when overflow checks are disabled.** Ending a slice exactly at `self.len()` is valid because the offsets buffer includes the final end offset. The reviewed finding concerns integer overflow in the same bounds check. With overflow checks disabled, `offset + length` can wrap to a small value that passes `assert!`. The wrapper then passes the original `offset` and `length` to `slice_unchecked`. If a validity bitmap is present, its unchecked slice receives those same arguments even though the requested range exceeds the bitmap. [Offsets buffer length and slicing](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/offset.rs#L382)
 
 #### FP 9 — `get`
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/array/primitive/mod.rs/get/204`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/primitive/mod.rs#L205)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/primitive/mod.rs#L205)
 
 ```text
 // src/array/primitive/mod.rs
@@ -3353,10 +3353,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/array/list/mod.rs/slice/113`
 - **Reviewed verdict** **TP** at the flagged callsite when overflow checks are disabled.
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/list/mod.rs#L114)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/list/mod.rs#L114)
 
 ```text
 // src/array/list/mod.rs
@@ -3394,10 +3394,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/array/fixed_size_list/mod.rs/get/175`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/fixed_size_list/mod.rs#L176)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/fixed_size_list/mod.rs#L176)
 
 ```text
 // src/array/fixed_size_list/mod.rs
@@ -3438,10 +3438,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/array/dictionary/mod.rs/key_value/368`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/mod.rs#L369)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/mod.rs#L369)
 
 ```text
 // src/array/dictionary/mod.rs
@@ -3503,16 +3503,16 @@ This source-derived reproducer requires overflow-checks=false, the usual release
  403 | }
 ```
 
-**Analysis.** **Reviewed verdict — TP.** The safety comment for `as_usize` requires the caller to ensure the stored key converts to `usize`. `i32` implements `DictionaryKey`, and a negative `i32` fails that conversion. `try_new` skips key validation when all slots are null. `key_value` still reads the stored key at an in-bounds index and calls `as_usize`, where a failed conversion reaches `unreachable_unchecked()`. [Signed key implementation](../../benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/mod.rs#L65)
+**Analysis.** **Reviewed verdict — TP.** The safety comment for `as_usize` requires the caller to ensure the stored key converts to `usize`. `i32` implements `DictionaryKey`, and a negative `i32` fails that conversion. `try_new` skips key validation when all slots are null. `key_value` still reads the stored key at an in-bounds index and calls `as_usize`, where a failed conversion reaches `unreachable_unchecked()`. [Signed key implementation](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/mod.rs#L65)
 
 #### FP 13 — `value`
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/array/dictionary/mod.rs/value/386`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/mod.rs#L387)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/mod.rs#L387)
 
 ```text
 // src/array/dictionary/mod.rs
@@ -3569,16 +3569,16 @@ This source-derived reproducer requires overflow-checks=false, the usual release
  403 | }
 ```
 
-**Analysis.** **Reviewed verdict — TP.** The safety comment for `as_usize` requires the caller to ensure the stored key converts to `usize`. `try_new` skips this validation when all key slots are null, and `self.keys.value(index)` reads the stored key even at a null slot. A negative `i32` key at an in-bounds index fails the conversion and reaches `unreachable_unchecked()` inside `as_usize`. [Signed key implementation](../../benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/mod.rs#L65) · [Primitive key accessor](../../benchmark/safe4u/arrow2-0.18.0/src/array/primitive/mod.rs#L188)
+**Analysis.** **Reviewed verdict — TP.** The safety comment for `as_usize` requires the caller to ensure the stored key converts to `usize`. `try_new` skips this validation when all key slots are null, and `self.keys.value(index)` reads the stored key even at a null slot. A negative `i32` key at an in-bounds index fails the conversion and reaches `unreachable_unchecked()` inside `as_usize`. [Signed key implementation](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/mod.rs#L65) · [Primitive key accessor](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/primitive/mod.rs#L188)
 
 #### FP 14 — `try_push_valid`
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/array/dictionary/value_map.rs/try_push_valid/133`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/value_map.rs#L134)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/value_map.rs#L134)
 
 ```text
 // src/array/dictionary/value_map.rs
@@ -3628,7 +3628,7 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Evidence status.** Executed reproducer confirmed (no RuKLEE rerun for this path). A safe-Rust `MutableDictionaryArray<i32, FailingArray>` test (with `FailingArray: MutableArray + Indexable + TryPush<Option<i32>>` returning `Err(Error::Overflow)` without appending) returned `Err(Overflow)` on the first `try_push(Some(42))` and panicked on the second `try_push(Some(42))` via `ValueMap::try_push_valid` (`value_map.rs:150`) calling `value_unchecked_at(0)` on an empty array (`index out of bounds: the len is 0 but the index is 0`) in both `cargo run` and `cargo miri run`.
 
-**Supporting source.** [src/array/dictionary/mutable.rs line 228](../../benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/mutable.rs#L228) · [src/array/utf8/mutable_values.rs line 395](../../benchmark/safe4u/arrow2-0.18.0/src/array/utf8/mutable_values.rs#L395)
+**Supporting source.** [src/array/dictionary/mutable.rs line 228](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/dictionary/mutable.rs#L228) · [src/array/utf8/mutable_values.rs line 395](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/array/utf8/mutable_values.rs#L395)
 
 ```text
 // src/array/dictionary/mutable.rs
@@ -3662,10 +3662,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/bitmap/immutable.rs/sliced/199`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/bitmap/immutable.rs#L200)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/bitmap/immutable.rs#L200)
 
 ```text
 // src/bitmap/immutable.rs
@@ -3695,10 +3695,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/buffer/immutable.rs/get_mut_slice/230`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/buffer/immutable.rs#L231)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/buffer/immutable.rs#L231)
 
 ```text
 // src/buffer/immutable.rs
@@ -3727,7 +3727,7 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Evidence status.** Executed reproducer confirmed (no RuKLEE rerun for this path). Running `Buffer::from(vec![1u8]).sliced(usize::MAX, 1)` then `get_mut_slice()` under `cargo run --release` wrapped `offset + length` (`offset=18446744073709551615, len=1`) and returned `Some(1)`; under `cargo miri run --release`, Miri aborted with `Undefined Behavior: arithmetic overflow in unchecked_sub` at `src/buffer/immutable.rs:235:31`.
 
-**Supporting source.** [src/buffer/immutable.rs line 134](../../benchmark/safe4u/arrow2-0.18.0/src/buffer/immutable.rs#L134) · [src/buffer/immutable.rs line 171](../../benchmark/safe4u/arrow2-0.18.0/src/buffer/immutable.rs#L171)
+**Supporting source.** [src/buffer/immutable.rs line 134](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/buffer/immutable.rs#L134) · [src/buffer/immutable.rs line 171](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/buffer/immutable.rs#L171)
 
 ```text
 // src/buffer/immutable.rs
@@ -3751,10 +3751,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/ffi/schema.rs/format/147`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/ffi/schema.rs#L148)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/ffi/schema.rs#L148)
 
 ```text
 // src/ffi/schema.rs
@@ -3786,16 +3786,16 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Analysis.** **Reviewed verdict — FP.** ArrowSchema fields in ffi/generated.rs have pub(super) visibility. Safe export constructs format from an owned CString held in SchemaPrivateData, preserving allocation lifetime and NUL termination. ArrowSchema::empty supplies null and format asserts before reading it. Importing a foreign schema uses unsafe import_field_from_c with the C-data validity contract. A fabricated nonterminated pointer therefore requires an upstream unsafe-contract violation. The safe construction/import boundaries inspected here do not expose the claimed invalid read.
 
-**Supporting source.** [src/ffi/generated.rs line 6](../../benchmark/safe4u/arrow2-0.18.0/src/ffi/generated.rs#L6) · [src/ffi/mod.rs line 27](../../benchmark/safe4u/arrow2-0.18.0/src/ffi/mod.rs#L27)
+**Supporting source.** [src/ffi/generated.rs line 6](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/ffi/generated.rs#L6) · [src/ffi/mod.rs line 27](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/ffi/mod.rs#L27)
 
 #### FP 18 — `name`
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/ffi/schema.rs/name/158`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/ffi/schema.rs#L159)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/ffi/schema.rs#L159)
 
 ```text
 // src/ffi/schema.rs
@@ -3827,16 +3827,16 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Analysis.** **Reviewed verdict — FP.** The name pointer follows the same private SchemaPrivateData/CString ownership as format. Empty schemas have a null name, handled before CStr::from_ptr. A non-null name from safe export remains NUL-terminated and owned for the schema lifetime. Foreign input enters through unsafe import_field_from_c. The reported missing local termination check does not give a safe caller an invalid name pointer.
 
-**Supporting source.** [src/ffi/schema.rs line 105](../../benchmark/safe4u/arrow2-0.18.0/src/ffi/schema.rs#L105)
+**Supporting source.** [src/ffi/schema.rs line 105](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/ffi/schema.rs#L105)
 
 #### FP 19 — `child`
 
 - **Crate** `arrow2-0.18.0`
 - **Safe4U ID** `arrow2-0.18.0/src/ffi/schema.rs/child/166`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/arrow2-0.18.0/src/ffi/schema.rs#L167)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/ffi/schema.rs#L167)
 
 ```text
 // src/ffi/schema.rs
@@ -3865,20 +3865,20 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Analysis.** **Reviewed verdict — FP.** Safe ArrowSchema::new obtains n_children from children_ptr.len() and keeps that vector alive in SchemaPrivateData. child asserts index < n_children before children.add(index). Fields are pub(super), and foreign schemas enter through the unsafe C-data import contract. Thus safe construction ties the count and pointer to the same allocation. Empty schemas reject every index. The arbitrary symbolic pointer/count combination does not establish the claimed safe-path pointer arithmetic failure.
 
-**Supporting source.** [src/ffi/schema.rs line 65](../../benchmark/safe4u/arrow2-0.18.0/src/ffi/schema.rs#L65)
+**Supporting source.** [src/ffi/schema.rs line 65](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/arrow2-0.18.0/src/ffi/schema.rs#L65)
 
 ### azul-css-0.0.8
 
-[Raw alerts](../../eval/safe4u-gpt5mini/azul-css-0.0.8/results.json) · [Run log](../../eval/safe4u-gpt5mini/azul-css-0.0.8/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/azul-css-0.0.8/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/azul-css-0.0.8/run.log)
 
 #### FP 20 — `into_library_owned_string`
 
 - **Crate** `azul-css-0.0.8`
 - **Safe4U ID** `azul-css-0.0.8/src/corety.rs/into_library_owned_string/285`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/azul-css-0.0.8/src/corety.rs#L286)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/azul-css-0.0.8/src/corety.rs#L286)
 
 ```text
 // src/corety.rs
@@ -3916,20 +3916,20 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Analysis.** **Reviewed verdict — FP.** U8Vec fields ptr, len, cap and destructor are private macro-generated fields. from_vec records a Vec’s pointer, length and capacity together and forgets the original owner. The DefaultRust path transfers these values through ManuallyDrop. The reserve path validates Layout, changes ptr/cap only after successful allocation and panics on failure. Static/external/destructed variants use a copy branch instead of this String ownership transfer. The reviewed metadata flow preserves len <= cap for the flagged obligation. UTF-8 validity is a separate obligation from this alert’s length/capacity question.
 
-**Supporting source.** [src/macros.rs line 119](../../benchmark/safe4u/azul-css-0.0.8/src/macros.rs#L119)
+**Supporting source.** [src/macros.rs line 119](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/azul-css-0.0.8/src/macros.rs#L119)
 
 ### falcon_capstone-0.5.2
 
-[Raw alerts](../../eval/safe4u-gpt5mini/falcon_capstone-0.5.2/results.json) · [Run log](../../eval/safe4u-gpt5mini/falcon_capstone-0.5.2/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/falcon_capstone-0.5.2/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/falcon_capstone-0.5.2/run.log)
 
 #### FP 21 — `reg_name`
 
 - **Crate** `falcon_capstone-0.5.2`
 - **Safe4U ID** `falcon_capstone-0.5.2/src/capstone.rs/reg_name/559`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/falcon_capstone-0.5.2/src/capstone.rs#L560)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/falcon_capstone-0.5.2/src/capstone.rs#L560)
 
 ```text
 // src/capstone.rs
@@ -3964,16 +3964,16 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 ### hftbacktest-0.4.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/hftbacktest-0.4.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/hftbacktest-0.4.0/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/hftbacktest-0.4.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/hftbacktest-0.4.0/run.log)
 
 #### FP 22 — `goto`
 
 - **Crate** `hftbacktest-0.4.0`
 - **Safe4U ID** `hftbacktest-0.4.0/src/backtest/mod.rs/goto/1136`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/hftbacktest-0.4.0/src/backtest/mod.rs#L1137)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/hftbacktest-0.4.0/src/backtest/mod.rs#L1137)
 
 ```text
 // src/backtest/mod.rs
@@ -4051,16 +4051,16 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Analysis.** **Reviewed verdict — FP.** MultiAssetSingleExchangeBacktest::new requires equal local/exch lengths and creates EventSet for that asset count. The builder performs the same length check. These collections and the event set are private. EventSet::next chooses an event slot evst_no within its timestamp array and derives asset_no = evst_no >> 2. The array has four slots per asset, so asset_no is less than both processor vector lengths. Processor callbacks return timestamps, not an arbitrary routing asset index. The unchecked lookups in goto therefore preserve their bounds on the reviewed initialized paths.
 
-**Supporting source.** [src/backtest/mod.rs line 1097](../../benchmark/safe4u/hftbacktest-0.4.0/src/backtest/mod.rs#L1097) · [src/backtest/evs.rs line 54](../../benchmark/safe4u/hftbacktest-0.4.0/src/backtest/evs.rs#L54)
+**Supporting source.** [src/backtest/mod.rs line 1097](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/hftbacktest-0.4.0/src/backtest/mod.rs#L1097) · [src/backtest/evs.rs line 54](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/hftbacktest-0.4.0/src/backtest/evs.rs#L54)
 
 #### FP 23 — `next`
 
 - **Crate** `hftbacktest-0.4.0`
 - **Safe4U ID** `hftbacktest-0.4.0/src/backtest/evs.rs/next/48`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/hftbacktest-0.4.0/src/backtest/evs.rs#L49)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/hftbacktest-0.4.0/src/backtest/evs.rs#L49)
 
 ```text
 // src/backtest/evs.rs
@@ -4098,16 +4098,16 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Analysis.** **Reviewed verdict — FP.** The reported access is timestamp.get_unchecked(0). EventSet::new rejects zero assets, then AlignedArray::new rejects a zero length. A positive wrapped num_assets * 4 still creates a nonempty timestamp array, while a zero product panics during construction. The array and its length remain private and are not resized by event update/invalidation methods. Therefore index 0 exists for every successfully constructed EventSet at this access. Other update methods’ unchecked caller-supplied indices are separate findings.
 
-**Supporting source.** [src/backtest/evs.rs line 33](../../benchmark/safe4u/hftbacktest-0.4.0/src/backtest/evs.rs#L33)
+**Supporting source.** [src/backtest/evs.rs line 33](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/hftbacktest-0.4.0/src/backtest/evs.rs#L33)
 
 #### FP 24 — `read_npy`
 
 - **Crate** `hftbacktest-0.4.0`
 - **Safe4U ID** `hftbacktest-0.4.0/src/backtest/data/npy/mod.rs/read_npy/167`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/hftbacktest-0.4.0/src/backtest/data/npy/mod.rs#L168)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/hftbacktest-0.4.0/src/backtest/data/npy/mod.rs#L168)
 
 ```text
 // src/backtest/data/npy/mod.rs
@@ -4133,7 +4133,7 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Evidence status.** Executed reproducer confirmed (no RuKLEE rerun for this path). Using a `#[repr(C, align(128))]` `POD` type with `write_npy`, `read_npy_file`, and `&data[0]`, `cargo run` panicked with `misaligned pointer dereference: address must be a multiple of 0x80 but is 0x55bb692ac040` (non-unwinding panic, exit 134), and `MIRIFLAGS="-Zmiri-disable-isolation" cargo miri run` aborted with `Undefined Behavior: constructing invalid value: encountered an unaligned reference (required 128 byte alignment but found 64)`.
 
-**Supporting source.** [src/backtest/data/mod.rs line 98](../../benchmark/safe4u/hftbacktest-0.4.0/src/backtest/data/mod.rs#L98) · [src/backtest/data/npy/mod.rs line 214](../../benchmark/safe4u/hftbacktest-0.4.0/src/backtest/data/npy/mod.rs#L214)
+**Supporting source.** [src/backtest/data/mod.rs line 98](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/hftbacktest-0.4.0/src/backtest/data/mod.rs#L98) · [src/backtest/data/npy/mod.rs line 214](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/hftbacktest-0.4.0/src/backtest/data/npy/mod.rs#L214)
 
 ```text
 // src/backtest/data/mod.rs
@@ -4167,16 +4167,16 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 ### i_triangle-0.26.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/i_triangle-0.26.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/i_triangle-0.26.0/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/i_triangle-0.26.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/i_triangle-0.26.0/run.log)
 
 #### FP 25 — `update_opposite`
 
 - **Crate** `i_triangle-0.26.0`
 - **Safe4U ID** `i_triangle-0.26.0/src/delaunay/triangle.rs/update_opposite/117`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/i_triangle-0.26.0/src/delaunay/triangle.rs#L118)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/i_triangle-0.26.0/src/delaunay/triangle.rs#L118)
 
 ```text
 // src/delaunay/triangle.rs
@@ -4229,10 +4229,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `i_triangle-0.26.0`
 - **Safe4U ID** `i_triangle-0.26.0/src/delaunay/delaunay.rs/to_triangulation/13`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/i_triangle-0.26.0/src/delaunay/delaunay.rs#L14)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/i_triangle-0.26.0/src/delaunay/delaunay.rs#L14)
 
 ```text
 // src/delaunay/delaunay.rs
@@ -4281,7 +4281,7 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Evidence status.** Executed reproducer confirmed (no RuKLEE rerun for this path). Calling `to_triangulation(0)` on a `Delaunay` containing a single `DTriangle` built with `DVertex::empty()` (`index == usize::MAX`) crashed with SIGSEGV (exit 139) under `cargo run --release`, and aborted under `cargo miri run --release` with `Undefined Behavior: overflowing pointer arithmetic: the total offset in bytes does not fit in an isize` at `src/delaunay/delaunay.rs:44:18`.
 
-**Supporting source.** [src/delaunay/vertex.rs line 3](../../benchmark/safe4u/i_triangle-0.26.0/src/delaunay/vertex.rs#L3)
+**Supporting source.** [src/delaunay/vertex.rs line 3](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/i_triangle-0.26.0/src/delaunay/vertex.rs#L3)
 
 ```text
 // src/delaunay/vertex.rs
@@ -4309,10 +4309,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `i_triangle-0.26.0`
 - **Safe4U ID** `i_triangle-0.26.0/src/monotone/mslice_buffer.rs/add_connections/60`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/i_triangle-0.26.0/src/monotone/mslice_buffer.rs#L61)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/i_triangle-0.26.0/src/monotone/mslice_buffer.rs#L61)
 
 ```text
 // src/monotone/mslice_buffer.rs
@@ -4342,7 +4342,7 @@ This source-derived reproducer requires overflow-checks=false, the usual release
   85 |                         edge.edge = j0;
   86 |                         self.edges[edge_index] = edge;
   87 |                     } else {
-  88 |                         let triangle = triangles.get_unchecked_mut(i); // <- Safe4U (get_unchecked_mut): `index` must be in bounds for the slice/tree structure.
+  88 |                         let triangle = triangles.get_unchecked_mut(i); // <- Safe4U (get_unchecked_mut): The reported check includes this call. The loop index is in bounds.
   89 |                         triangle.neighbors[j0] = edge.triangle;
   91 |                         let neighbor = triangles.get_unchecked_mut(edge.triangle); // <- Safe4U (get_unchecked_mut): `index` must be in bounds for the slice/tree structure.
   92 |                         neighbor.neighbors[edge.edge] = i;
@@ -4358,22 +4358,24 @@ This source-derived reproducer requires overflow-checks=false, the usual release
  124 | }
 ```
 
-**Analysis.** **Reviewed verdict — FP.** MSliceBuffer is crate-private and its production caller in triangulate.rs creates a fresh instance, then calls add_connections once on the current triangles. Every Edge starts with triangle=NIL_INDEX. The first match records the loop index i; later matches retrieve an index from that same unchanged slice, hence less than n. The current index is also bounded by for i in 0..n. neighbors assignments do not resize triangles or change the recorded triangle indices. Reusing a previously populated buffer with a shorter slice would violate this internal protocol, but the reviewed production caller does not do that. The missing local assertion does not expose a safe public out-of-bounds path at these accesses.
+**Analysis.** **Reviewed verdict — FP.** Both Safe4U explanations accept the access at line 88 because `for i in 0..n` gives `i < n == triangles.len()`. Their `No` verdict concerns the separate access at line 91, whose index is `edge.triangle`.
 
-**Supporting source.** [src/delaunay/triangulate.rs line 125](../../benchmark/safe4u/i_triangle-0.26.0/src/delaunay/triangulate.rs#L125)
+The production caller constructs a fresh `MSliceBuffer` and calls `add_connections` once with the current triangle slice. Every edge initially has `triangle = NIL_INDEX`. Its first match records the current in-bounds `i` on line 84. Any later match loads that index from the same invocation, and the slice length stays fixed. The loop range bounds the stored value when it is written, while initialization of the fresh buffer ensures the value came from the current slice. The two accesses therefore illustrate both categories. Line 88 relies on the execution-path bound. Line 91 also relies on initialization and preservation of the private edge state.
+
+**Supporting source.** [src/delaunay/triangulate.rs line 125](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/i_triangle-0.26.0/src/delaunay/triangulate.rs#L125)
 
 ### jomini-0.27.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/jomini-0.27.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/jomini-0.27.0/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/jomini-0.27.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/jomini-0.27.0/run.log)
 
 #### FP 28 — `read_bytes`
 
 - **Crate** `jomini-0.27.0`
 - **Safe4U ID** `jomini-0.27.0/src/binary/reader.rs/read_bytes/93`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.** The archived full matrix does report a violation at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.** The archived full matrix does report a violation at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/jomini-0.27.0/src/binary/reader.rs#L94) · [RuKLEE run matrix](../../eval/ruklee-full/jomini-0.27.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/jomini-0.27.0/src/binary/reader.rs#L94) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/jomini-0.27.0/full-matrix-results.json)
 
 ```text
 // src/binary/reader.rs
@@ -4402,7 +4404,7 @@ This source-derived reproducer requires overflow-checks=false, the usual release
  257 | }
 ```
 
-[BufferWindow source](../../benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L4)
+[BufferWindow source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L4)
 
 ```text
 // src/buffer.rs
@@ -4465,16 +4467,16 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Analysis.** **Reviewed verdict — FP for the reported length bound.** Safe4U flags only the `isize::MAX` byte-length limit at `from_raw_parts` on line 103. The slice constructor initializes the window from the input slice, and the boxed-buffer constructor starts with an empty window. For an ordered window within its backing allocation, `window_len()` is the nonnegative distance from `start` to `end`, which fits in `isize`. The loop can reach line 103 only when `bytes <= self.buf.window_len()`, so the requested byte length also fits. [Rust slice safety contract](https://doc.rust-lang.org/std/slice/fn.from_raw_parts.html#safety)
 
-**Refill and archive evidence.** A refill that violates a pointer precondition fails first in `fill_buf`. The archive records readable-range and allocation-containment findings at line 103. The reported `isize::MAX` condition remains satisfied on a valid window. [Supporting source for `fill_buf`](../../benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L84) · [Archived verdicts](../../eval/ruklee-full/jomini-0.27.0/violations.json#L29)
+**Refill and archive evidence.** A refill that violates a pointer precondition fails first in `fill_buf`. The archive records readable-range and allocation-containment findings at line 103. The reported `isize::MAX` condition remains satisfied on a valid window. [Supporting source for `fill_buf`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L84) · [Archived verdicts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/jomini-0.27.0/violations.json#L29)
 
 #### FP 29 — `next`
 
 - **Crate** `jomini-0.27.0`
 - **Safe4U ID** `jomini-0.27.0/src/binary/reader.rs/next/230`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.** The archived full matrix does report a violation at a matching operation. The archive has a passing rerun at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.** The archived full matrix does report a violation at a matching operation. The archive has a passing rerun at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/jomini-0.27.0/src/binary/reader.rs#L231) · [RuKLEE run matrix](../../eval/ruklee-full/jomini-0.27.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/jomini-0.27.0/src/binary/reader.rs#L231) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/jomini-0.27.0/full-matrix-results.json)
 
 ```text
 // src/binary/reader.rs
@@ -4504,16 +4506,16 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Analysis.** **Reviewed verdict — FP.** The Safe4U No obligation here is non-nullness/alignment. Both BufferWindow::from_slice and BufferWindowBuilder::build initialize start with a slice/Box as_ptr, which is non-null even for empty allocations. Alignment for u8 is one. Cursor updates derive pointers from these allocations, and fill_buf resets start from buf.as_ptr. The separate unchecked Read-count bug can corrupt end and the window length, but does not show a null/misaligned start at this CStr-free byte-slice operation. The archived violation concerns other obligations at the same call, so it cannot establish this particular Safe4U claim.
 
-**Supporting source.** [src/buffer.rs line 26](../../benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L26) · [src/buffer.rs line 182](../../benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L182)
+**Supporting source.** [src/buffer.rs line 26](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L26) · [src/buffer.rs line 182](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L182)
 
 #### FP 30 — `read_bytes`
 
 - **Crate** `jomini-0.27.0`
 - **Safe4U ID** `jomini-0.27.0/src/text/reader.rs/read_bytes/510`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.** The archived full matrix does report a violation at a matching operation.
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.** The archived full matrix does report a violation at a matching operation.
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/jomini-0.27.0/src/text/reader.rs#L511) · [RuKLEE run matrix](../../eval/ruklee-full/jomini-0.27.0/full-matrix-results.json)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/jomini-0.27.0/src/text/reader.rs#L511) · [RuKLEE run matrix](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/ruklee-full/jomini-0.27.0/full-matrix-results.json)
 
 ```text
 // src/text/reader.rs
@@ -4545,20 +4547,20 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 **Analysis.** **Reviewed verdict — FP.** The flagged obligation is the isize bound on the raw byte-slice length. The public read_bytes loop admits bytes only when bytes <= the current window length. For a slice-backed or correctly refilled buffer that extent is at most its allocation size and hence isize::MAX. This is the text counterpart of FP 28. A safe Read returning an excessive count exposes the earlier fill_buf pointer-addition defect, which must be recorded as that first fault. The absence of a duplicate local isize check does not independently establish this length violation on a valid window.
 
-**Supporting source.** [src/buffer.rs line 100](../../benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L100)
+**Supporting source.** [src/buffer.rs line 100](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/jomini-0.27.0/src/buffer.rs#L100)
 
 ### revm-interpreter-10.0.3
 
-[Raw alerts](../../eval/safe4u-gpt5mini/revm-interpreter-10.0.3/results.json) · [Run log](../../eval/safe4u-gpt5mini/revm-interpreter-10.0.3/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/revm-interpreter-10.0.3/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/revm-interpreter-10.0.3/run.log)
 
 #### FP 31 — `step`
 
 - **Crate** `revm-interpreter-10.0.3`
 - **Safe4U ID** `revm-interpreter-10.0.3/src/interpreter.rs/step/349`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-API match in the additional 27 TP reports.** Related same-function reference row 130 reports core::raw pointer dereference. [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-API match in the additional 27 TP reports.** Related same-function reference row 130 reports core::raw pointer dereference. [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/revm-interpreter-10.0.3/src/interpreter.rs#L350)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/interpreter.rs#L350)
 
 ```text
 // src/interpreter.rs
@@ -4627,42 +4629,110 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `revm-interpreter-10.0.3`
 - **Safe4U ID** `revm-interpreter-10.0.3/src/opcode/eof_printer.rs/print_eof_code/1`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/revm-interpreter-10.0.3/src/opcode/eof_printer.rs#L2)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/opcode/eof_printer.rs#L2)
+
+`print_eof_code` walks EOF bytecode, prints decoded instructions and their immediate values, and prints each relative offset in an `RJUMPV` jump table.
 
 ```text
 // src/opcode/eof_printer.rs
+   1 | #[cfg(feature = "std")]
    2 | pub fn print_eof_code(code: &[u8]) {
    3 |     use super::*;
    4 |     use crate::instructions::utility::read_i16;
    5 |     use revm_primitives::hex;
      | // ...
    8 |     let mut i = 0;
+   9 |     while i < code.len() {
+  10 |         let op = code[i];
+  11 |         let opcode = &OPCODE_INFO_JUMPTABLE[op as usize];
+  12 |
+  13 |         let Some(opcode) = opcode else {
+  14 |             println!("Unknown opcode: 0x{:02X}", op);
+  15 |             i += 1;
+  16 |             continue;
+  17 |         };
+  18 |
+  19 |         if opcode.immediate_size() != 0 {
+  20 |             // check if the opcode immediate are within the bounds of the code
+  21 |             if i + opcode.immediate_size() as usize >= code.len() {
+  22 |                 println!("Malformed code: immediate out of bounds");
+  23 |                 break;
+  24 |             }
+  25 |         }
      | // ...
+  37 |         let mut rjumpv_additional_immediates = 0;
+  38 |         if op == RJUMPV {
+  39 |             let max_index = code[i + 1] as usize;
+  40 |             let len = max_index + 1;
+  41 |             // and max_index+1 is to get size of vtable as index starts from 0.
+  42 |             rjumpv_additional_immediates = len * 2;
+  43 |
+  44 |             // +1 is for max_index byte
+  45 |             if i + 1 + rjumpv_additional_immediates >= code.len() {
+  46 |                 println!("Malformed code: immediate out of bounds");
   47 |                 break;
   48 |             }
+  49 |
   50 |             for vtablei in 0..len {
   51 |                 let offset = unsafe { read_i16(code.as_ptr().add(i + 2 + 2 * vtablei)) } as isize; // <- Safe4U (add): The computed byte offset `count * size_of::<T>()` must fit in `isize` without overflowing.
   52 |                 println!("RJUMPV[{vtablei}]: 0x{offset:04X} ({offset})");
   53 |             }
   54 |         }
-     | // ...
+  55 |
+  56 |         i += 1 + opcode.immediate_size() as usize + rjumpv_additional_immediates;
   57 |     }
   58 | }
 ```
 
-**Analysis.** **Reviewed verdict — FP.** RJUMPV’s table count is max_index + 1, at most 256. Before the loop the code checks i + 1 + 2 * count < code.len(). For vtablei < count the final byte read is i + 3 + 2 * vtablei <= i + 1 + 2 * count < code.len(). Thus both bytes at the read_i16 pointer are inside the slice. The top-level immediate check protects access to max_index. These small constant offsets cannot exceed isize when added to an index into an existing byte slice. Truncation breaks out or panics through checked indexing before this unsafe read.
+[RJUMPV opcode declaration](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/opcode.rs#L666)
+
+```text
+// src/opcode.rs
+ 268 | impl OpCodeInfo {
+     | // ...
+ 324 |     /// Returns the size of the immediate value in bytes.
+ 325 |     #[inline]
+ 326 |     pub const fn immediate_size(&self) -> u8 {
+ 327 |         self.immediate_size
+ 328 |     }
+ 329 | }
+     | // ...
+ 338 | /// Sets the immediate bytes number.
+ 339 | ///
+ 340 | /// RJUMPV is special case where the bytes len is depending on bytecode value,
+ 341 | /// for RJUMPV size will be set to one byte while minimum is two.
+ 342 | #[inline]
+ 343 | pub const fn immediate_size(mut op: OpCodeInfo, n: u8) -> OpCodeInfo {
+ 344 |     op.immediate_size = n;
+ 345 |     op
+ 346 | }
+     | // ...
+ 666 |     0xE2 => RJUMPV   => control::rjumpv => stack_io(1, 0), immediate_size(1);
+```
+
+**Analysis.** **Reviewed verdict — FP.** At line 11, `print_eof_code` indexes `OPCODE_INFO_JUMPTABLE` with the opcode byte. The `opcodes!` macro builds the array from declarations like the one above. For opcode `0xE2`, the `immediate_size(1)` modifier stores `1` in the metadata field that `opcode.immediate_size()` returns. [Table-building macro](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/opcode.rs#L385) · [Setter](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/opcode.rs#L338) · [Getter](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/opcode.rs#L324)
+
+The value `1` describes the fixed `max_index` byte immediately after the opcode. The remaining immediate bytes form a variable-length table of signed 16-bit offsets. [EIP-4200 encoding specification](https://eips.ethereum.org/EIPS/eip-4200#specification)
+
+```text
+[0xE2][max_index: 1 byte][max_index + 1 offsets, 2 bytes each]
+```
+
+The generic immediate-size check at lines 19–25 establishes `i + 1 < code.len()` before line 39 reads `max_index`. Since that byte is a `u8`, `len = max_index + 1` lies in `1..=256`. The `RJUMPV`-specific check then verifies that the variable-length table fits before the loop reads any offsets.
+
+The loop starts from `i < code.len() <= isize::MAX`. Computing the table bound adds at most 513 to `i`, which fits in `usize`. Line 45 exits if the table’s last byte, at `i + 1 + 2 * len`, is outside the slice. For any `vtablei < len`, the two-byte read ends at `i + 3 + 2 * vtablei <= i + 1 + 2 * len < code.len()`. Thus the byte offset passed to `add` fits in `isize`, and both bytes consumed by `read_i16` are inside the slice. [Two-byte read helper](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/utility.rs#L1)
 
 #### FP 33 — `dupn`
 
 - **Crate** `revm-interpreter-10.0.3`
 - **Safe4U ID** `revm-interpreter-10.0.3/src/instructions/stack.rs/dupn/53`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/stack.rs#L54)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/stack.rs#L54)
 
 ```text
 // src/instructions/stack.rs
@@ -4726,10 +4796,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `revm-interpreter-10.0.3`
 - **Safe4U ID** `revm-interpreter-10.0.3/src/instructions/stack.rs/exchange/73`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/stack.rs#L74)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/stack.rs#L74)
 
 ```text
 // src/instructions/stack.rs
@@ -4795,10 +4865,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `revm-interpreter-10.0.3`
 - **Safe4U ID** `revm-interpreter-10.0.3/src/instructions/contract.rs/eofcreate/17`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/contract.rs#L18)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/revm-interpreter-10.0.3/src/instructions/contract.rs#L18)
 
 ```text
 // src/instructions/contract.rs
@@ -4863,16 +4933,16 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 ### rust-crypto-0.2.36
 
-[Raw alerts](../../eval/safe4u-gpt5mini/rust-crypto-0.2.36/results.json) · [Run log](../../eval/safe4u-gpt5mini/rust-crypto-0.2.36/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/rust-crypto-0.2.36/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/rust-crypto-0.2.36/run.log)
 
 #### FP 36 — `xor_keystream`
 
 - **Crate** `rust-crypto-0.2.36`
 - **Safe4U ID** `rust-crypto-0.2.36/src/cryptoutil.rs/xor_keystream/177`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L178)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L178)
 
 ```text
 // src/cryptoutil.rs
@@ -4895,10 +4965,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `rust-crypto-0.2.36`
 - **Safe4U ID** `rust-crypto-0.2.36/src/cryptoutil.rs/copy_memory/192`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L193)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/rust-crypto-0.2.36/src/cryptoutil.rs#L193)
 
 ```text
 // src/cryptoutil.rs
@@ -4912,20 +4982,20 @@ This source-derived reproducer requires overflow-checks=false, the usual release
  200 | }
 ```
 
-**Analysis.** The shared source slice and exclusive destination slice enforce disjointness for this copy, and a length assertion bounds the destination range.
+**Analysis.** **Reviewed verdict — FP.** Safe4U questions whether the copied regions overlap. Valid Rust borrows through `src: &[u8]` and `dst: &mut [u8]` guarantee disjointness for the ranges used by the copy. The length assertion separately ensures the destination has enough bytes.
 
 ### shaman-0.1.0
 
-[Raw alerts](../../eval/safe4u-gpt5mini/shaman-0.1.0/results.json) · [Run log](../../eval/safe4u-gpt5mini/shaman-0.1.0/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/shaman-0.1.0/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/shaman-0.1.0/run.log)
 
 #### FP 38 — `xor_keystream`
 
 - **Crate** `shaman-0.1.0`
 - **Safe4U ID** `shaman-0.1.0/src/cryptoutil.rs/xor_keystream/177`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L178)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L178)
 
 ```text
 // src/cryptoutil.rs
@@ -4948,10 +5018,10 @@ This source-derived reproducer requires overflow-checks=false, the usual release
 
 - **Crate** `shaman-0.1.0`
 - **Safe4U ID** `shaman-0.1.0/src/cryptoutil.rs/copy_memory/192`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L193)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/shaman-0.1.0/src/cryptoutil.rs#L193)
 
 ```text
 // src/cryptoutil.rs
@@ -4965,20 +5035,20 @@ This source-derived reproducer requires overflow-checks=false, the usual release
  200 | }
 ```
 
-**Analysis.** The shared source slice and exclusive destination slice enforce disjointness for this copy, and a length assertion bounds the destination range.
+**Analysis.** **Reviewed verdict — FP.** Safe4U questions whether the copied regions overlap. Valid Rust borrows through `src: &[u8]` and `dst: &mut [u8]` guarantee disjointness for the ranges used by the copy. The length assertion separately ensures the destination has enough bytes.
 
 ### talc-5.0.3
 
-[Raw alerts](../../eval/safe4u-gpt5mini/talc-5.0.3/results.json) · [Run log](../../eval/safe4u-gpt5mini/talc-5.0.3/run.log)
+[Raw alerts](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/talc-5.0.3/results.json) · [Run log](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/eval/safe4u-gpt5mini/talc-5.0.3/run.log)
 
 #### FP 40 — `min_first_heap_layout`
 
 - **Crate** `talc-5.0.3`
 - **Safe4U ID** `talc-5.0.3/src/lib.rs/min_first_heap_layout/83`
-- **RuKLEE** **No exact shared [`list1`](ruklee-full-tp.md) row for this Safe4U alert.**
-- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
+- **RuKLEE** **No exact shared [`list1`](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md) row for this Safe4U alert.**
+- **Additional 27 check** **No same-function/API match in the additional 27 TP reports.** [27-row table](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/docs/eval/ruklee-full-tp.md#list1-rows-outside-the-188-ruklee-matches)
 
-[Source](../../benchmark/safe4u/talc-5.0.3/src/lib.rs#L84)
+[Source](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/talc-5.0.3/src/lib.rs#L84)
 
 ```text
 // src/lib.rs
@@ -4994,4 +5064,76 @@ This source-derived reproducer requires overflow-checks=false, the usual release
   95 | }
 ```
 
-**Analysis.** On x86-64 the u32 bin count times the size of usize plus fixed chunk overhead fits in isize, and the chosen alignment is valid.
+[Binning and DefaultBinning](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/talc-5.0.3/src/base/binning.rs#L30) · [Array bitfield](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/talc-5.0.3/src/base/bitfield.rs#L91) · [CHUNK_UNIT](https://github.com/BurtonQin/UnSAT-Rust/blob/fe3f3c44d8c3cf8a59a5b43ea67c2cd5bdf9b1bf/benchmark/safe4u/talc-5.0.3/src/base/chunk.rs#L25)
+
+```text
+// src/base/binning.rs
+  30 | pub trait Binning: Sized {
+     | // ...
+  39 |     type AvailabilityBitField: BitField;
+  40 |
+  41 |     /// The number of bins [`Talc`](crate::base::Talc) needs to set up.
+  42 |     ///
+  43 |     /// This must not exceed `Self::AvailabilityBitField::BITS`.
+     | // ...
+  58 |     const BIN_COUNT: u32 = Self::AvailabilityBitField::BITS;
+     | // ...
+ 115 | pub struct DefaultBinning;
+ 116 | impl Binning for DefaultBinning {
+ 117 |     type AvailabilityBitField = [usize; 3]; // super::bitfield::TwoLevelBitField<usize, usize, 3>;
+ 118 |
+ 119 |     const BIN_COUNT: u32 = Self::AvailabilityBitField::BITS - 1;
+ 120 |
+ 121 |     #[inline]
+ 122 |     fn size_to_bin(size: usize) -> u32 {
+ 123 |         if cfg!(target_pointer_width = "64") {
+ 124 |             linear_extent_then_linearly_divided_exponential_binning::<8, 4>(size)
+ 125 |         } else if cfg!(target_pointer_width = "32") {
+ 126 |             linear_extent_then_linearly_divided_exponential_binning::<4, 4>(size)
+ 127 |         } else {
+ 128 |             panic!("only 64-bit and 32-bit architectures are currently supported")
+ 129 |         }
+ 130 |     }
+ 131 | }
+```
+
+```text
+// src/base/bitfield.rs
+  89 | impl_bitfield_for_integer!(usize, tzcnt::tzcnt_usize);
+  90 |
+  91 | impl<const N: usize, B: BitField> BitField for [B; N] {
+  92 |     const BITS: u32 = B::BITS * N as u32;
+```
+
+```text
+// src/base/chunk.rs
+  25 | /// The minimum size and alignment that Talc will use for chunks.
+  26 | ///
+  27 | /// It may situationally take on other values in the future.
+  28 | pub const CHUNK_UNIT: usize = size_of::<usize>() * 4;
+```
+
+**Analysis.** **Reviewed verdict — FP on x86-64.** The size calculation is `B::BIN_COUNT * size_of::<usize>() + CHUNK_UNIT`. The default strategy uses a three-word bitfield with one spare bit. The generic function accepts other strategies through the safe `Binning` trait.
+
+| Pointer width | `DefaultBinning::BIN_COUNT` | `CHUNK_UNIT` | Default layout size |
+|---|---:|---:|---:|
+| 32-bit | 95 | 16 bytes | 396 bytes |
+| 64-bit | 191 | 32 bytes | 1,560 bytes |
+
+On x86-64, even the largest `u32` bin count gives an aligned size below `isize::MAX`. On 32-bit, the default layout also fits. For a sufficiently large custom binning, the computed size can reach 2 GiB and still fit in `usize`. The size then exceeds 32-bit `isize::MAX`, violating the precondition of `Layout::from_size_align_unchecked` even with arithmetic overflow checks enabled. The documented bitfield capacity bound allows counts beyond the 32-bit layout limit. The 32-bit branch in `DefaultBinning` shows that the crate supports that pointer width. This is a source-level finding for 32-bit configurations. [Rust layout safety contract](https://doc.rust-lang.org/std/alloc/struct.Layout.html#method.from_size_align_unchecked)
+
+## False-positive categories
+
+Boqin’s review classifies 29 of the 105 alerts as false positives, using the x86-64 verdict for FP 40. Categories follow the evidence for the condition Safe4U questioned. FP 27 appears in classes 1 and 2 because its two callsites rely on different invariants. FP numbers refer to Shihao’s numbered entries.
+
+| Category | Alerts in category | Numbered analyses | Examples |
+|---|---:|---|---|
+| 1. Checks on the execution path establish the invariant | 13 | [FP 3](#fp-3--get), [FP 4](#fp-4--get), [FP 5](#fp-5--get), [FP 6](#fp-6--get), [FP 9](#fp-9--get), [FP 11](#fp-11--get), [FP 25](#fp-25--update_opposite), [FP 27](#fp-27--add_connections), [FP 28](#fp-28--read_bytes), [FP 30](#fp-30--read_bytes), [FP 32](#fp-32--print_eof_code), [FP 36](#fp-36--xor_keystream), [FP 38](#fp-38--xor_keystream) | Arrow2 checks the index before the unchecked read. Jomini reaches `from_raw_parts` only after the requested length fits within the current window. |
+| 2. Construction establishes an invariant that safe operations preserve | 8 | [FP 17](#fp-17--format), [FP 18](#fp-18--name), [FP 19](#fp-19--child), [FP 20](#fp-20--into_library_owned_string), [FP 22](#fp-22--goto), [FP 23](#fp-23--next), [FP 27](#fp-27--add_connections), [FP 29](#fp-29--next) | Arrow2’s schema retains the backing allocation and derives the child count from it. In FP 27, a fresh buffer stores indices from the current triangle slice. |
+| 3. A prior valid access establishes the pointer bound | 4 | [FP 31](#fp-31--step), [FP 33](#fp-33--dupn), [FP 34](#fp-34--exchange), [FP 35](#fp-35--eofcreate) | Revm reads a byte before advancing the same pointer by one. A valid read establishes that the advance ends within the allocation or one byte past its end. |
+| 4. Safety comment imposes an overly strict bound | 1 | [FP 2](#fp-2--slice) | `NullArray::slice` allows a slice to end at the original length. The operation updates the logical length. |
+| 5. Type and platform bounds establish the limit | 1 | [FP 40](#fp-40--min_first_heap_layout) | On x86-64, the `u32` bin count in talc keeps the computed layout size within `isize::MAX`. |
+| 6. Rust borrowing guarantees disjointness | 2 | [FP 37](#fp-37--copy_memory), [FP 39](#fp-39--copy_memory) | The shared source slice and exclusive destination slice rule out overlapping copy ranges. |
+| 7. Foreign API contract guarantees the returned pointer | 1 | [FP 21](#fp-21--reg_name) | Capstone supplies a library-owned register-name string when its return value is non-null. |
+| **Category assignments** | **30** | | |
+| **Distinct FP alerts** | **29** | | |
