@@ -1,6 +1,6 @@
 # RuKLEE full: true-positive unsafe callsites
 
-188 of the 215 rows in `list1` are found by the RuKLEE full setting. A row counts as found when a full-run violation has the same crate, caller and unsafe API.
+The published RuKLEE TP count is **215**, the sum of the 30 crate rows in [comparison spreadsheet](https://docs.google.com/spreadsheets/d/1R66-C7AFCoK7d3IbhbMm297010pAjeG7TAM-0EKW4iQ/edit?gid=1239422964#gid=1239422964). The local comparison matches **188 of the 215 reference rows** to archived violations by crate, caller, and unsafe API. The second table records the evidence available for the remaining 27 rows.
 
 - Results: `eval/ruklee-full/<crate>/violations.json`. For azul-css, jomini and revm-interpreter, `eval/ruklee-full-list1/<crate>/violations.json` (only the list1 callsites were run). qwt uses the `violation` rows of the in-progress rerun's `full-matrix-results.json`.
 - Paths are relative to `benchmark/ruklee/`. **Callsite** is the unsafe call RuKLEE reported. **Attributed site** is the unsafe call inside a followed helper or macro body, when there is one.
@@ -231,9 +231,38 @@
 | 213 | `talc-5.0.3/src/source/global_alloc.rs:93` |  | `<source::global_alloc::GlobalAllocSource<G> as source::Source>::acquire` | `core::alloc::Layout::from_size_align_unchecked` |
 | 215 | `talc-5.0.3/src/source/global_alloc.rs:94` |  | `<source::global_alloc::GlobalAllocSource<G> as source::Source>::acquire` | `core::alloc::GlobalAlloc::alloc` |
 
-## Not counted
+## List1 rows outside the 188 RuKLEE matches
 
-These rows have full-run violations but are not among the 188 above, because the caller or API in `list1` does not match the reported caller exactly:
+The 27 rows below complete the 215-row reference list. The first column is the data-row number in [the spreadsheet’s reference list](https://docs.google.com/spreadsheets/d/1R66-C7AFCoK7d3IbhbMm297010pAjeG7TAM-0EKW4iQ/edit?gid=1239422964#gid=1239422964), excluding the header. Rows 26 and 27 were excluded by the original matching rule because the reference uses a macro caller and the reported violations name expanded methods. The rule can include macro-expanded findings when the recorded caller matches the reference. The reference list gives row 26 the crate value `b`. Its issue link and the original comparison note identify it as `azul-css-0.0.8`.
 
-- Row 26 (`macros::impl_vec_mut!::as_mut`, `from_raw_parts_mut`) and row 27 (`macros::impl_vec_mut!::try_reserve`, `realloc`): `list1` names the macro, while `eval/ruklee-full-list1/azul-css-0.0.8` reports the expanded `<Type>Vec::as_mut` / `push` / `reserve` callers, e.g. `azul-css-0.0.8/src/corety.rs:492`.
-- Row 187: `list1` gives `<&'a [tree_core::Node<K, V>] as iter::Nodes>::get_node` with `get_unchecked_mut`; the reported caller is the `&'a mut [...]` impl at `splay_tree-0.3.1/src/iter.rs:77`.
+The evidence column distinguishes the documented exclusions from observations in the [archived full matrices](../../eval/ruklee-full/). For crates that used a separate list1-specific run, the archived full matrix provides context and can report a different outcome. An absent pair or an inconclusive status leaves the reason for exclusion open. Safe4U hits use its [published TP table](safe4u-tp.md).
+
+| Row | Crate | Reference caller | Unsafe API | RuKLEE evidence | Safe4U hit |
+|---:|---|---|---|---|:---:|
+| 26 | `azul-css-0.0.8` | `macros::impl_vec_mut!::as_mut` | `std::slice::from_raw_parts_mut` | Macro caller mismatch. The original comparison records a finding under expanded vector methods. | No |
+| 27 | `azul-css-0.0.8` | `macros::impl_vec_mut!::try_reserve` | `std::alloc::realloc` | Macro caller mismatch. The original comparison records a finding under expanded vector methods. | No |
+| 35 | `cyberex-0.3.12` | `void::opacue_to_ref` | `core::raw pointer dereference` | No matching raw-dereference pair located in the archived full matrix. | No |
+| 38 | `cyberex-0.3.12` | `xffi::xtr::string_to_buffer` | `std::ptr::add` | Archived full matrix records `reached-timeout` at `src/xffi/xtr.rs:11`. | Yes |
+| 40 | `cyberex-0.3.12` | `xffi::xtr::string_to_dbuffer` | `core::raw pointer dereference` | No matching raw-dereference pair located in the archived full matrix. | No |
+| 76 | `i_triangle-0.26.0` | `monotone::mslice_buffer::MSliceBuffer::new` | `core::slice::get_unchecked_mut` | Archived full matrix records `low-confidence-sat` at lines 44–45 and `verified` at line 48. | Yes |
+| 80 | `jomini-0.27.0` | `buffer::BufferWindow::consumed_data` | `std::ptr::offset_from` | Archived full matrix records `reached` at `src/buffer.rs:67`. | No |
+| 82 | `jomini-0.27.0` | `buffer::BufferWindow::get` | `std::ptr::offset_from` | Archived full matrix records `reached` at `src/buffer.rs:74`. | Yes |
+| 85 | `jomini-0.27.0` | `buffer::BufferWindow::window_len` | `std::ptr::offset_from` | Archived full matrix records `reached` at `src/buffer.rs:57`. | No |
+| 122 | `revm-interpreter-10.0.3` | `instructions::control::rjump` | `std::ptr::offset` | Run discrepancy. The archived full matrix records a violation at `src/instructions/control.rs:14`. The documented comparison used a separate list1-specific run, whose artifacts are unavailable in this checkout. | Yes |
+| 123 | `revm-interpreter-10.0.3` | `instructions::control::rjumpi` | `std::ptr::offset` | Archived full matrix records `klee-error` at `src/instructions/control.rs:28`. | Yes |
+| 124 | `revm-interpreter-10.0.3` | `instructions::control::rjumpv` | `std::ptr::offset` | Archived full matrix records `klee-error` at lines 45, 48, and 53. | Yes |
+| 127 | `revm-interpreter-10.0.3` | `interpreter::Interpreter::current_opcode` | `core::raw pointer dereference` | No matching raw-dereference pair located in the archived full matrix. | No |
+| 128 | `revm-interpreter-10.0.3` | `interpreter::Interpreter::load_eof_code` | `std::ptr::add` | Archived full matrix records `low-confidence-sat` at `src/interpreter.rs:135`. | Yes |
+| 129 | `revm-interpreter-10.0.3` | `interpreter::Interpreter::program_counter` | `std::ptr::offset_from` | Archived full matrix records `reached` at `src/interpreter.rs:343`. | Yes |
+| 130 | `revm-interpreter-10.0.3` | `interpreter::Interpreter::step` | `core::raw pointer dereference` | No matching raw-dereference pair located in the archived full matrix. | No |
+| 131 | `revm-interpreter-10.0.3` | `interpreter::stack::Stack::dup` | `std::ptr::copy_nonoverlapping` | Archived full matrix records `verified` at `src/interpreter/stack.rs:242`. | No |
+| 132 | `revm-interpreter-10.0.3` | `interpreter::stack::Stack::dup` | `alloc::vec::Vec::set_len` | No matching caller and `set_len` pair located in the archived full matrix. | No |
+| 135 | `revm-interpreter-10.0.3` | `interpreter::stack::Stack::push_slice` | `alloc::vec::Vec::set_len` | No matching caller and `set_len` pair located in the archived full matrix. | No |
+| 136 | `revm-interpreter-10.0.3` | `interpreter::stack::Stack::push_slice` | `std::ptr::write` | Archived full matrix records `verified` at lines 316, 329, and 337. | No |
+| 137 | `revm-interpreter-10.0.3` | `interpreter::stack::Stack::push_slice` | `std::ptr::write_bytes` | Archived full matrix records `verified` at `src/interpreter/stack.rs:346`. | No |
+| 142 | `revm-interpreter-10.0.3` | `instructions::system::codecopy` | `std::hint::unreachable_unchecked` | Archived full matrix records `low-confidence-sat` at `src/instructions/system.rs:51`. | No |
+| 143 | `roqoqo-quest-0.14.4` | `quest_bindings::ComplexMatrixN::set` | `core::raw pointer dereference` | No matching raw-dereference pair located in the archived full matrix. | No |
+| 184 | `splay_tree-0.3.1` | `tree_core::Tree::node_mut` | `core::slice::get_unchecked_mut` | Caller spelling discrepancy. The archived violation at `src/tree_core.rs:425` uses `Tree::<K, V>::node_mut`. The reason for exclusion from the 188 local matches has not been established. | Yes |
+| 185 | `splay_tree-0.3.1` | `tree_core::Tree::node_ref` | `core::slice::get_unchecked` | Caller spelling discrepancy. The archived violation at `src/tree_core.rs:422` uses `Tree::<K, V>::node_ref`. The reason for exclusion from the 188 local matches has not been established. | Yes |
+| 187 | `splay_tree-0.3.1` | `<&'a [tree_core::Node<K, V>] as iter::Nodes>::get_node` | `core::slice::get_unchecked_mut` | Impl receiver mismatch. The reference names the shared-slice impl. The archived violation at `src/iter.rs:77` names the mutable-slice impl. | No |
+| 214 | `talc-5.0.3` | `<source::global_alloc::GlobalAllocSource<G> as core::ops::Drop>::drop` | `core::alloc::GlobalAlloc::dealloc` | Archived full matrix records `low-confidence-sat` and `eval-error` at `src/source/global_alloc.rs:168`. | No |
