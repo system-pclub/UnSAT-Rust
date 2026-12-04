@@ -1,0 +1,47 @@
+Target callsite id: src-text-reader-rs-751-24-add-482-35
+
+Rule id: step2-core-rule-432
+
+Safety requirement of the target callee (violated): For safety, if the computed byte offset `count * size_of::<T>()` is non-zero, `self` must be derived from a pointer to an allocated object, and the entire memory range between `self` and the result must be within that same allocated object and must not wrap around the edge of the address space.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.id == $4.$mem.alloc.id and $1.$mem.alloc.start <= $1.$mem.start <= $4.$mem.start <= $1.$mem.alloc.end and $4.$mem.start == $1.$mem.start + $2 * $1.$mem.size)
+  $1 = self: * const T (argument)
+  $2 = count: usize (argument)
+  $3 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  compose_symbolic_ptr_load500 = 1 (1 bytes)
+  compose_symbolic_ptr_load497 = 1 (1 bytes)
+  compose_symbolic_ptr_load494 = 1 (1 bytes)
+  compose_symbolic_ptr_load491 = 1 (1 bytes)
+  compose_symbolic_ptr_load488 = 1 (1 bytes)
+  compose_symbolic_ptr_load485 = 1 (1 bytes)
+  compose_symbolic_ptr_load482 = 34 (1 bytes)
+  compose_symbolic_ptr_load479 = 0 (1 bytes)
+  _ZN6jomini4text6reader20TokenReader$LT$R$GT$4read17ha7f62ff3e9c56e85E.arg1.buf.start = 18446744073709550072 (8 bytes)
+  compose_symbolic_ptr_load24 = 8 (1 bytes)
+  compose_symbolic_ptr_load21 = 8 (1 bytes)
+  compose_symbolic_ptr_load18 = 8 (1 bytes)
+  compose_symbolic_ptr_load15 = 8 (1 bytes)
+  compose_symbolic_ptr_load12 = 8 (1 bytes)
+  compose_symbolic_ptr_load9 = 8 (1 bytes)
+  compose_symbolic_ptr_load6 = 8 (1 bytes)
+  compose_symbolic_ptr_load3 = 8 (1 bytes)
+  compose_load_alloc_start1 = 392 (8 bytes)
+  compose_load_alloc_end2 = 18446744073709550079 (8 bytes)
+  compose_load_alloc_start4 = 4121485031332186176 (8 bytes)
+  compose_load_alloc_end5 = 18446744073709550076 (8 bytes)
+  compose_load_alloc_start7 = 15083468274048975357 (8 bytes)
+  compose_load_alloc_end8 = 18446744073709550077 (8 bytes)
+  compose_load_alloc_start10 = 38258696340480 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+  __klee_call_arg1 = (ZExt w64 (LShr w32 (Extract w32 0 (Add w64 (And w64 N0:(Add w64 (And w64 N1:(Add w64 (And w64 N2:(Add w64 (And w64 N3:(Add w64 (And w64 N4:(Add w64 (And w64 N5:(And w64 (Xor w64 18446744073709551615 N6:(Xor w64 9259542123273814144 (And w64 (Or w64 (Add w64 9187201950435737471 (Xor w64 2459565876494606882 (And w64 N7:(Concat w64 (Read w8 0 compose_symbolic_ptr_load737) (Concat w56 (Read w8 0 compose_symbolic_ptr_load734) (Concat w48 (Read w8 0 compose_symbolic_ptr_load731) (Concat w40 (Read w8 0 compose_symbolic_ptr_load728) (Concat w32 (Read w8 0 compose_symbolic_ptr_load725) (Concat w24 (Read w8 0 compose_symbolic_ptr_load722) (Concat w16 (Read w8 0 compose_symbolic_ptr_load719) (Read w8 0 compose_symbolic_ptr_load716)))))))) 9187201950435737471))) N7) 9259542123273814144))) (Add w64 18446744073709551615 N6)) 6148914691236517205) (And w64 (LShr w64 N5 1) 6148914691236517205)) 3689348814741910323) (And w64 (LShr w64 N4 2) 3689348814741910323)) 1085102592571150095) (And w64 (LShr w64 N3 4) 1085102592571150095)) 71777214294589695) (And w64 (LShr w64 N2 8) 71777214294589695)) 281470681808895) (And w64 (LShr w64 N1 16) 281470681808895)) 4294967295) (And w64 (LShr w64 N0 32) 4294967295))) 3))
+  __klee_call_arg0 = (Add w64 9 (Add w64 (ReadLSB w64 0 _ZN6jomini4text6reader20TokenReader$LT$R$GT$4read17ha7f62ff3e9c56e85E.arg1.buf.start) (ZExt w64 (LShr w32 (Extract w32 0 (Add w64 (And w64 N0:(Add w64 (And w64 N1:(Add w64 (And w64 N2:(Add w64 (And w64 N3:(Add w64 (And w64 N4:(Add w64 (And w64 N5:(And w64 (Xor w64 18446744073709551615 N6:(And w64 (Xor w64 651061555542690057 N7:(Concat w64 (Read w8 0 compose_symbolic_ptr_load24) (Concat w56 (Read w8 0 compose_symbolic_ptr_load21) (Concat w48 (Read w8 0 compose_symbolic_ptr_load18) (Concat w40 (Read w8 0 compose_symbolic_ptr_load15) (Concat w32 (Read w8 0 compose_symbolic_ptr_load12) (Concat w24 (Read w8 0 compose_symbolic_ptr_load9) (Concat w16 (Read w8 0 compose_symbolic_ptr_load6) (Read w8 0 compose_symbolic_ptr_load3))))))))) (Xor w64 723401728380766730 N7))) (Add w64 18446744073709551615 N6)) 6148914691236517205) (And w64 (LShr w64 N5 1) 6148914691236517205)) 3689348814741910323) (And w64 (LShr w64 N4 2) 3689348814741910323)) 1085102592571150095) (And w64 (LShr w64 N3 4) 1085102592571150095)) 71777214294589695) (And w64 (LShr w64 N2 8) 71777214294589695)) 281470681808895) (And w64 (LShr w64 N1 16) 281470681808895)) 4294967295) (And w64 (LShr w64 N0 32) 4294967295))) 3))))
+counterexample value: target call arg1.buf.start = 18446744073709550072 (8 bytes)

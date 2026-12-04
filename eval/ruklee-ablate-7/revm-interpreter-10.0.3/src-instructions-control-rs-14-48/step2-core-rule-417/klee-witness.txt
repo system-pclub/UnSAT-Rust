@@ -1,0 +1,86 @@
+Target callsite id: src-instructions-control-rs-14-48
+
+Rule id: step2-core-rule-417
+
+Safety requirement of the target callee (violated): For `self.offset(count)`, if the computed byte offset `count * size_of::<T>()` is nonzero, `self` must be derived from a pointer to an allocated object, and the entire half-open memory range `self..result` for nonnegative offsets or `result..self` for negative offsets must be in bounds of that object and must not wrap around the edge of the address space.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.start <= $1.$mem.start <= $1.$mem.alloc.end and $1.$mem.alloc.start <= $4.$mem.start <= $1.$mem.alloc.end and $4.$mem.start == $1.$mem.start + $2 * $1.$mem.size)
+  $1 = self: * const T (argument)
+  $2 = count: isize (argument)
+  $3 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  compose_symbolic_ptr_load3 = 93 (1 bytes)
+  compose_symbolic_ptr_load6 = 254 (1 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.instruction_pointer = 5908724951942144513 (8 bytes)
+  compose_load_alloc_start1 = 3929461077968937091 (8 bytes)
+  compose_load_alloc_end2 = 5908724951942168576 (8 bytes)
+  compose_load_alloc_start4 = 5908724951942144514 (8 bytes)
+  compose_load_alloc_end5 = 14204425825612201985 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.discriminant = 0 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.LegacyAnalyzed.payload_shape.__0.jump_table.__0.arc_inner.data.bitspan.ptr.pointer = 16711680 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.header.code_sizes.virtual_base = 123564487327744 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.header.code_sizes.len = 0 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.header.code_sizes.cap = 0 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.header.container_sizes.virtual_base = 123427048366080 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.header.container_sizes.len = 0 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.header.container_sizes.cap = 0 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.types_section.virtual_base = 123701926289408 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.types_section.len = 0 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.types_section.cap = 0 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.code_section.virtual_base = 123495767846912 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.code_section.len = 0 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.code_section.cap = 0 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.container_section.virtual_base = 123358328885248 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.container_section.len = 0 (8 bytes)
+  _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.container_section.cap = 0 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = interpreter: &mut Interpreter; arg1 = _host: &mut H.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+  __klee_call_arg1 = (Add w64 2 (SExt w64 (Concat w16 (Read w8 0 compose_symbolic_ptr_load3) (Read w8 0 compose_symbolic_ptr_load6))))
+  __klee_call_arg0 = (ReadLSB w64 0 _ZN16revm_interpreter12instructions7control5rjump17hd15f1cc91a7d3b5eE.arg0.instruction_pointer)
+counterexample value: target call arg0.instruction_pointer = 5908724951942144513 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.discriminant = 0 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.LegacyAnalyzed.payload_shape.__0.jump_table.__0.arc_inner.data.bitspan.ptr.pointer = 16711680 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.header.code_sizes.virtual_base = 123564487327744 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.header.code_sizes.len = 0 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.header.code_sizes.cap = 0 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.header.container_sizes.virtual_base = 123427048366080 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.header.container_sizes.len = 0 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.header.container_sizes.cap = 0 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.types_section.virtual_base = 123701926289408 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.types_section.len = 0 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.types_section.cap = 0 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.code_section.virtual_base = 123495767846912 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.code_section.len = 0 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.code_section.cap = 0 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.container_section.virtual_base = 123358328885248 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.container_section.len = 0 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.container_section.cap = 0 (8 bytes)
+counterexample value: target call arg0.contract.bytecode.Eof.payload_shape.__0.arc_inner.data.body.is_data_filled = 0 (1 bytes)
+counterexample value: target call arg0.contract.hash.discriminant = 0 (1 bytes)
+counterexample value: target call arg0.contract.bytecode_address.discriminant = 0 (1 bytes)
+counterexample value: target call arg0.is_eof = 1 (1 bytes)
+counterexample value: target call arg0.is_eof_init = 0 (1 bytes)
+counterexample value: target call arg0.shared_memory.buffer.virtual_base = 123770645770240 (8 bytes)
+counterexample value: target call arg0.shared_memory.buffer.len = 0 (8 bytes)
+counterexample value: target call arg0.shared_memory.buffer.cap = 0 (8 bytes)
+counterexample value: target call arg0.shared_memory.checkpoints.virtual_base = 123633206808576 (8 bytes)
+counterexample value: target call arg0.shared_memory.checkpoints.len = 0 (8 bytes)
+counterexample value: target call arg0.shared_memory.checkpoints.cap = 0 (8 bytes)
+counterexample value: target call arg0.shared_memory.last_checkpoint = 0 (8 bytes)
+counterexample value: target call arg0.stack.data.virtual_base = 123530127589376 (8 bytes)
+counterexample value: target call arg0.stack.data.len = 0 (8 bytes)
+counterexample value: target call arg0.stack.data.cap = 0 (8 bytes)
+counterexample value: target call arg0.function_stack.return_stack.virtual_base = 123461408108544 (8 bytes)
+counterexample value: target call arg0.function_stack.return_stack.len = 0 (8 bytes)
+counterexample value: target call arg0.function_stack.return_stack.cap = 0 (8 bytes)
+counterexample value: target call arg0.is_static = 0 (1 bytes)
+counterexample value: target call arg0.gas.remaining = 2 (8 bytes)

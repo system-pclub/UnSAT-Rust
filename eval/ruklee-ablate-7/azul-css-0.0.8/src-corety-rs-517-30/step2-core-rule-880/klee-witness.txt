@@ -1,0 +1,29 @@
+Target callsite id: src-corety-rs-517-30
+
+Rule id: step2-core-rule-880
+
+Safety requirement of the target callee (violated): For safety, the entire memory range of the returned slice must be contained within a single allocated object; it must not span multiple allocated objects.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $5.$mem.alloc.live and $5.$mem.alloc.start <= $5.$mem.start and $5.$mem.end <= $5.$mem.alloc.end
+  $1 = data: * const T (argument)
+  $2 = len: usize (argument)
+  $3 = 'a: lifetime metadata (lifetime_parameter)
+  $4 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN6corety5U8Vec15copy_from_bytesE_src_corety_rs_517_30.arg3 = 15167617228456592522 (8 bytes)
+  __klee_target_ZN6corety5U8Vec15copy_from_bytesE_src_corety_rs_517_30.arg1 = 4369060673718875528 (8 bytes)
+  __klee_target_ZN6corety5U8Vec15copy_from_bytesE_src_corety_rs_517_30.arg2 = 7818293314693337464 (8 bytes)
+  __klee_target_ZN6corety5U8Vec15copy_from_bytesE_src_corety_rs_517_30.arg0.destructor.discriminant = 0 (1 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg3 = 15167617228456592522 (8 bytes)
+counterexample value: target call arg1 = 4369060673718875528 (8 bytes)
+counterexample value: target call arg2 = 7818293314693337464 (8 bytes)
+counterexample value: target call arg0.destructor.discriminant = 0 (1 bytes)

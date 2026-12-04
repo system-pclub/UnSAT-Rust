@@ -5,8 +5,8 @@
       "file": "src/capstone.rs",
       "function": "capstone::InstrBuf::get",
       "unsafe_api": "std::ptr::mut_ptr::<impl *mut T>::add",
-      "requirement": "If count * size_of::<T>() is non-zero, the entire memory range between self and the resulting pointer must be within the bounds of the allocated object from which self is derived, and must not wrap around the edge of the address space.",
-      "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
+      "requirement": "For `self.add(count)` to be safe, if the computed byte offset `count * size_of::<T>()` is non-zero, `self` must be derived from a pointer to an allocated object.",
+      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
     }
   ],
   "crate": "falcon_capstone-0.5.2",
@@ -25,24 +25,24 @@
     "unsafe_callee_line_start": 1020
   },
   "rule_id": "step2-core-rule-617",
-  "rule": "If count * size_of::<T>() is non-zero, the entire memory range between self and the resulting pointer must be within the bounds of the allocated object from which self is derived, and must not wrap around the edge of the address space.",
-  "dsl": "$2 * $1.$mem.pointee.size == 0 or ($1.$mem.pointee.allocation.exists and $4.$mem.pointee.allocation.exists and $1.$mem.pointee.allocation.id == $4.$mem.pointee.allocation.id and $1.$mem.pointee.allocation.start <= $1.$mem.pointee.start <= $1.$mem.pointee.allocation.end and $1.$mem.pointee.allocation.start <= $4.$mem.pointee.start <= $1.$mem.pointee.allocation.end and $4.$mem.pointee.start == $1.$mem.pointee.start + $2 * $1.$mem.pointee.size)",
+  "rule": "For `self.add(count)` to be safe, if the computed byte offset `count * size_of::<T>()` is non-zero, `self` must be derived from a pointer to an allocated object.",
+  "dsl": "$2 * $1.$mem.size == 0 or $1.$mem.alloc.live",
   "status": "violation",
   "backend": "klee",
-  "classification": "reproduced_violation",
-  "full_rerun_passed": true,
+  "classification": "unconfirmed_candidate",
+  "full_rerun_passed": false,
   "execution": {
-    "duration_ms": 100512.0,
-    "duration_sec": 100.512,
-    "compose_duration_sec": 12.282,
-    "testcase_duration_sec": 88.23,
+    "duration_ms": 429041.0,
+    "duration_sec": 429.041,
+    "compose_duration_sec": 11.138,
+    "testcase_duration_sec": 417.903,
     "returncode": 0,
     "timed_out": false,
     "duration_scope": "compose_and_testcase"
   },
   "validation_status": {
     "testcase": "rerun-miss",
-    "rerun": "reported-sat"
+    "rerun": "callsite-not-reported"
   },
   "error": null,
   "evidence": {
@@ -55,6 +55,6 @@
     "testcase_response": "/unsat-rust/eval/ruklee-full/falcon_capstone-0.5.2/src-capstone-rs-394-28/step2-core-rule-617/testcase-response.txt",
     "generation_request": null,
     "generation_response": null,
-    "rerun_log": "/unsat-rust/eval/ruklee-full/falcon_capstone-0.5.2/src-capstone-rs-394-28/step2-core-rule-617/klee-rerun-sym.log"
+    "rerun_log": "/unsat-rust/eval/ruklee-full/falcon_capstone-0.5.2/src-capstone-rs-394-28/step2-core-rule-617/klee-rerun.log"
   }
 }

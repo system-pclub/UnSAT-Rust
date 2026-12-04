@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "violations": [
+    {
+      "file": "src/compressor.rs",
+      "function": "compressor::f8_impl",
+      "unsafe_api": "core::ptr::const_ptr::<impl *const T>::offset",
+      "requirement": "For a nonzero byte offset, the entire traversed range must remain within the originating live allocation.",
+      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+    }
+  ],
+  "crate": "jh-0.1.0",
+  "setting": "ablate-6",
+  "function": "compressor::f8_impl",
+  "callsite": {
+    "target_index": 4,
+    "id": "src-compressor-rs-114-36",
+    "llvm_id": "src-compressor-rs-114-36",
+    "path": "src/compressor.rs",
+    "line": 114,
+    "col": 36,
+    "caller": "compressor::f8_impl",
+    "unsafe_callee": "core::ptr::const_ptr::<impl *const T>::offset",
+    "unsafe_callee_path": "rust/library/core/src/ptr/const_ptr.rs",
+    "unsafe_callee_line_start": 420
+  },
+  "rule_id": "file-core-api-769bf46ac0db83939546db9b-rule-002",
+  "rule": "For a nonzero byte offset, the entire traversed range must remain within the originating live allocation.",
+  "dsl": "$2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.start <= $1.$mem.start <= $1.$mem.alloc.end and $1.$mem.alloc.start <= $1.$mem.start + $2 * $1.$mem.size <= $1.$mem.alloc.end)",
+  "status": "violation",
+  "backend": "klee",
+  "classification": "unconfirmed_candidate",
+  "full_rerun_passed": false,
+  "execution": {
+    "duration_ms": 155871.0,
+    "duration_sec": 155.871,
+    "compose_duration_sec": 155.871,
+    "testcase_duration_sec": null,
+    "returncode": 0,
+    "timed_out": false,
+    "duration_scope": "compose_only"
+  },
+  "validation_status": {
+    "testcase": "error",
+    "rerun": "not-run"
+  },
+  "error": "testcase generation/build failed after 3 attempts:\nerror[E0046]: not all trait items implemented, missing: `Output`\n   --> src/compressor.rs:541:5\n    |\n541 |     impl AndNot for W {\n    |     ^^^^^^^^^^^^^^^^^ missing `Output` in implementation\n    |\n    = help: implement the missing item: `type Output = /* Type */;`\n\n\nerror[E0053]: method `extract` has an incompatible type for trait\n   --> src/compressor.rs:559:31\n    |\n559 |         fn extract(self, idx: usize) -> W {\n    |                               ^^^^^ expected `u32`, found `usize`\n    |\n    = note: expected signature `fn(P2, u32) -> W`\n               found signature `fn(P2, usize) -> W`\nhelp: change the parameter type to match the trait\n    |\n559 -         fn extract(self, idx: usize) -> W {\n559 +         fn extract(self, idx: u32) -> W {\n    |\n\n\nerror[E0046]: not all trait items implemented, missing: `insert`\n   --> src/compressor.rs:558:5\n    |\n558 |     impl Vec2<W> for P2 {\n    |     ^^^^^^^^^^^^^^^^^^^ missing `insert` in implementation\n    |\n    = help: implement the missing item: `fn insert(self, _: W, _: u32) -> Self { todo!() }`\n\n\nerror[E0046]: not all trait items implemented, missing: `Output`\n   --> src/compressor.rs:593:5\n    |\n593 |     impl AndNot for P2 {\n    |     ^^^^^^^^^^^^^^^^^^ missing `Output` in implementation\n    |\n    = help: implement the missing item: `type Output = /* Type */;`\n\n\nerror[E0053]: method `extract` has an incompatible type for trait\n   --> src/compressor.rs:602:31\n    |\n602 |         fn extract(self, idx: usize) -> P2 {\n    |                               ^^^^^ expected `u32`, found `usize`\n    |\n    = note: expected signature `fn(P4, u32) -> P2`\n               found signature `fn(P4, usize) -> P2`\nhelp: change the parameter type to match the trait\n    |\n602 -         fn extract(self, idx: usize) -> P2 {\n602 +         fn extract(self, idx: u32) -> P2 {\n    |\n\n\nerror[E0046]: not all trait items implemented, missing: `insert`\n   --> src/compressor.rs:601:5\n    |\n601 |     impl Vec2<P2> for P4 {\n    |     ^^^^^^^^^^^^^^^^^^^^ missing `insert` in implementation\n    |\n    = help: implement the missing item: `fn insert(self, _: P2, _: u32) -> Self { todo!() }`\n\n\nerror[E0277]: the trait bound `M: core::marker::Copy` is not satisfied\n   --> src/compressor.rs:608:22\n    |\n608 |     impl Machine for M {\n    |                      ^ the trait `core::marker::Copy` is not implemented for `M`\n    |\nnote: required by a bound in `Machine`\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:231:28\n    |\n231 | pub trait Machine: Sized + Copy {\n    |                            ^^^^ required by this bound in `Machine`\nhelp: consider annotating `M` with `#[derive(Copy)]`\n    |\n607 +     #[derive(Copy)]\n608 |     struct M;\n    |\n\n\nerror[E0277]: the trait bound `W: u128x1<M>` is not satisfied\n   --> src/compressor.rs:609:23\n    |\n609 |         type u128x1 = W;\n    |                       ^ the trait `u128x1<M>` is not implemented for `W`\n    |\n    = help: the following other types implement trait `u128x1<M>`:\n              `ppv_lite86::x86_64::sse2::u128x1_sse2<S3, S4, NI>` implements `u128x1<SseMachine<S3, S4, NI>>`\n              `ppv_lite86::x86_64::sse2::u128x1_sse2<YesS3, YesS4, NI>` implements `u128x1<Avx2Machine<NI>>`\nnote: required by a bound in `ppv_lite86::Machine::u128x1`\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:234:18\n    |\n234 |     type u128x1: u128x1<Self>;\n    |                  ^^^^^^^^^^^^ required by this bound in `Machine::u128x1`\n",
+  "evidence": {
+    "native_result": "/unsat-rust/eval/ruklee-ablate-6/jh-0.1.0/src-compressor-rs-114-36/file-core-api-769bf46ac0db83939546db9b-rule-002/native-result.json",
+    "metadata": "/unsat-rust/crates/jh-0.1.0.json",
+    "archive_index": "/unsat-rust/eval/ruklee-ablate-6/jh-0.1.0/archive-index.json",
+    "compose_log": "/unsat-rust/eval/ruklee-ablate-6/jh-0.1.0/src-compressor-rs-114-36/file-core-api-769bf46ac0db83939546db9b-rule-002/klee.log",
+    "control_chain": "/unsat-rust/eval/ruklee-ablate-6/jh-0.1.0/src-compressor-rs-114-36/file-core-api-769bf46ac0db83939546db9b-rule-002/klee-control-chains.json",
+    "testcase_prompt": null,
+    "testcase_response": null,
+    "generation_request": "/unsat-rust/eval/rule-ablate-extraction/core/file-translations/38d5ebcb532a3d122d58f563/round-00/input.json",
+    "generation_response": "/unsat-rust/eval/rule-ablate-extraction/core/file-translations/38d5ebcb532a3d122d58f563/round-00/file-34c0ac452d7a4d4b18e3c277/response.txt",
+    "rerun_log": null
+  }
+}

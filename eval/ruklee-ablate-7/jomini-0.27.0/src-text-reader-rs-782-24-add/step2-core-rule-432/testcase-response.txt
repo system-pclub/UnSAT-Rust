@@ -1,0 +1,36 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-reader-rs-782-24-add-step2-core-rule-432-89e94f3d2f")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_reader_rs_782_24_add_step2_core_rule_432_89e94f3d2f() {
+    use std::io::{self, Read};
+
+    struct ShortRead {
+        data: &'static [u8],
+        pos: usize,
+    }
+
+    impl Read for ShortRead {
+        fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+            let n = (self.data.len() - self.pos).min(out.len());
+            out[..n].copy_from_slice(&self.data[self.pos..self.pos + n]);
+            self.pos += n;
+            Ok(n)
+        }
+    }
+
+    let reader = ShortRead {
+        data: b"        {",
+        pos: 0,
+    };
+
+    let mut tr = crate::text::reader::TokenReader::new(reader);
+
+    tr.buf = crate::buffer::BufferWindow::from_slice(b"        {");
+    tr.buf.start = tr.buf.buf.as_ptr();
+    tr.buf.end = tr.buf.buf.as_ptr().wrapping_add(9);
+    tr.buf.prior_reads = 0;
+    tr.utf8 = crate::text::reader::Utf8Bom::NotPresent;
+
+    let _ = tr.next();
+}
+```

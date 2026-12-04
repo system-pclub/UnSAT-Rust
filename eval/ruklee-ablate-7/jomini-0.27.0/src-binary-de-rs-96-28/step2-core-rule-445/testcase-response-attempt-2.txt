@@ -1,0 +1,76 @@
+```rust
+#[cfg(feature = "unsat-poc-src-binary-de-rs-96-28-step2-core-rule-445-3b7bddd4d0")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_binary_de_rs_96_28_step2_core_rule_445_3b7bddd4d0() {
+    use std::cell::Cell;
+
+    struct BadPtr<T> {
+        ptr: *const T,
+        calls: Cell<u32>,
+    }
+
+    impl<T> BadPtr<T> {
+        fn new(ptr: *const T) -> Self {
+            Self {
+                ptr,
+                calls: Cell::new(0),
+            }
+        }
+
+        fn read(&self) -> *const T {
+            let n = self.calls.get();
+            self.calls.set(n.wrapping_add(1));
+            self.ptr
+        }
+    }
+
+    struct FakeReader {
+        state: Cell<u8>,
+    }
+
+    impl FakeReader {
+        fn new() -> Self {
+            Self { state: Cell::new(0) }
+        }
+
+        fn next(&self) -> Result<Option<crate::Token<'static>>, crate::ReaderError> {
+            let s = self.state.get();
+            self.state.set(s.wrapping_add(1));
+            if s == 0 {
+                Ok(Some(crate::Token::Close))
+            } else {
+                Ok(None)
+            }
+        }
+
+        fn read(&self) -> Result<crate::Token<'static>, crate::ReaderError> {
+            self.next()?.ok_or_else(|| {
+                crate::LexError::Eof.at(0).into()
+            })
+        }
+    }
+
+    let reader = FakeReader::new();
+    let de = BadPtr::new(&reader as *const FakeReader);
+    let mut map = crate::binary::de::BinaryReaderMap {
+        de: &de as *const _,
+        root: false,
+    };
+
+    struct Seed;
+    impl<'de> serde::de::DeserializeSeed<'de> for Seed {
+        type Value = ();
+        fn deserialize<D>(self, _deserializer: D) -> Result<Self::Value, D::Error>
+        where
+            D: serde::Deserializer<'de>,
+        {
+            Ok(())
+        }
+    }
+
+    let _ = <crate::binary::de::BinaryReaderMap<'_, '_, (), (), ()> as serde::de::MapAccess>::next_key_seed(
+        &mut map,
+        Seed,
+    );
+}
+```

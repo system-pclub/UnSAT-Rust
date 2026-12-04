@@ -1,0 +1,56 @@
+Target callsite id: src-interface-pragma_operations-rs-303-19
+
+Rule id: step2-core-rule-894
+
+Safety requirement of the target callee (violated): `data` must point to `len` consecutive properly initialized values of type `T` (core:rule-875, marked unexpressible in eval/rule; expressible as typed validity of the returned slice, whose view covers the `len` elements).
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $5.$mem.valid
+  $1 = data: * mut T (argument)
+  $2 = len: usize (argument)
+  $3 = 'a: lifetime metadata (lifetime_parameter)
+  $4 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN9interface17pragma_operations27execute_pragma_random_noiseE_src_interface_pragma_operations_rs_303_19_root.arg2.quest_env.numSeeds = 8 (4 bytes)
+  __klee_target_ZN9interface17pragma_operations27execute_pragma_random_noiseE_src_interface_pragma_operations_rs_303_19_root.arg2.quest_env.seeds = 127882650405103 (8 bytes)
+  __klee_target_ZN9interface17pragma_operations27execute_pragma_random_noiseE_src_interface_pragma_operations_rs_303_19_root.arg2.is_density_matrix = 0 (1 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `execute_pragma_random_noise` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/interface/mod.rs:596
+```rust
+588:             qureg,
+589:             bit_registers,
+590:             float_registers,
+591:             complex_registers,
+592:             bit_registers_output,
+593:             device,
+594:         ),
+595:         Operation::InputBit(op) => execute_pragma_input_bit(op, bit_registers),
+596:         Operation::PragmaRandomNoise(op) => execute_pragma_random_noise(op, qureg),
+597:         _ => {
+598:             if let Ok(op) = TwoQubitGateOperation::try_from(operation) {
+```
+
+Safe in-crate functions that produce the target caller's argument types (use them when a type has no public constructor that yields the needed state, e.g. a non-empty collection):
+safe functions returning `RoqoqoBackendError` that can build it:
+  src/interface/gate_operations.rs:19 pub fn execute_generic_single_qubit_operation( operation: &SingleQubitGateOperation, qureg: &mut Qureg, ) -> Result<(), RoqoqoBackendError>
+  src/interface/gate_operations.rs:48 pub fn execute_generic_three_qubit_operation( operation: &ThreeQubitGateOperation, qureg: &mut Qureg, ) -> Result<(), RoqoqoBackendError>
+  src/interface/gate_operations.rs:77 pub fn execute_generic_multi_qubit_operation( operation: &MultiQubitGateOperation, qureg: &mut Qureg, ) -> Result<(), RoqoqoBackendError>
+  src/interface/gate_operations.rs:108 pub fn execute_generic_two_qubit_operation( operation: &TwoQubitGateOperation, qureg: &mut Qureg, ) -> Result<(), RoqoqoBackendError>
+  src/interface/gate_operations.rs:232 pub fn execute_generic_single_qubit_noise( operation: &PragmaGeneralNoise, qureg: &mut Qureg, ) -> Result<(), RoqoqoBackendError>
+  src/interface/mod.rs:65 pub fn call_circuit( circuit: &Circuit, qureg: &mut Qureg, bit_registers: &mut HashMap<String, BitRegister>, float_registers: &mut HashMap<String, FloatRegister>, complex_registers: &mut HashMap<String, ComplexRegister>, bit_registers_output: &mut HashMap<String, BitOutputRegister>, ) -> Result<(), RoqoqoBackendError>
+  src/interface/mod.rs:150 pub fn call_operation( operation: &Operation, qureg: &mut Qureg, bit_registers: &mut HashMap<String, BitRegister>, float_registers: &mut HashMap<String, FloatRegister>, complex_registers: &mut HashMap<String, ComplexRegister>, bit_registers_output: &mut HashMap<String, BitOutputRegister>, ) -> Result<(), RoqoqoBackendError>
+  src/interface/pragma_operations.rs:41 pub fn execute_pragma_repeated_measurement( operation: &PragmaRepeatedMeasurement, qureg: &mut Qureg, bit_registers: &mut HashMap<String, BitRegister>, bit_registers_output: &mut HashMap<String, BitOutputRegister>, ) -> Result<(), RoqoqoBackendError>
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = operation: &PragmaRandomNoise; arg1 = qureg: &mut Qureg.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg2.quest_env.numSeeds = 8 (4 bytes)
+counterexample value: target call arg2.quest_env.seeds = 127882650405103 (8 bytes)
+counterexample value: target call arg2.is_density_matrix = 0 (1 bytes)

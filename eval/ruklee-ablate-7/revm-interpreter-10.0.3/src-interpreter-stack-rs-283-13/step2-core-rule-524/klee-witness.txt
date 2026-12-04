@@ -1,0 +1,31 @@
+Target callsite id: src-interpreter-stack-rs-283-13
+
+Rule id: step2-core-rule-524
+
+Safety requirement of the target callee (violated): For safety, both `x` and `y` must be valid for reads and writes of `count * size_of::<T>()` bytes.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $3 * $1.$mem.size <= $1.$mem.readable_size and $3 * $1.$mem.size <= $1.$mem.writable_size and $3 * $2.$mem.size <= $2.$mem.readable_size and $3 * $2.$mem.size <= $2.$mem.writable_size
+  $1 = x: * mut T (argument)
+  $2 = y: * mut T (argument)
+  $3 = count: usize (argument)
+  $4 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN11interpreter5stack5Stack8exchangeE_src_interpreter_stack_rs_283_13.arg0.data.virtual_base = 124759801053184 (8 bytes)
+  __klee_target_ZN11interpreter5stack5Stack8exchangeE_src_interpreter_stack_rs_283_13.arg0.data.len = 768 (8 bytes)
+  __klee_target_ZN11interpreter5stack5Stack8exchangeE_src_interpreter_stack_rs_283_13.arg1 = 18044245306534527040 (8 bytes)
+  __klee_target_ZN11interpreter5stack5Stack8exchangeE_src_interpreter_stack_rs_283_13.arg0.data.cap = 771 (8 bytes)
+  __klee_target_ZN11interpreter5stack5Stack8exchangeE_src_interpreter_stack_rs_283_13.arg2 = 402498767175025124 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg0.data.virtual_base = 124759801053184 (8 bytes)
+counterexample value: target call arg0.data.len = 768 (8 bytes)
+counterexample value: target call arg1 = 18044245306534527040 (8 bytes)
+counterexample value: target call arg0.data.cap = 771 (8 bytes)
+counterexample value: target call arg2 = 402498767175025124 (8 bytes)

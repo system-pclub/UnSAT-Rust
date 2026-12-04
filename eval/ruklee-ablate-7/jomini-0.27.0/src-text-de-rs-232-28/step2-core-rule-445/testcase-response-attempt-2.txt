@@ -1,0 +1,58 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-de-rs-232-28-step2-core-rule-445-a5b8c4c86f")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_de_rs_232_28_step2_core_rule_445_a5b8c4c86f() {
+    use serde::de::{DeserializeSeed, IgnoredAny, MapAccess, Visitor};
+    use std::cell::Cell;
+    use std::marker::PhantomData;
+
+    struct Seed;
+    impl<'de> DeserializeSeed<'de> for Seed {
+        type Value = IgnoredAny;
+        fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+        where
+            D: serde::Deserializer<'de>,
+        {
+            IgnoredAny::deserialize(deserializer)
+        }
+    }
+
+    struct Reader {
+        calls: Cell<u8>,
+    }
+    impl Reader {
+        fn next(&self) -> Result<Option<crate::text::reader::Token<'static>>, ()> {
+            let n = self.calls.get();
+            self.calls.set(n.wrapping_add(1));
+            if n == 0 {
+                Ok(Some(crate::text::reader::Token::Close))
+            } else {
+                Ok(None)
+            }
+        }
+        fn skip_container(&self) -> Result<(), ()> {
+            Ok(())
+        }
+        fn eof_error(&self) -> crate::errors::Error {
+            crate::errors::Error::eof()
+        }
+    }
+
+    struct De {
+        reader: Reader,
+    }
+
+    let mut de = De {
+        reader: Reader { calls: Cell::new(0) },
+    };
+
+    let de_ptr: *const &mut De = &mut (&mut de);
+    let mut map = crate::text::de::TextReaderMap {
+        de: de_ptr,
+        root: true,
+        _marker: PhantomData,
+    };
+
+    let _ = <crate::text::de::TextReaderMap<'_, _, _> as MapAccess>::next_key_seed(&mut map, Seed);
+}
+```

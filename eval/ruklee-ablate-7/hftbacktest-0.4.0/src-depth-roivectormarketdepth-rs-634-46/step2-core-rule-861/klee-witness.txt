@@ -1,0 +1,52 @@
+Target callsite id: src-depth-roivectormarketdepth-rs-634-46
+
+Rule id: step2-core-rule-861
+
+Safety requirement of the target callee (violated): For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` (instance `I = usize`); the generic step2 core:rule-848 is unexpressible because `I: SliceIndex` is opaque.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 < len($1)
+  $1 = self: [T] (argument)
+  $2 = index: usize (argument)
+  $3 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg1.roi_lb = 9223372036854775808 (8 bytes)
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg1.ask_depth.len = 0 (8 bytes)
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg0.discriminant = 0 (8 bytes)
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg1.ask_depth.virtual_base = 123191477387264 (8 bytes)
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg1.ask_depth.cap = 0 (8 bytes)
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg1.bid_depth.virtual_base = 123328916348928 (8 bytes)
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg1.bid_depth.len = 0 (8 bytes)
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg1.bid_depth.cap = 0 (8 bytes)
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg1.orders.shadow[1].occupied = 0 (1 bytes)
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg1.orders.shadow[0].occupied = 1 (1 bytes)
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg1.orders.shadow[0].key = 0 (8 bytes)
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg2 = 0 (8 bytes)
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg3 = 0 (8 bytes)
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg1.tick_size = 0 (8 bytes)
+  __klee_target_ZN20roivectormarketdepth12modify_orderE_src_depth_roivectormarketdepth_rs_607_50_root.arg1.roi_ub = 9223372036854775807 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = &mut self; arg1 = order_id: OrderId; arg2 = px: f64; arg3 = qty: f64; arg4 = timestamp: i64.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg1.roi_lb = 9223372036854775808 (8 bytes)
+counterexample value: target call arg1.ask_depth.len = 0 (8 bytes)
+counterexample value: target call arg0.discriminant = 0 (8 bytes)
+counterexample value: target call arg1.ask_depth.virtual_base = 123191477387264 (8 bytes)
+counterexample value: target call arg1.ask_depth.cap = 0 (8 bytes)
+counterexample value: target call arg1.bid_depth.virtual_base = 123328916348928 (8 bytes)
+counterexample value: target call arg1.bid_depth.len = 0 (8 bytes)
+counterexample value: target call arg1.bid_depth.cap = 0 (8 bytes)
+counterexample value: target call arg1.orders.shadow[1].occupied = 0 (1 bytes)
+counterexample value: target call arg1.orders.shadow[0].occupied = 1 (1 bytes)
+counterexample value: target call arg1.orders.shadow[0].key = 0 (8 bytes)
+counterexample value: target call arg2 = 0 (8 bytes)
+counterexample value: target call arg3 = 0 (8 bytes)
+counterexample value: target call arg1.tick_size = 0 (8 bytes)
+counterexample value: target call arg1.roi_ub = 9223372036854775807 (8 bytes)

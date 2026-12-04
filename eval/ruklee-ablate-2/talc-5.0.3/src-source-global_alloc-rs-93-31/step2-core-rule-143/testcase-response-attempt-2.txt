@@ -1,0 +1,32 @@
+```rust
+#[cfg(feature = "unsat-poc-src-source-global-alloc-rs-93-31-step2-core-rule-143-833aca1177")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_source_global_alloc_rs_93_31_step2_core_rule_143_833aca1177() {
+    use core::alloc::Layout;
+
+    #[derive(Debug)]
+    struct G;
+
+    impl allocator_api2::alloc::GlobalAlloc for G {
+        fn alloc(&self, _layout: Layout) -> *mut u8 {
+            core::ptr::null_mut()
+        }
+
+        fn alloc_zeroed(&self, _layout: Layout) -> *mut u8 {
+            core::ptr::null_mut()
+        }
+
+        fn dealloc(&self, _ptr: *mut u8, _layout: Layout) {}
+    }
+
+    let source = crate::source::global_alloc::GlobalAllocSource::with_block_size(G, 1);
+
+    let mut cell = crate::cell::TalcCell::<_, crate::base::binning::DefaultBinning>::new(source);
+    let talc = cell.get_mut();
+
+    talc.avails = 1;
+
+    let layout = Layout::from_size_align(usize::MAX - 1024, 1).unwrap();
+    let _ = <crate::source::global_alloc::GlobalAllocSource<G> as crate::source::Source>::acquire::<crate::base::binning::DefaultBinning>(talc, layout);
+}
+```

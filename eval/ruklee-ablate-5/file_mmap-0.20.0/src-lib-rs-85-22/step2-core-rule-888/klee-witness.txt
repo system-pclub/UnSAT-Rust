@@ -1,0 +1,76 @@
+Target callsite id: src-lib-rs-85-22
+
+Rule id: step2-core-rule-888
+
+Safety requirement of the target callee (violated): `data` must be valid for both reads and writes for `len * size_of::<T>()` bytes.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.size <= $1.$mem.readable_size and $2 * $1.$mem.size <= $1.$mem.writable_size
+  $1 = data: * mut T (argument)
+  $2 = len: usize (argument)
+  $3 = 'a: lifetime metadata (lifetime_parameter)
+  $4 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN8FileMmap5writeE_src_lib_rs_85_22.arg3 = 32768 (8 bytes)
+  __klee_target_ZN8FileMmap5writeE_src_lib_rs_85_22.arg0.mmap.value.inner.ptr = 5164978600444690432 (8 bytes)
+  __klee_target_ZN8FileMmap5writeE_src_lib_rs_85_22.arg1 = 1500422269489381384 (8 bytes)
+  __klee_target_ZN8FileMmap5writeE_src_lib_rs_85_22.arg2.slice_data.virtual_base = 134032574627840 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `write` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/lib.rs:38
+```rust
+30:     }
+31: }
+32: 
+33: impl FileMmap {
+34:     /// Opens the file and creates the mmap.
+35:     pub fn new<P: AsRef<Path>>(path: P) -> io::Result<Self> {
+36:         let file = fs::OpenOptions::new()
+37:             .read(true)
+38:             .write(true)
+39:             .create(true)
+40:             .open(&path)?;
+```
+src/lib.rs:78
+```rust
+70:             self.file.set_len(len)
+71:         }
+72:     }
+73: 
+74:     /// Appends a byte slice to the end of the file.
+75:     pub fn append(&mut self, bytes: &[u8]) -> io::Result<u64> {
+76:         let addr = self.file.metadata()?.len();
+77:         self.set_len(addr + bytes.len() as u64)?;
+78:         self.write(addr as isize, bytes)?;
+79:         Ok(addr)
+80:     }
+```
+src/lib.rs:98
+```rust
+90: #[cfg(test)]
+91: mod unsat_ir_instantiations {
+92:     #[test]
+93:     #[ignore = "compile-only LLVM IR instantiation"]
+94:     fn instantiate_file_mmap_write() {
+95:         let path = std::env::temp_dir().join("file-mmap-unsat-ir-instantiation");
+96:         if let Ok(mut mmap) = super::FileMmap::new(path) {
+97:             let _ = mmap.set_len(1);
+98:             let _ = mmap.write(0, &[0]);
+99:         }
+100:     }
+```
+Preferred plan when such an argument is involved: call `deref(&self)` (src/lib.rs:28) or `append(&mut self, bytes: &[u8])` (src/lib.rs:75) or `instantiate_file_mmap_write()` (src/lib.rs:94) directly from the injection module with the violating values.
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = &mut self; arg1 = addr: isize; arg2 = bytes data pointer, arg3 = bytes.len().
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg3 = 32768 (8 bytes)
+counterexample value: target call arg0.mmap.value.inner.ptr = 5164978600444690432 (8 bytes)
+counterexample value: target call arg1 = 1500422269489381384 (8 bytes)
+counterexample value: target call arg2.slice_data.virtual_base = 134032574627840 (8 bytes)

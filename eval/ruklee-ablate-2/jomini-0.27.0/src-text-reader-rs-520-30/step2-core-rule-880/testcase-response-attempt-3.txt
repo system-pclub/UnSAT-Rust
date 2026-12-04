@@ -1,0 +1,35 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-reader-rs-520-30-step2-core-rule-880-c981cf3f6a")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_reader_rs_520_30_step2_core_rule_880_c981cf3f6a() {
+    use std::cell::Cell;
+    use std::io::{self, Read};
+
+    struct ShortRead {
+        data: &'static [u8],
+        pos: Cell<usize>,
+    }
+
+    impl Read for ShortRead {
+        fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+            let pos = self.pos.get();
+            if pos >= self.data.len() {
+                return Ok(0);
+            }
+            let n = out.len().min(self.data.len() - pos);
+            out[..n].copy_from_slice(&self.data[pos..pos + n]);
+            self.pos.set(pos + n);
+            Ok(n)
+        }
+    }
+
+    let backing = [b'A', b'B', b'C', b'D'];
+    let reader = ShortRead {
+        data: &backing,
+        pos: Cell::new(0),
+    };
+
+    let mut tr = crate::text::reader::TokenReader::new(reader);
+    let _ = tr.read_bytes(1);
+}
+```

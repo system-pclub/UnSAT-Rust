@@ -1,0 +1,31 @@
+```rust
+#[cfg(feature = "unsat-poc-src-interpreter-stack-rs-346-17-step2-core-rule-618-230c9eaad7")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_interpreter_stack_rs_346_17_step2_core_rule_611_230c9eaad7() {
+    use core::mem::MaybeUninit;
+
+    let mut stack = interpreter::stack::Stack::new();
+
+    let mut backing: Vec<u64> = Vec::with_capacity(528);
+    backing.resize(528, 0x1111_2222_3333_4444);
+
+    let ptr = backing.as_mut_ptr();
+    let len = backing.len();
+
+    let slice = {
+        let p = ptr.cast::<u8>();
+        let n = len.saturating_mul(32).saturating_add(1);
+        // This slice is intentionally longer than the backing used by the stack's
+        // internal destination pointer arithmetic, while still being fully valid
+        // as a source slice.
+        let mut bytes = Vec::with_capacity(n);
+        bytes.resize(n, 0xAA);
+        let leaked: &'static [u8] = Box::leak(bytes.into_boxed_slice());
+        leaked
+    };
+
+    let _ = stack.push_slice(slice);
+
+    let _ = MaybeUninit::<u64>::uninit();
+}
+```

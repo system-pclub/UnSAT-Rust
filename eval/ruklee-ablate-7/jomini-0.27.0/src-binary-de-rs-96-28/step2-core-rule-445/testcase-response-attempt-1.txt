@@ -1,0 +1,79 @@
+```rust
+#[cfg(feature = "unsat-poc-src-binary-de-rs-96-28-step2-core-rule-445-3b7bddd4d0")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_binary_de_rs_96_28_step2_core_rule_445_3b7bddd4d0() {
+    use std::cell::Cell;
+
+    struct BadRead {
+        buf: [u8; 1],
+        pos: Cell<usize>,
+    }
+
+    impl std::io::Read for BadRead {
+        fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+            let p = self.pos.get();
+            if p >= self.buf.len() || out.is_empty() {
+                return Ok(0);
+            }
+            out[0] = self.buf[p];
+            self.pos.set(p + 1);
+            Ok(1)
+        }
+    }
+
+    #[derive(Clone, Copy)]
+    struct NoResolve;
+
+    impl crate::binary::TokenResolver for NoResolve {
+        fn resolve(&self, _token: u16) -> Option<&str> {
+            None
+        }
+    }
+
+    #[derive(Clone, Copy)]
+    struct F;
+
+    impl crate::Encoding for F {
+        fn decode<'a>(&self, data: &'a [u8]) -> std::borrow::Cow<'a, str> {
+            std::borrow::Cow::Borrowed(std::str::from_utf8(data).unwrap_or(""))
+        }
+    }
+
+    impl crate::binary::BinaryFlavor for F {
+        fn visit_f32(&self, data: [u8; 4]) -> f32 {
+            f32::from_le_bytes(data)
+        }
+
+        fn visit_f64(&self, data: [u8; 8]) -> f64 {
+            f64::from_le_bytes(data)
+        }
+    }
+
+    let reader = BadRead {
+        buf: [0x04],
+        pos: Cell::new(0),
+    };
+    let resolver = NoResolve;
+    let builder = crate::binary::de::BinaryDeserializerBuilder::with_flavor(F);
+    let mut de = builder.from_reader(reader, &resolver);
+    let de_ptr: *const &mut crate::binary::de::BinaryReaderDeserializer<'_, NoResolve, F, BadRead> =
+        &mut de;
+
+    let mut map = crate::binary::de::BinaryReaderMap::new(de_ptr, true);
+
+    struct Seed;
+
+    impl<'de> serde::de::DeserializeSeed<'de> for Seed {
+        type Value = ();
+
+        fn deserialize<D>(self, _deserializer: D) -> Result<Self::Value, D::Error>
+        where
+            D: serde::de::Deserializer<'de>,
+        {
+            Ok(())
+        }
+    }
+
+    let _ = serde::de::MapAccess::next_key_seed(&mut map, Seed);
+}
+```

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "violations": [
+    {
+      "file": "src/source/allocator.rs",
+      "function": "<source::allocator::AllocatorSource<A> as source::Source>::acquire",
+      "unsafe_api": "core::alloc::Layout::from_size_align_unchecked",
+      "requirement": "`align` must be a non-zero power of two, and `size`, rounded up to the nearest multiple of `align`, must not exceed `isize::MAX`.",
+      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+    }
+  ],
+  "crate": "talc-5.0.3",
+  "setting": "ablate-7",
+  "function": "<source::allocator::AllocatorSource<A> as source::Source>::acquire",
+  "callsite": {
+    "target_index": 22,
+    "id": "src-source-allocator-rs-97-31",
+    "llvm_id": "src-source-allocator-rs-97-31",
+    "path": "src/source/allocator.rs",
+    "line": 97,
+    "col": 31,
+    "caller": "<source::allocator::AllocatorSource<A> as source::Source>::acquire",
+    "unsafe_callee": "core::alloc::Layout::from_size_align_unchecked",
+    "unsafe_callee_path": "rust/library/core/src/alloc/layout.rs",
+    "unsafe_callee_line_start": 129
+  },
+  "rule_id": "step2-core-rule-143",
+  "rule": "`align` must be a non-zero power of two, and `size`, rounded up to the nearest multiple of `align`, must not exceed `isize::MAX`.",
+  "dsl": "$2 in [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 4194304, 8388608, 16777216, 33554432, 67108864, 134217728, 268435456, 536870912, 1073741824, 2147483648, 4294967296, 8589934592, 17179869184, 34359738368, 68719476736, 137438953472, 274877906944, 549755813888, 1099511627776, 2199023255552, 4398046511104, 8796093022208, 17592186044416, 35184372088832, 70368744177664, 140737488355328, 281474976710656, 562949953421312, 1125899906842624, 2251799813685248, 4503599627370496, 9007199254740992, 18014398509481984, 36028797018963968, 72057594037927936, 144115188075855872, 288230376151711744, 576460752303423488, 1152921504606846976, 2305843009213693952, 4611686018427387904, 9223372036854775808] and ($1 + $2 - 1) // $2 * $2 <= 9223372036854775807",
+  "status": "violation",
+  "backend": "klee",
+  "classification": "unconfirmed_candidate",
+  "full_rerun_passed": false,
+  "execution": {
+    "duration_ms": 7049.0,
+    "duration_sec": 7.049,
+    "compose_duration_sec": 7.049,
+    "testcase_duration_sec": null,
+    "returncode": 0,
+    "timed_out": false,
+    "duration_scope": "compose_only"
+  },
+  "validation_status": {
+    "testcase": "error",
+    "rerun": "not-run"
+  },
+  "error": "testcase generation/build failed after 4 attempts:\nerror[E0603]: struct `NonNull` is private\n   --> src/source/allocator.rs:533:44\n    |\n533 |         ) -> Result<allocator_api2::alloc::NonNull<[u8]>, allocator_api2::alloc::AllocError> {\n    |                                            ^^^^^^^ private struct\n    |\nnote: the struct `NonNull` is defined here\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/allocator-api2-0.4.0/src/alloc/mod.rs:5:17\n    |\n5   |     ptr::{self, NonNull},\n    |                 ^^^^^^^\nhelp: consider importing one of these structs instead\n    |\n533 -         ) -> Result<allocator_api2::alloc::NonNull<[u8]>, allocator_api2::alloc::AllocError> {\n533 +         ) -> Result<crate::source::allocator::NonNull<[u8]>, allocator_api2::alloc::AllocError> {\n    |\n533 -         ) -> Result<allocator_api2::alloc::NonNull<[u8]>, allocator_api2::alloc::AllocError> {\n533 +         ) -> Result<core::ptr::NonNull<[u8]>, allocator_api2::alloc::AllocError> {\n    |\nhelp: import `NonNull` directly\n    |\n533 -         ) -> Result<allocator_api2::alloc::NonNull<[u8]>, allocator_api2::alloc::AllocError> {\n533 +         ) -> Result<core::ptr::non_null::NonNull, allocator_api2::alloc::AllocError> {\n    |\n\n\nerror[E0603]: struct `NonNull` is private\n   --> src/source/allocator.rs:539:42\n    |\n539 |             _ptr: allocator_api2::alloc::NonNull<u8>,\n    |                                          ^^^^^^^ private struct\n    |\nnote: the struct `NonNull` is defined here\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/allocator-api2-0.4.0/src/alloc/mod.rs:5:17\n    |\n5   |     ptr::{self, NonNull},\n    |                 ^^^^^^^\nhelp: consider importing one of these structs instead\n    |\n539 -             _ptr: allocator_api2::alloc::NonNull<u8>,\n539 +             _ptr: crate::source::allocator::NonNull<u8>,\n    |\n539 -             _ptr: allocator_api2::alloc::NonNull<u8>,\n539 +             _ptr: core::ptr::NonNull<u8>,\n    |\nhelp: import `NonNull` directly\n    |\n539 -             _ptr: allocator_api2::alloc::NonNull<u8>,\n539 +             _ptr: core::ptr::non_null::NonNull,\n    |\n\n\nerror[E0200]: the trait `allocator_api2::alloc::Allocator` requires an `unsafe impl` declaration\n   --> src/source/allocator.rs:529:5\n    |\n529 |     impl allocator_api2::alloc::Allocator for BadAlloc {\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: the trait `allocator_api2::alloc::Allocator` enforces invariants that the compiler can't check. Review the trait documentation and make sure this implementation upholds those invariants before adding the `unsafe` keyword\nhelp: add `unsafe` to this trait implementation\n    |\n529 |     unsafe impl allocator_api2::alloc::Allocator for BadAlloc {\n    |     ++++++\n\n\nerror[E0277]: `BadAlloc` doesn't implement `Debug`\n   --> src/source/allocator.rs:546:20\n    |\n546 |     let mut talc = crate::base::Talc::<_, crate::DefaultBinning>::new(source);\n    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `BadAlloc` cannot be formatted using `{:?}`\n    |\n    = help: the trait `Debug` is not implemented for `BadAlloc`\n    = note: add `#[derive(Debug)]` to `BadAlloc` or manually `impl Debug for BadAlloc`\n    = help: the trait `source::Source` is implemented for `AllocatorSource<A>`\nnote: required for `AllocatorSource<BadAlloc>` to implement `source::Source`\n   --> src/source/allocator.rs:67:35\n    |\n67  | unsafe impl<A: Allocator + Debug> Source for AllocatorSource<A> {\n    |                            -----  ^^^^^^     ^^^^^^^^^^^^^^^^^^\n    |                            |\n    |                            unsatisfied trait bound introduced here\nnote: required by a bound in `Talc`\n   --> src/base/mod.rs:60:20\n    |\n60  | pub struct Talc<S: Source, B: Binning> {\n    |                    ^^^^^^ required by this bound in `Talc`\nhelp: consider annotating `BadAlloc` with `#[derive(Debug)]`\n    |\n527 +     #[derive(Debug)]\n528 |     struct BadAlloc;\n\nerror[E0277]: `BadAlloc` doesn't implement `Debug`\n   --> src/source/allocator.rs:546:20\n    |\n546 |     let mut talc = crate::base::Talc::<_, crate::DefaultBinning>::new(source);\n    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `BadAlloc` cannot be formatted using `{:?}`\n    |\n    = help: the trait `Debug` is not implemented for `BadAlloc`\n    = note: add `#[derive(Debug)]` to `BadAlloc` or manually `impl Debug for BadAlloc`\n    = help: the trait `source::Source` is implemented for `AllocatorSource<A>`\nnote: required for `AllocatorSource<BadAlloc>` to implement `source::Source`\n   --> src/source/allocator.rs:67:35\n    |\n67  | unsafe impl<A: Allocator + Debug> Source for AllocatorSource<A> {\n    |                            -----  ^^^^^^     ^^^^^^^^^^^^^^^^^^\n    |                            |\n    |                            unsatisfied trait bound introduced here\nnote: required by a bound in `Talc`\n   --> src/base/mod.rs:60:20\n    |\n60  | pub struct Talc<S: Source, B: Binning> {\n    |                    ^^^^^^ required by this bound in `Talc`\nhelp: consider annotating `BadAlloc` with `#[derive(Debug)]`\n    |\n527 +     #[derive(Debug)]\n528 |     struct BadAlloc;\n\nerror[E0277]: `BadAlloc` doesn't implement `Debug`\n   --> src/source/allocator.rs:553:14\n    |\n553 |     let _ = <crate::source::allocator::AllocatorSource<BadAlloc> as crate::source::Source>::acquire(\n    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `BadAlloc` cannot be formatted using `{:?}`\n    |\n    = help: the trait `Debug` is not implemented for `BadAlloc`\n    = note: add `#[derive(Debug)]` to `BadAlloc` or manually `impl Debug for BadAlloc`\n    = help: the trait `Debug` is implemented for `AllocatorSource<A>`\nnote: required for `AllocatorSource<BadAlloc>` to implement `Debug`\n   --> src/source/allocator.rs:32:10\n    |\n32  | #[derive(Debug)]\n    |          ^^^^^ unsatisfied trait bound introduced in this `derive` macro\nnote: required by a bound in `source::Source::acquire`\n   --> src/source/mod.rs:74:26\n    |\n74  | pub unsafe trait Source: Debug + Sized {\n    |                          ^^^^^ required by this bound in `Source::acquire`\n...\n104 |     fn acquire<B: Binning>(talc: &mut Talc<Self, B>, layout: Layout) -> Result<(), ()>;\n    |        ------- required by a bound in this associated function\nhelp: consider annotating `BadAlloc` with `#[derive(Debug)]`\n    |\n527 +     #[derive(Debug)]\n\nerror[E0277]: `BadAlloc` doesn't implement `Debug`\n   --> src/source/allocator.rs:554:9\n    |\n554 |         &mut talc,\n    |         ^^^^^^^^^ `BadAlloc` cannot be formatted using `{:?}`\n    |\n    = help: the trait `Debug` is not implemented for `BadAlloc`\n    = note: add `#[derive(Debug)]` to `BadAlloc` or manually `impl Debug for BadAlloc`\n    = help: the trait `source::Source` is implemented for `AllocatorSource<A>`\nnote: required for `AllocatorSource<BadAlloc>` to implement `source::Source`\n   --> src/source/allocator.rs:67:35\n    |\n67  | unsafe impl<A: Allocator + Debug> Source for AllocatorSource<A> {\n    |                            -----  ^^^^^^     ^^^^^^^^^^^^^^^^^^\n    |                            |\n    |                            unsatisfied trait bound introduced here\nnote: required by a bound in `Talc`\n   --> src/base/mod.rs:60:20\n    |\n60  | pub struct Talc<S: Source, B: Binning> {\n    |                    ^^^^^^ required by this bound in `Talc`\nhelp: consider annotating `BadAlloc` with `#[derive(Debug)]`\n    |\n527 +     #[derive(Debug)]\n528 |     struct BadAlloc;\n\nerror: could not compile `talc` (lib) due to 7 previous errors",
+  "evidence": {
+    "native_result": "/unsat-rust/eval/ruklee-ablate-7/talc-5.0.3/src-source-allocator-rs-97-31/step2-core-rule-143/native-result.json",
+    "metadata": "/unsat-rust/crates/talc-5.0.3.json",
+    "archive_index": "/unsat-rust/eval/ruklee-ablate-7/talc-5.0.3/archive-index.json",
+    "compose_log": "/unsat-rust/eval/ruklee-ablate-7/talc-5.0.3/src-source-allocator-rs-97-31/step2-core-rule-143/klee.log",
+    "control_chain": "/unsat-rust/eval/ruklee-ablate-7/talc-5.0.3/src-source-allocator-rs-97-31/step2-core-rule-143/klee-control-chains.json",
+    "testcase_prompt": null,
+    "testcase_response": null,
+    "generation_request": null,
+    "generation_response": null,
+    "rerun_log": null
+  }
+}

@@ -1,0 +1,38 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-de-rs-601-24-step2-core-rule-445-4fa9d04c1f")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_de_rs_601_24_step2_core_rule_445_4fa9d04c1f() {
+    use std::cell::Cell;
+    use std::io::{self, Read};
+
+    struct OneByteReader {
+        done: Cell<bool>,
+    }
+
+    impl Read for OneByteReader {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            if self.done.get() || buf.is_empty() {
+                return Ok(0);
+            }
+            self.done.set(true);
+            buf[0] = b'}';
+            Ok(1)
+        }
+    }
+
+    let reader = crate::text::TokenReader::new(OneByteReader {
+        done: Cell::new(false),
+    });
+
+    let mut de = crate::text::de::TextReaderDeserializer::from_windows1252_reader(reader);
+    let mut seq = crate::text::de::TextReaderSeq {
+        de: &mut de as *mut _,
+        hit_end: false,
+    };
+
+    let _ = <crate::text::de::TextReaderSeq<'_, _, _> as serde::de::SeqAccess>::next_element_seed(
+        &mut seq,
+        serde::de::value::IgnoredAny,
+    );
+}
+```

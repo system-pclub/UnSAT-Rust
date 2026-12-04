@@ -1,0 +1,77 @@
+Target callsite id: src-rank_select-mod-rs-211-23
+
+Rule id: step2-core-rule-854
+
+Safety requirement of the target callee (violated): For safety, `index` must be in bounds for the slice when calling `get_unchecked` (instance `I = usize`); the generic step2 core:rule-847 is unexpressible because `I: SliceIndex` is opaque.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 < len($1)
+  $1 = self: [T] (argument)
+  $2 = index: usize (argument)
+  $3 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  _ZN98_$LT$bitm..rank_select..RankSelect101111$LT$S$C$S0$C$BV$GT$$u20$as$u20$bitm..rank_select..Rank$GT$8try_rank17h579ca5c5ac51c5c5E.arg1 = 18446744073575301120 (8 bytes)
+  _ZN98_$LT$bitm..rank_select..RankSelect101111$LT$S$C$S0$C$BV$GT$$u20$as$u20$bitm..rank_select..Rank$GT$8try_rank17h579ca5c5ac51c5c5E.arg0.l1ranks.length = 0 (8 bytes)
+  compose_load_alloc_start9 = 8 (8 bytes)
+  compose_load_alloc_end10 = 16 (8 bytes)
+  _ZN98_$LT$bitm..rank_select..RankSelect101111$LT$S$C$S0$C$BV$GT$$u20$as$u20$bitm..rank_select..Rank$GT$8try_rank17h579ca5c5ac51c5c5E.arg0.l2ranks.data_ptr = 7854278031940386832 (8 bytes)
+  compose_load_alloc_start12 = 7926335625977790352 (8 bytes)
+  compose_load_alloc_end13 = 7926335625977790360 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `try_rank` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/rank_select/mod.rs:21
+```rust
+13: /// Trait for rank queries on bit vector.
+14: /// Rank query returns the number of ones (or zeros) in requested number of the first bits.
+15: pub trait Rank {
+16:     /// Returns the number of ones in first `index` bits or [`None`] if `index` is out of bounds.
+17:     fn try_rank(&self, index: usize) -> Option<usize>;
+18: 
+19:     /// Returns the number of ones in first `index` bits or panics if `index` is out of bounds.
+20:     #[inline] fn rank(&self, index: usize) -> usize {
+21:         self.try_rank(index).expect("rank index out of bound")
+22:     }
+23: 
+```
+src/rank_select/mod.rs:32
+```rust
+24:     /// Returns the number of ones in first `index` bits.
+25:     /// The result is undefined if `index` is out of bounds.
+26:     #[inline] unsafe fn rank_unchecked(&self, index: usize) -> usize {
+27:         self.rank(index)
+28:     }
+29: 
+30:     /// Returns the number of zeros in first `index` bits or [`None`] if `index` is out of bounds.
+31:     #[inline] fn try_rank0(&self, index: usize) -> Option<usize> {
+32:          self.try_rank(index).map(|r| index-r)
+33:     }
+34: 
+```
+src/rank_select/mod.rs:355
+```rust
+347: }
+348: 
+349: impl<BV: Deref<Target = [u64]>> AsRef<[u64]> for RankSimple<BV> {
+350:     #[inline] fn as_ref(&self) -> &[u64] { &self.content }
+351: }
+352: 
+353: impl<BV: Deref<Target = [u64]>> Rank for RankSimple<BV> {
+354:     #[inline] fn try_rank(&self, index: usize) -> Option<usize> {
+355:         Self::try_rank(self, index).map(|r| r as usize)
+356:     }
+357: 
+```
+Preferred plan when such an argument is involved: call `rank(&self, index: usize)` (src/rank_select/mod.rs:20) or `try_rank0(&self, index: usize)` (src/rank_select/mod.rs:31) or `as_ref(&self)` (src/rank_select/mod.rs:350) directly from the injection module with the violating values.
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = &self; arg1 = index: usize.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg1 = 18446744073575301120 (8 bytes)
+counterexample value: target call arg0.l1ranks.length = 0 (8 bytes)
+counterexample value: target call arg0.l2ranks.data_ptr = 7854278031940386832 (8 bytes)

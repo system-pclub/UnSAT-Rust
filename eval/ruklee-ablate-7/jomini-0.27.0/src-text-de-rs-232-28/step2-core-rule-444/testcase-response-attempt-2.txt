@@ -1,0 +1,69 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-de-rs-232-28-step2-core-rule-444-45cbb28b8e")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_de_rs_232_28_step2_core_rule_444_45cbb28b8e() {
+    use serde::de::{DeserializeSeed, IntoDeserializer, Visitor};
+    use std::cell::Cell;
+
+    struct Seed;
+
+    impl<'de> DeserializeSeed<'de> for Seed {
+        type Value = ();
+
+        fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+        where
+            D: serde::de::Deserializer<'de>,
+        {
+            deserializer.deserialize_any(UnitVisitor)
+        }
+    }
+
+    struct UnitVisitor;
+
+    impl<'de> Visitor<'de> for UnitVisitor {
+        type Value = ();
+
+        fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+            f.write_str("unit")
+        }
+
+        fn visit_unit<E>(self) -> Result<Self::Value, E> {
+            Ok(())
+        }
+    }
+
+    struct FlipReader {
+        step: Cell<u8>,
+    }
+
+    impl FlipReader {
+        fn new() -> Self {
+            Self { step: Cell::new(0) }
+        }
+
+        fn next(&self) -> Result<Option<crate::text::reader::Token<'static>>, crate::text::ReaderError> {
+            let n = self.step.get();
+            self.step.set(n.wrapping_add(1));
+            if n == 0 {
+                Ok(Some(crate::text::reader::Token::Close))
+            } else {
+                Ok(None)
+            }
+        }
+
+        fn eof_error(&self) -> crate::text::ReaderError {
+            let _ = self.step.get();
+            crate::text::ReaderError::from(crate::text::ReaderErrorKind::Eof)
+        }
+    }
+
+    let reader = FlipReader::new();
+    let de = Box::leak(Box::new(crate::text::de::TextReaderDeserializer {
+        reader,
+        encoding: crate::Windows1252Encoding::new(),
+    }));
+
+    let mut map = crate::text::de::TextReaderMap::new(de as *const _, false);
+    let _ = map.next_key_seed(Seed);
+}
+```

@@ -1,0 +1,31 @@
+```rust
+#[cfg(feature = "unsat-poc-src-source-global-alloc-rs-93-31-file-core-api-08d9cfec803b348f04956373-rule-003-2a5e95b9ce")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_source_global_alloc_rs_93_31_file_core_api_08d9cfec803b348f04956373_rule_003_2a5e95b9ce() {
+    use core::alloc::Layout;
+    use crate::{base::binning::DefaultBinning, source::GlobalAllocSource, TalcCell};
+
+    struct TinyAlloc;
+
+    impl core::alloc::GlobalAlloc for TinyAlloc {
+        fn alloc(&self, _layout: Layout) -> *mut u8 {
+            core::ptr::null_mut()
+        }
+
+        fn dealloc(&self, _ptr: *mut u8, _layout: Layout) {}
+    }
+
+    let mut talc = TalcCell::new(GlobalAllocSource::with_block_size(TinyAlloc, 1));
+    let talc = talc.get_mut();
+
+    talc.source.block_size = 1;
+    talc.source.allocation_chain = None;
+    talc.source.allocator = TinyAlloc;
+
+    let layout = Layout::from_size_align(usize::MAX - 1023, 1024).unwrap();
+    let _ = <crate::source::GlobalAllocSource<TinyAlloc> as crate::source::Source>::acquire::<DefaultBinning>(
+        talc,
+        layout,
+    );
+}
+```

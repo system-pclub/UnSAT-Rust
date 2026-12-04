@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "violations": [
+    {
+      "file": "src/bitmap/bitmap_ops.rs",
+      "function": "bitmap::bitmap_ops::chunk_iter_to_vec",
+      "unsafe_api": "std::ptr::write",
+      "requirement": "If `size_of::<T>()` is nonzero, safety of `write::<T>(dst, src)` requires the entire `size_of::<T>()`-byte range starting at `dst` to lie within the bounds of the allocated object from which `dst` is derived, as determined by its provenance. Each stack-allocated variable is a separate allocated object. This condition is necessary but not sufficient for validity.",
+      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+    }
+  ],
+  "crate": "arrow2-0.18.0",
+  "setting": "ablate-7",
+  "function": "bitmap::bitmap_ops::chunk_iter_to_vec",
+  "callsite": {
+    "target_index": 41,
+    "id": "src-bitmap-bitmap_ops-rs-42-14",
+    "llvm_id": "src-bitmap-bitmap_ops-rs-42-14",
+    "path": "src/bitmap/bitmap_ops.rs",
+    "line": 42,
+    "col": 14,
+    "caller": "bitmap::bitmap_ops::chunk_iter_to_vec",
+    "unsafe_callee": "std::ptr::write",
+    "unsafe_callee_path": "rust/library/core/src/ptr/mod.rs",
+    "unsafe_callee_line_start": 1557
+  },
+  "rule_id": "step2-core-rule-562",
+  "rule": "If `size_of::<T>()` is nonzero, safety of `write::<T>(dst, src)` requires the entire `size_of::<T>()`-byte range starting at `dst` to lie within the bounds of the allocated object from which `dst` is derived, as determined by its provenance. Each stack-allocated variable is a separate allocated object. This condition is necessary but not sufficient for validity.",
+  "dsl": "$1.$mem.size == 0 or ($1.$mem.alloc.start <= $1.$mem.start and $1.$mem.end <= $1.$mem.alloc.end)",
+  "status": "violation",
+  "backend": "klee",
+  "classification": "unconfirmed_candidate",
+  "full_rerun_passed": false,
+  "execution": {
+    "duration_ms": 160227.0,
+    "duration_sec": 160.227,
+    "compose_duration_sec": 160.227,
+    "testcase_duration_sec": null,
+    "returncode": 0,
+    "timed_out": false,
+    "duration_scope": "compose_only"
+  },
+  "validation_status": {
+    "testcase": "error",
+    "rerun": "not-run"
+  },
+  "error": "testcase generation/build failed after 3 attempts:\nerror[E0200]: the trait `trusted_len::TrustedLen` requires an `unsafe impl` declaration\n   --> src/bitmap/bitmap_ops.rs:319:5\n    |\n319 |     impl crate::trusted_len::TrustedLen for BadIter {}\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: the trait `trusted_len::TrustedLen` enforces invariants that the compiler can't check. Review the trait documentation and make sure this implementation upholds those invariants before adding the `unsafe` keyword\nhelp: add `unsafe` to this trait implementation\n    |\n319 |     unsafe impl crate::trusted_len::TrustedLen for BadIter {}\n    |     ++++++\n\n\nerror: could not compile `arrow2` (lib) due to 1 previous error; 31 warnings emitted",
+  "evidence": {
+    "native_result": "/unsat-rust/eval/ruklee-ablate-7/arrow2-0.18.0/src-bitmap-bitmap_ops-rs-42-14/step2-core-rule-562/native-result.json",
+    "metadata": "/unsat-rust/crates/arrow2-0.18.0.json",
+    "archive_index": "/unsat-rust/eval/ruklee-ablate-7/arrow2-0.18.0/archive-index.json",
+    "compose_log": "/unsat-rust/eval/ruklee-ablate-7/arrow2-0.18.0/src-bitmap-bitmap_ops-rs-42-14/step2-core-rule-562/klee.log",
+    "control_chain": "/unsat-rust/eval/ruklee-ablate-7/arrow2-0.18.0/src-bitmap-bitmap_ops-rs-42-14/step2-core-rule-562/klee-control-chains.json",
+    "testcase_prompt": null,
+    "testcase_response": null,
+    "generation_request": null,
+    "generation_response": null,
+    "rerun_log": null
+  }
+}

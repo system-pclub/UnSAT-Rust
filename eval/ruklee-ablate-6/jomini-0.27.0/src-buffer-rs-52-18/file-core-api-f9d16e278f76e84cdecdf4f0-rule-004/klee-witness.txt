@@ -1,0 +1,76 @@
+Target callsite id: src-buffer-rs-52-18
+
+Rule id: file-core-api-f9d16e278f76e84cdecdf4f0-rule-004
+
+Safety requirement of the target callee (violated): A nonempty byte range is contained within one live originating allocation
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.start <= $1.$mem.start and $1.$mem.start + $2 * $1.$mem.size <= $1.$mem.alloc.end)
+  $1 = data: * const T (argument)
+  $2 = len: usize (argument)
+  $3 = 'a: lifetime metadata (lifetime_parameter)
+  $4 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN6buffer12BufferWindow6windowE_src_buffer_rs_52_18.arg0.end = 255 (8 bytes)
+  __klee_target_ZN6buffer12BufferWindow6windowE_src_buffer_rs_52_18.arg0.start = 0 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `window` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/binary/reader.rs:126
+```rust
+118:     /// assert_eq!(reader.read().unwrap(), Token::Open);
+119:     /// assert!(reader.skip_container().is_ok());
+120:     /// assert_eq!(reader.read().unwrap(), Token::Id(0xffff));
+121:     /// ```
+122:     #[inline]
+123:     pub fn skip_container(&mut self) -> Result<(), ReaderError> {
+124:         let mut depth = 1;
+125:         loop {
+126:             while let Ok((id, data)) = read_id(self.buf.window()) {
+127:                 match id {
+128:                     LexemeId::CLOSE => {
+```
+src/buffer.rs:133
+```rust
+125:     }
+126: 
+127:     #[test]
+128:     fn buffer_window_unsafe_paths_instantiate() {
+129:         let data = b"abcdef";
+130:         let mut window = BufferWindow::from_slice(data);
+131: 
+132:         window.advance(1);
+133:         let _ = window.window();
+134:         let _ = window.window_len();
+135:         let _ = window.consumed_data();
+```
+src/text/reader.rs:382
+```rust
+374:                         self.buf.advance_to(ptr);
+375:                         return (Some(Token::Operator(Operator::GreaterThan)), None);
+376:                     } else {
+377:                         self.buf.advance_to(ptr.add(1));
+378:                         return (Some(Token::Operator(Operator::GreaterThanEqual)), None);
+379:                     }
+380:                 }
+381:                 b'\xef' if matches!(self.utf8, Utf8Bom::Unknown) => {
+382:                     match self.buf.window().get(..3) {
+383:                         Some([0xef, 0xbb, 0xbf]) => {
+384:                             self.utf8 = Utf8Bom::Present;
+```
+Preferred plan when such an argument is involved: call `skip_container(&mut self)` (src/binary/reader.rs:123) or `buffer_window_unsafe_paths_instantiate()` (src/buffer.rs:128) directly from the injection module with the violating values.
+
+Safe in-crate functions that produce the target caller's argument types (use them when a type has no public constructor that yields the needed state, e.g. a non-empty collection):
+safe functions returning `BufferWindow` that can build it:
+  src/buffer.rs:182 [impl BufferWindowBuilder] pub fn build(self) -> BufferWindow
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = &self.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg0.end = 255 (8 bytes)
+counterexample value: target call arg0.start = 0 (8 bytes)

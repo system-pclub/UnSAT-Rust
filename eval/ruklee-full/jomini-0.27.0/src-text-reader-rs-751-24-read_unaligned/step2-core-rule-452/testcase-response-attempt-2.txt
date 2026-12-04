@@ -1,0 +1,40 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-reader-rs-751-24-read-unaligned-step2-core-rule-452-853175ab7d")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_reader_rs_751_24_read_unaligned_step2_core_rule_452_853175ab7d() {
+    use std::cell::Cell;
+    use std::io::{self, Read};
+
+    struct ShortRead {
+        data: &'static [u8],
+        pos: Cell<usize>,
+    }
+
+    impl Read for ShortRead {
+        fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+            let pos = self.pos.get();
+            if pos >= self.data.len() {
+                return Ok(0);
+            }
+            let n = (self.data.len() - pos).min(out.len());
+            out[..n].copy_from_slice(&self.data[pos..pos + n]);
+            self.pos.set(pos + n);
+            Ok(n)
+        }
+    }
+
+    let backing: Box<[u8]> = vec![b' ', b' ', b' ', b' ', b' ', b' ', b' ', b' ', b'{'].into_boxed_slice();
+    let reader = ShortRead {
+        data: b"",
+        pos: Cell::new(0),
+    };
+
+    let tr = crate::text::reader::TokenReaderBuilder::new()
+        .buffer(backing)
+        .buffer_len(9)
+        .build(reader);
+
+    let mut tr = tr;
+    let _ = tr.read();
+}
+```

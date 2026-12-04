@@ -1,0 +1,69 @@
+```rust
+#[cfg(feature = "unsat-poc-src-compressor-rs-137-16-step2-core-rule-547-135b8f0f04")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_compressor_rs_137_16_step2_core_rule_547_135b8f0f04() {
+    use core::mem::MaybeUninit;
+
+    struct M;
+
+    impl simd::Machine for M {
+        type u128x1 = u128;
+        type u128x2 = (u128, u128);
+        type u32x4 = [u32; 4];
+        type u64x2 = [u64; 2];
+        type u32x4x2 = [[u32; 4]; 2];
+        type u64x2x2 = [[u64; 2]; 2];
+        type u64x4 = [u64; 4];
+        type u32x4x4 = [[u32; 4]; 4];
+        type u64x2x4 = [[u64; 2]; 4];
+        type u128x4 = [u128; 4];
+
+        fn unpack(x: simd::vec128_storage) -> Self::u128x1 {
+            let mut out = MaybeUninit::<u128>::uninit();
+            let src = &x as *const simd::vec128_storage as *const u8;
+            let dst = out.as_mut_ptr() as *mut u8;
+            let mut i = 0;
+            while i < core::mem::size_of::<u128>() {
+                dst.wrapping_add(i).write(src.wrapping_add(i).read());
+                i += 1;
+            }
+            out.assume_init()
+        }
+
+        fn instance() -> Self {
+            M
+        }
+    }
+
+    impl simd::Swap64 for u128 {
+        fn swap64(self) -> Self {
+            self
+        }
+    }
+
+    impl simd::AndNot for u128 {
+        fn andnot(self, rhs: Self) -> Self {
+            self & !rhs
+        }
+    }
+
+    impl simd::VZip for [u128; 2] {
+        type Output = (u128, u128);
+        fn vzip(self) -> Self::Output {
+            (self[0], self[1])
+        }
+    }
+
+    impl simd::Vec2 for (u128, u128) {
+        type Item = u128;
+        fn extract(&self, idx: usize) -> u128 {
+            if idx == 0 { self.0 } else { self.1 }
+        }
+    }
+
+    let mach = M;
+    let mut state = [simd::vec128_storage::default(); 8];
+    let data = [0u8; 64];
+    compressor::f8_impl(mach, &mut state, data.as_ptr());
+}
+```

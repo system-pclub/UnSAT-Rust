@@ -1,0 +1,39 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-reader-rs-751-24-add-483-45-step2-core-rule-432-06ed4277aa")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_reader_rs_751_24_add_483_45_step2_core_rule_432_06ed4277aa() {
+    use std::io::{self, Read};
+
+    struct OneByteReader {
+        done: bool,
+    }
+
+    impl Read for OneByteReader {
+        fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+            if self.done || out.is_empty() {
+                return Ok(0);
+            }
+            out[0] = b'"';
+            self.done = true;
+            Ok(1)
+        }
+    }
+
+    let mut reader = crate::text::reader::TokenReader::new(OneByteReader { done: false });
+
+    let backing = Box::new([b'"', b'A', b'"', b'X', b'Y', b'Z', b'W', b'Q', b'R', b'S', b'T', b'U']);
+    let ptr = backing.as_ptr();
+    let end = ptr.wrapping_add(12);
+
+    reader.buf = crate::buffer::BufferWindow {
+        buf: backing,
+        start_buf: ptr,
+        start: ptr,
+        end,
+        prior_reads: 0,
+    };
+    reader.utf8 = crate::text::reader::Utf8Bom::NotPresent;
+
+    let _ = reader.read();
+}
+```

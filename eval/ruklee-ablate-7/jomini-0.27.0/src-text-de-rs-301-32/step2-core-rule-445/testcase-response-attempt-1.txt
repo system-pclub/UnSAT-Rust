@@ -1,0 +1,43 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-de-rs-301-32-step2-core-rule-445-b1549700b3")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_de_rs_301_32_step2_core_rule_445_b1549700b3() {
+    use crate::text::de::TextReaderTokenDeserializer;
+    use crate::text::{Operator, Token};
+    use std::borrow::Cow;
+
+    struct DummyEncoding;
+    impl crate::Encoding for DummyEncoding {
+        fn decode<'a>(&self, data: &'a [u8]) -> Cow<'a, str> {
+            Cow::Borrowed(std::str::from_utf8(data).unwrap_or(""))
+        }
+    }
+
+    struct DummyRead;
+    impl std::io::Read for DummyRead {
+        fn read(&mut self, _buf: &mut [u8]) -> std::io::Result<usize> {
+            Ok(0)
+        }
+    }
+
+    let backing = [0u8; 1];
+    let de = crate::text::de::TextReaderDeserializer {
+        reader: crate::text::TokenReader::new(DummyRead),
+        encoding: DummyEncoding,
+    };
+
+    let de_ptr: *const &mut crate::text::de::TextReaderDeserializer<_, _> = &(&mut { de });
+    let token = Token::Quoted(crate::Scalar::new(&backing[..]));
+
+    let d = TextReaderTokenDeserializer {
+        de: de_ptr,
+        token,
+        op: Operator::Equal,
+    };
+
+    let _ = <TextReaderTokenDeserializer<'_, _, _> as serde::de::Deserializer>::deserialize_any(
+        d,
+        serde::de::value::StrDeserializer::<crate::Error>::new("x"),
+    );
+}
+```

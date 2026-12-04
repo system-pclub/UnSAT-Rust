@@ -1,0 +1,70 @@
+Target callsite id: src-lib-rs-502-17
+
+Rule id: step2-core-rule-510
+
+Safety requirement of the target callee (violated): For `drop_in_place(to_drop)` to be safe, `to_drop` must be nonnull, even if `T` has size zero.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $1.$mem.start != 0
+  $1 = to_drop: * mut T (argument)
+  $2 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  _ZN11stackvector17StackVec$LT$A$GT$8truncate17h17c9178e40de5f62E.arg0.length = 768609027674341377 (8 bytes)
+  _ZN11stackvector17StackVec$LT$A$GT$8truncate17h17c9178e40de5f62E.arg1 = 768609027674341376 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `truncate` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/lib.rs:538
+```rust
+530:         let len = self.len();
+531:         self.swap(len - 1, index);
+532:         unsafe { self.pop().unchecked_unwrap() }
+533:     }
+534: 
+535:     /// Remove all elements from the vector.
+536:     #[inline]
+537:     pub fn clear(&mut self) {
+538:         self.truncate(0);
+539:     }
+540: 
+```
+src/lib.rs:670
+```rust
+662:         let len = self.len();
+663:         for i in 0..len {
+664:             if !f(&mut self[i]) {
+665:                 del += 1;
+666:             } else if del > 0 {
+667:                 self.swap(i - del, i);
+668:             }
+669:         }
+670:         self.truncate(len - del);
+671:     }
+672: 
+```
+src/lib.rs:710
+```rust
+702:                         let p_w = p_wm1.offset(1);
+703:                         mem::swap(&mut *p_r, &mut *p_w);
+704:                     }
+705:                     w += 1;
+706:                 }
+707:             }
+708:         }
+709: 
+710:         self.truncate(w);
+711:     }
+712: 
+```
+Preferred plan when such an argument is involved: call `clear(&mut self)` (src/lib.rs:537) or `into_inner(self)` (src/lib.rs:643) or `dedup_by(&mut self, mut same_bucket: F)` (src/lib.rs:682) directly from the injection module with the violating values.
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = &mut self; arg1 = len: usize.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg0.length = 768609027674341377 (8 bytes)
+counterexample value: target call arg1 = 768609027674341376 (8 bytes)

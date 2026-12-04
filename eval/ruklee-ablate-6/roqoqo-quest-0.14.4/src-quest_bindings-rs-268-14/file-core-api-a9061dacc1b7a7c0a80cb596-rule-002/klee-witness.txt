@@ -1,0 +1,75 @@
+Target callsite id: src-quest_bindings-rs-268-14
+
+Rule id: file-core-api-a9061dacc1b7a7c0a80cb596-rule-002
+
+Safety requirement of the target callee (violated): For a nonzero byte offset, the entire forward range must remain within the live originating allocation.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.start <= $1.$mem.start and $1.$mem.start + $2 * $1.$mem.size <= $1.$mem.alloc.end)
+  $1 = self: * mut T (argument)
+  $2 = count: usize (argument)
+  $3 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN14quest_bindings14ComplexMatrixN3setE_src_quest_bindings_rs_271_13.arg2 = 35184372088831 (8 bytes)
+  __klee_target_ZN14quest_bindings14ComplexMatrixN3setE_src_quest_bindings_rs_271_13.arg0.dimension = 35184372088833 (8 bytes)
+  __klee_target_ZN14quest_bindings14ComplexMatrixN3setE_src_quest_bindings_rs_271_13.arg1 = 35184372088832 (8 bytes)
+  __klee_target_ZN14quest_bindings14ComplexMatrixN3setE_src_quest_bindings_rs_271_13.arg0.complex_matrix.real = 18446462598665732088 (8 bytes)
+  compose_load_alloc_start3 = 18446744073642442744 (8 bytes)
+  compose_load_alloc_end4 = 18446744073642442752 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `set` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/interface/gate_operations.rs:55
+```rust
+47: 
+48: pub fn execute_generic_three_qubit_operation(
+49:     operation: &ThreeQubitGateOperation,
+50:     qureg: &mut Qureg,
+51: ) -> Result<(), RoqoqoBackendError> {
+52:     let unitary_matrix = operation.unitary_matrix()?;
+53:     let mut complex_matrix = ComplexMatrixN::new(3_u32);
+54:     for ((row, column), value) in unitary_matrix.indexed_iter() {
+55:         complex_matrix.set(row, column, *value).map_err(|err| {
+56:             RoqoqoBackendError::GenericError {
+57:                 msg: err.to_string(),
+```
+src/interface/gate_operations.rs:85
+```rust
+77: pub fn execute_generic_multi_qubit_operation(
+78:     operation: &MultiQubitGateOperation,
+79:     qureg: &mut Qureg,
+80: ) -> Result<(), RoqoqoBackendError> {
+81:     let unitary_matrix = operation.unitary_matrix()?;
+82:     let number_qubits = operation.qubits().len() as i32;
+83:     let mut complex_matrix = ComplexMatrixN::new(number_qubits as u32);
+84:     for ((row, column), value) in unitary_matrix.indexed_iter() {
+85:         complex_matrix.set(row, column, *value).map_err(|err| {
+86:             RoqoqoBackendError::GenericError {
+87:                 msg: err.to_string(),
+```
+src/lib.rs:49
+```rust
+41:     #[ignore = "compile-only LLVM IR instantiation"]
+42:     fn instantiate_mirscan_callers() {
+43:         let mut qureg = super::Qureg::new(1, false);
+44:         let _ = qureg.probabilites();
+45:         let _ = qureg.state_vector();
+46:         let _ = qureg.density_matrix_flattened_row_major();
+47: 
+48:         let mut matrix = super::ComplexMatrixN::new(1);
+49:         let _ = matrix.set(0, 0, Complex64::new(0.0, 0.0));
+50: 
+51:         let operation = Operation::from(DefinitionBit::new("ir".to_owned(), 1, true));
+```
+Preferred plan when such an argument is involved: call `instantiate_mirscan_callers()` (src/lib.rs:42) directly from the injection module with the violating values.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg2 = 35184372088831 (8 bytes)
+counterexample value: target call arg0.dimension = 35184372088833 (8 bytes)
+counterexample value: target call arg1 = 35184372088832 (8 bytes)
+counterexample value: target call arg0.complex_matrix.real = 18446462598665732088 (8 bytes)

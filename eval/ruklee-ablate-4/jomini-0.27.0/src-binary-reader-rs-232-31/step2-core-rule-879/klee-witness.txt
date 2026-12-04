@@ -1,0 +1,86 @@
+Target callsite id: src-binary-reader-rs-232-31
+
+Rule id: step2-core-rule-879
+
+Safety requirement of the target callee (violated): For safety, `data` must be valid for reads of `len * size_of::<T>()` bytes, where `len` is the number of elements, not bytes.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.size <= $1.$mem.readable_size
+  $1 = data: * const T (argument)
+  $2 = len: usize (argument)
+  $3 = 'a: lifetime metadata (lifetime_parameter)
+  $4 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  compose_vec_base1 = 19026614295882967 (8 bytes)
+  _ZN6jomini6binary6reader18TokenReaderBuilder5build17h20babfb0ee3899c3E.arg1.buffer.buffer_len = 9200853716766182049 (8 bytes)
+  _ZN6jomini6binary6reader20TokenReader$LT$R$GT$4next17h1720861d3ba7058cE.arg0.discriminant = 0 (8 bytes)
+  _ZN6jomini6binary6reader18TokenReaderBuilder5build17h20babfb0ee3899c3E.arg2.slice_data.virtual_base = 140279367581696 (8 bytes)
+  _ZN6jomini6binary6reader18TokenReaderBuilder5build17h20babfb0ee3899c3E.arg3 = 0 (8 bytes)
+  _ZN6jomini6binary6reader18TokenReaderBuilder5build17h20babfb0ee3899c3E.arg1.buffer.buffer.discriminant = 0 (8 bytes)
+  __klee_keep_ZN6binary6reader18TokenReaderBuilder10buffer_lenE.arg2 = 9200853716766182049 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `next` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/bin/fmt.rs:9
+```rust
+1: use std::{error, io};
+2: 
+3: fn main() -> Result<(), Box<dyn error::Error>> {
+4:     let mut reader = jomini::text::TokenReader::new(io::stdin().lock());
+5: 
+6:     let stdout = io::stdout().lock();
+7:     let mut writer = jomini::TextWriterBuilder::new().from_writer(stdout);
+8: 
+9:     while let Some(token) = reader.next()? {
+10:         match token {
+11:             jomini::text::Token::Open => {
+```
+src/bin/token.rs:42
+```rust
+34:             },
+35:         },
+36:         None => Needle::Token(0),
+37:     };
+38: 
+39:     let stdin = io::stdin();
+40:     let mut reader = jomini::binary::TokenReader::new(stdin.lock());
+41:     let mut state = 0;
+42:     while let Some(token) = reader.next()? {
+43:         match token {
+44:             jomini::binary::Token::Equal => {
+```
+src/binary/de.rs:96
+```rust
+88:     type Error = Error;
+89: 
+90:     #[inline]
+91:     fn next_key_seed<K>(&mut self, seed: K) -> Result<Option<K::Value>, Self::Error>
+92:     where
+93:         K: DeserializeSeed<'de>,
+94:     {
+95:         loop {
+96:             match unsafe { self.de.read() }.reader.next() {
+97:                 Ok(Some(Token::Close)) => return Ok(None),
+98:                 Ok(Some(Token::Open)) => {
+```
+Preferred plan when such an argument is involved: call `main()` (src/bin/fmt.rs:3) or `main()` (src/bin/token.rs:26) or `next_key_seed(&mut self, seed: K)` (src/binary/de.rs:91) directly from the injection module with the violating values.
+
+Safe in-crate functions that produce the target caller's argument types (use them when a type has no public constructor that yields the needed state, e.g. a non-empty collection):
+safe functions returning `Read` that can build it:
+  src/text/de.rs:130 pub fn from_windows1252_reader<T, R>(reader: R) -> Result<T, Error> where T: DeserializeOwned, R: Read,
+  src/text/de.rs:139 pub fn from_utf8_reader<T, R>(reader: R) -> Result<T, Error> where T: DeserializeOwned, R: Read,
+  src/text/de.rs:787 [impl TextDeserializer<'_, '_, Windows1252Encoding>] pub fn from_windows1252_reader<R>( reader: TokenReader<R>, ) -> TextReaderDeserializer<R, Windows1252Encoding> where R: Read,
+  src/text/de.rs:802 [impl TextDeserializer<'_, '_, Utf8Encoding>] pub fn from_utf8_reader<R>(reader: TokenReader<R>) -> TextReaderDeserializer<R, Utf8Encoding> where R: Read,
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg1.buffer.buffer_len = 9200853716766182049 (8 bytes)
+counterexample value: target call arg0.discriminant = 0 (8 bytes)
+counterexample value: target call arg2.slice_data.virtual_base = 140279367581696 (8 bytes)
+counterexample value: target call arg3 = 0 (8 bytes)
+counterexample value: target call arg1.buffer.buffer.discriminant = 0 (8 bytes)
+counterexample value: __klee_keeptarget call arg2 = 9200853716766182049 (8 bytes)

@@ -1,0 +1,28 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-reader-rs-751-24-read-unaligned-step2-core-rule-453-f76e74c7cc")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_reader_rs_751_24_read_unaligned_step2_core_rule_453_f76e74c7cc() {
+    struct R {
+        data: &'static [u8],
+    }
+
+    impl std::io::Read for R {
+        fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+            let n = self.data.len().min(out.len());
+            out[..n].copy_from_slice(&self.data[..n]);
+            Ok(n)
+        }
+    }
+
+    let backing: &'static [u8] = Box::leak(vec![b'a'; 9].into_boxed_slice());
+    let reader = R { data: backing };
+    let mut tr = crate::text::reader::TokenReader::new(reader);
+
+    tr.buf = crate::buffer::BufferWindow::from_slice(backing);
+    tr.buf.start = tr.buf.buf.as_ptr();
+    tr.buf.end = tr.buf.start.wrapping_add(9);
+    tr.utf8 = crate::text::reader::Utf8Bom::Unknown;
+
+    let _ = tr.read();
+}
+```

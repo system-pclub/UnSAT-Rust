@@ -1,0 +1,72 @@
+```rust
+#[cfg(feature = "unsat-poc-src-binary-de-rs-122-34-step2-core-rule-444-650f987e75")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_binary_de_rs_122_34_step2_core_rule_444_650f987e75() {
+    use serde::de::{DeserializeSeed, IntoDeserializer, Visitor};
+    use std::marker::PhantomData;
+
+    struct Seed;
+    impl<'de> DeserializeSeed<'de> for Seed {
+        type Value = ();
+        fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+        where
+            D: serde::Deserializer<'de>,
+        {
+            deserializer.deserialize_any(UnitVisitor)
+        }
+    }
+
+    struct UnitVisitor;
+    impl<'de> Visitor<'de> for UnitVisitor {
+        type Value = ();
+        fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+            f.write_str("unit")
+        }
+        fn visit_unit<E>(self) -> Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            Ok(())
+        }
+    }
+
+    struct DummyResolver;
+    impl crate::binary::TokenResolver for DummyResolver {
+        fn resolve(&self, _token: u16) -> Option<&str> {
+            None
+        }
+    }
+
+    struct DummyFlavor;
+    impl crate::Encoding for DummyFlavor {
+        fn decode<'a>(&self, data: &'a [u8]) -> std::borrow::Cow<'a, str> {
+            std::borrow::Cow::Borrowed(std::str::from_utf8(data).unwrap_or(""))
+        }
+    }
+    impl crate::binary::BinaryFlavor for DummyFlavor {
+        fn visit_f32(&self, data: [u8; 4]) -> f32 {
+            f32::from_le_bytes(data)
+        }
+        fn visit_f64(&self, data: [u8; 8]) -> f64 {
+            f64::from_le_bytes(data)
+        }
+    }
+
+    let mut backing = [0u8; 1];
+    let reader = std::io::Cursor::new(&mut backing[..]);
+    let builder = crate::binary::BinaryDeserializer::builder_flavor(DummyFlavor);
+    let mut de = builder.from_reader(reader, &DummyResolver);
+
+    let de_ptr: *const &mut crate::binary::de::BinaryReaderDeserializer<'_, DummyResolver, DummyFlavor, _> =
+        &mut de;
+    let mut map = crate::binary::de::BinaryReaderMap {
+        de: de_ptr,
+        root: false,
+    };
+
+    let _ = <crate::binary::de::BinaryReaderMap<'_, '_, DummyResolver, DummyFlavor, _> as serde::de::MapAccess<'_>>::next_value_seed(
+        &mut map,
+        Seed,
+    );
+}
+```

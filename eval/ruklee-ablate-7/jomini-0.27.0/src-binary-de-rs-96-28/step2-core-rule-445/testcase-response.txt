@@ -1,0 +1,54 @@
+```rust
+#[cfg(feature = "unsat-poc-src-binary-de-rs-96-28-step2-core-rule-445-3b7bddd4d0")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_binary_de_rs_96_28_step2_core_rule_445_3b7bddd4d0() {
+    use std::io::Cursor;
+
+    #[derive(Clone, Copy, Default)]
+    struct BadFlavor;
+
+    impl crate::Encoding for BadFlavor {
+        fn decode<'a>(&self, data: &'a [u8]) -> std::borrow::Cow<'a, str> {
+            crate::Windows1252Encoding::decode(data)
+        }
+    }
+
+    impl crate::binary::BinaryFlavor for BadFlavor {
+        fn visit_f32(&self, data: [u8; 4]) -> f32 {
+            f32::from_le_bytes(data)
+        }
+
+        fn visit_f64(&self, data: [u8; 8]) -> f64 {
+            f64::from_le_bytes(data)
+        }
+    }
+
+    let data = [0x03u8, 0x00, 0x04, 0x00];
+    let resolver = std::collections::HashMap::<u16, String>::new();
+    let builder = crate::binary::de::BinaryDeserializerBuilder::with_flavor(BadFlavor);
+    let mut de = builder.from_reader(Cursor::new(&data[..]), &resolver);
+
+    let de_ptr: *const &mut crate::binary::de::BinaryReaderDeserializer<
+        '_,
+        std::collections::HashMap<u16, String>,
+        BadFlavor,
+        Cursor<&[u8]>,
+    > = &mut de;
+
+    let mut map = crate::binary::de::BinaryReaderMap::new(de_ptr, false);
+
+    struct Seed;
+    impl<'de> serde::de::DeserializeSeed<'de> for Seed {
+        type Value = ();
+        fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+        where
+            D: serde::de::Deserializer<'de>,
+        {
+            let _ = deserializer;
+            Ok(())
+        }
+    }
+
+    let _ = serde::de::MapAccess::next_key_seed(&mut map, Seed);
+}
+```

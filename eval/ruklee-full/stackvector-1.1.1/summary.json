@@ -8,7 +8,7 @@
       "file": "src/lib.rs",
       "function": "StackVec::<A>::from_vec",
       "unsafe_api": "std::mem::uninitialized",
-      "requirement": "Calling `uninitialized::<T>()` requires that the uninitialized memory produced satisfies `T`'s initialization invariant. Calling it for nearly all types, including integer types and arrays of integer types, causes immediate undefined behavior even if the result is unused.",
+      "requirement": "The caller of `uninitialized::<T>()` must guarantee that the produced value is fully initialized according to `T`'s initialization invariant; otherwise, the call causes immediate undefined behavior.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
@@ -29,168 +29,133 @@
       "file": "src/lib.rs",
       "function": "StackVec::<A>::pop",
       "unsafe_api": "std::ptr::read",
-      "requirement": "For safety, `src` must be valid for reading `size_of::<T>()` bytes.",
+      "requirement": "For `read::<T>(src)` to be safe, `src` must be valid for reading `size_of::<T>()` bytes. For a nonzero-sized read, this requires, but is not necessarily ensured by, `src` being non-null and the entire accessed memory range lying within the bounds of the allocated object from which `src` is derived, as determined by its provenance; each stack-allocated variable is a separate allocated object.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::pop",
       "unsafe_api": "std::ptr::read",
-      "requirement": "If `size_of::<T>()` is nonzero, `src` must be non-null for safety.",
-      "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
-    },
-    {
-      "file": "src/lib.rs",
-      "function": "StackVec::<A>::pop",
-      "unsafe_api": "std::ptr::read",
-      "requirement": "If `size_of::<T>()` is nonzero, the entire range of `size_of::<T>()` bytes starting at `src` must lie within the allocated object from which `src` is derived, as determined by its provenance; this is necessary but not always sufficient for read validity. Each stack-allocated variable is a separate allocated object.",
-      "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
-    },
-    {
-      "file": "src/lib.rs",
-      "function": "StackVec::<A>::pop",
-      "unsafe_api": "std::ptr::read",
-      "requirement": "When `size_of::<T>()` is zero, every pointer, including a null pointer, satisfies the read-validity requirement; this does not waive the alignment or initialization requirements.",
+      "requirement": "When `size_of::<T>()` is zero, every pointer, including a null pointer, satisfies the read-validity requirement of `read::<T>(src)`; this does not waive its alignment or initialization requirements.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::truncate",
       "unsafe_api": "std::ptr::drop_in_place",
-      "requirement": "`to_drop` must be valid for both reads and writes of the pointed-to `T`. For nonzero-sized accesses, this requires, but is not necessarily ensured by, the entire accessed memory range being within the bounds of the allocated object determined by the pointer's provenance.",
+      "requirement": "For `drop_in_place(to_drop)` to be safe, `to_drop` must be valid for both reads and writes of the pointed-to value. For nonzero-sized accesses, this requires, but is not necessarily ensured by, the accessed memory range being entirely within the allocated object from which the pointer's provenance derives; each stack variable is a separate allocated object. For zero-sized accesses, every pointer is valid for access, but the separate alignment and nonnull requirements still apply.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::truncate",
       "unsafe_api": "std::ptr::drop_in_place",
-      "requirement": "`to_drop` must be nonnull, even if `T` has size 0.",
+      "requirement": "For `drop_in_place(to_drop)` to be safe, `to_drop` must be nonnull, even if `T` has size zero.",
       "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::remove",
       "unsafe_api": "std::ptr::read",
-      "requirement": "For safety, `src` must be valid for reading `size_of::<T>()` bytes.",
+      "requirement": "For `read::<T>(src)` to be safe, `src` must be valid for reading `size_of::<T>()` bytes. For a nonzero-sized read, this requires, but is not necessarily ensured by, `src` being non-null and the entire accessed memory range lying within the bounds of the allocated object from which `src` is derived, as determined by its provenance; each stack-allocated variable is a separate allocated object.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::remove",
       "unsafe_api": "std::ptr::read",
-      "requirement": "If `size_of::<T>()` is nonzero, `src` must be non-null for safety.",
-      "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
-    },
-    {
-      "file": "src/lib.rs",
-      "function": "StackVec::<A>::remove",
-      "unsafe_api": "std::ptr::read",
-      "requirement": "If `size_of::<T>()` is nonzero, the entire range of `size_of::<T>()` bytes starting at `src` must lie within the allocated object from which `src` is derived, as determined by its provenance; this is necessary but not always sufficient for read validity. Each stack-allocated variable is a separate allocated object.",
-      "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
-    },
-    {
-      "file": "src/lib.rs",
-      "function": "StackVec::<A>::remove",
-      "unsafe_api": "std::ptr::read",
-      "requirement": "When `size_of::<T>()` is zero, every pointer, including a null pointer, satisfies the read-validity requirement; this does not waive the alignment or initialization requirements.",
+      "requirement": "When `size_of::<T>()` is zero, every pointer, including a null pointer, satisfies the read-validity requirement of `read::<T>(src)`; this does not waive its alignment or initialization requirements.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::remove",
       "unsafe_api": "std::ptr::mut_ptr::<impl *mut T>::offset",
-      "requirement": "For safety, if `count * size_of::<T>()` is nonzero, the entire memory range between `self` and the resulting pointer must remain within the allocated object from which `self` is derived, and that range must not wrap around the edge of the address space.",
+      "requirement": "If the computed byte offset `count * size_of::<T>()` is non-zero, `self` must be derived from a pointer to an allocated object, and the entire memory range between `self` and the result must be within that allocated object without wrapping around the edge of the address space.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::remove",
       "unsafe_api": "std::intrinsics::copy",
-      "requirement": "`src` must be valid for reads of `count * size_of::<T>()` bytes. For a nonzero byte count, this requires a non-null pointer whose entire accessed range lies within the allocated object determined by its provenance; these conditions are necessary but not always sufficient for validity.",
+      "requirement": "`src` must be valid for reads of `count * size_of::<T>()` bytes. For a nonzero-sized access, `src` must be non-null and the entire accessed range must lie within the allocated object determined by its provenance; these conditions are necessary but not always sufficient for validity. For a zero-sized access, every pointer is valid.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::remove",
       "unsafe_api": "std::intrinsics::copy",
-      "requirement": "`dst` must be valid for writes of `count * size_of::<T>()` bytes. For a nonzero byte count, this requires a non-null pointer whose entire accessed range lies within the allocated object determined by its provenance; these conditions are necessary but not always sufficient for validity.",
+      "requirement": "`dst` must be valid for writes of `count * size_of::<T>()` bytes. For a nonzero-sized access, `dst` must be non-null and the entire accessed range must lie within the allocated object determined by its provenance; these conditions are necessary but not always sufficient for validity. For a zero-sized access, every pointer is valid.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::insert_many",
       "unsafe_api": "std::ptr::mut_ptr::<impl *mut T>::add",
-      "requirement": "If count * size_of::<T>() is non-zero, the entire memory range between self and the resulting pointer must be within the bounds of the allocated object from which self is derived, and must not wrap around the edge of the address space.",
+      "requirement": "For `self.add(count)` to be safe, if the computed byte offset `count * size_of::<T>()` is non-zero, the entire memory range between `self` and the result must be in bounds of the allocated object from which `self` is derived; in particular, this range must not wrap around the edge of the address space.",
       "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::insert_many",
       "unsafe_api": "std::intrinsics::copy",
-      "requirement": "`src` must be valid for reads of `count * size_of::<T>()` bytes. For a nonzero byte count, this requires a non-null pointer whose entire accessed range lies within the allocated object determined by its provenance; these conditions are necessary but not always sufficient for validity.",
+      "requirement": "`src` must be valid for reads of `count * size_of::<T>()` bytes. For a nonzero-sized access, `src` must be non-null and the entire accessed range must lie within the allocated object determined by its provenance; these conditions are necessary but not always sufficient for validity. For a zero-sized access, every pointer is valid.",
       "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::insert_many",
       "unsafe_api": "std::intrinsics::copy",
-      "requirement": "`dst` must be valid for writes of `count * size_of::<T>()` bytes. For a nonzero byte count, this requires a non-null pointer whose entire accessed range lies within the allocated object determined by its provenance; these conditions are necessary but not always sufficient for validity.",
+      "requirement": "`dst` must be valid for writes of `count * size_of::<T>()` bytes. For a nonzero-sized access, `dst` must be non-null and the entire accessed range must lie within the allocated object determined by its provenance; these conditions are necessary but not always sufficient for validity. For a zero-sized access, every pointer is valid.",
       "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::into_inner",
       "unsafe_api": "std::ptr::read",
-      "requirement": "For safety, `src` must point to a properly initialized value of type `T`.",
-      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
-    },
-    {
-      "file": "src/lib.rs",
-      "function": "StackVec::<A>::dedup_by",
-      "unsafe_api": "std::ptr::mut_ptr::<impl *mut T>::offset",
-      "requirement": "For safety, if `count * size_of::<T>()` is nonzero, the entire memory range between `self` and the resulting pointer must remain within the allocated object from which `self` is derived, and that range must not wrap around the edge of the address space.",
+      "requirement": "For `read::<T>(src)` to be safe, `src` must point to a properly initialized value of type `T`.",
       "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::insert_from_slice",
       "unsafe_api": "std::intrinsics::copy",
-      "requirement": "`src` must be valid for reads of `count * size_of::<T>()` bytes. For a nonzero byte count, this requires a non-null pointer whose entire accessed range lies within the allocated object determined by its provenance; these conditions are necessary but not always sufficient for validity.",
+      "requirement": "`src` must be valid for reads of `count * size_of::<T>()` bytes. For a nonzero-sized access, `src` must be non-null and the entire accessed range must lie within the allocated object determined by its provenance; these conditions are necessary but not always sufficient for validity. For a zero-sized access, every pointer is valid.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::insert_from_slice",
       "unsafe_api": "std::intrinsics::copy",
-      "requirement": "`dst` must be valid for writes of `count * size_of::<T>()` bytes. For a nonzero byte count, this requires a non-null pointer whose entire accessed range lies within the allocated object determined by its provenance; these conditions are necessary but not always sufficient for validity.",
+      "requirement": "`dst` must be valid for writes of `count * size_of::<T>()` bytes. For a nonzero-sized access, `dst` must be non-null and the entire accessed range must lie within the allocated object determined by its provenance; these conditions are necessary but not always sufficient for validity. For a zero-sized access, every pointer is valid.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::insert_from_slice",
       "unsafe_api": "std::intrinsics::copy_nonoverlapping",
-      "requirement": "`dst` must be valid for writes of `count * size_of::<T>()` bytes. For a nonzero byte count, this requires a non-null pointer whose entire accessed range lies within the allocated object determined by its provenance; these conditions alone are not necessarily sufficient for validity.",
+      "requirement": "`dst` must be valid for writes of `count * size_of::<T>()` bytes. For a nonzero-sized write, `dst` must be non-null, and the entire accessed range must lie within the allocated object determined by its provenance; this containment is necessary but not always sufficient for validity. Each stack-allocated variable is a separate allocated object. For a zero-sized write, every pointer, including null, is valid.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/lib.rs",
       "function": "StackVec::<A>::insert_from_slice",
       "unsafe_api": "std::intrinsics::copy_nonoverlapping",
-      "requirement": "The region beginning at `src` of length `count * size_of::<T>()` bytes must not overlap the region beginning at `dst` of the same length.",
+      "requirement": "The memory region beginning at `src` and extending for `count * size_of::<T>()` bytes must not overlap the memory region beginning at `dst` and extending for the same number of bytes.",
       "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
     },
     {
       "file": "src/lib.rs",
       "function": "<StackVec<A> as std::ops::Deref>::deref",
       "unsafe_api": "std::slice::from_raw_parts",
-      "requirement": "`data` must be valid for reads of `len * size_of::<T>()` bytes, where `len` is the number of elements of type `T`.",
+      "requirement": "For safety, `data` must be valid for reads of `len * size_of::<T>()` bytes, where `len` is the number of elements, not bytes.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/lib.rs",
       "function": "<StackVec<A> as std::ops::Deref>::deref",
       "unsafe_api": "std::slice::from_raw_parts",
-      "requirement": "The entire memory range of the returned slice must be contained within a single allocated object; it must not span multiple allocated objects.",
+      "requirement": "For safety, the entire memory range of the returned slice must be contained within a single allocated object; it must not span multiple allocated objects.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
@@ -211,30 +176,29 @@
       "file": "src/lib.rs",
       "function": "<StackVec<A> as std::ops::Drop>::drop",
       "unsafe_api": "std::ptr::drop_in_place",
-      "requirement": "`to_drop` must be valid for both reads and writes of the pointed-to `T`. For nonzero-sized accesses, this requires, but is not necessarily ensured by, the entire accessed memory range being within the bounds of the allocated object determined by the pointer's provenance.",
-      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+      "requirement": "For `drop_in_place(to_drop)` to be safe, `to_drop` must be valid for both reads and writes of the pointed-to value. For nonzero-sized accesses, this requires, but is not necessarily ensured by, the accessed memory range being entirely within the allocated object from which the pointer's provenance derives; each stack variable is a separate allocated object. For zero-sized accesses, every pointer is valid for access, but the separate alignment and nonnull requirements still apply.",
+      "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     }
   ],
-  "pair_count": 140,
+  "pair_count": 121,
   "uncovered_callsites": 5,
   "counts": {
-    "violation": 27,
-    "verified": 51,
-    "eval-error": 11,
-    "reached-timeout": 10,
-    "ok": 12,
-    "violation-timeout": 3,
-    "timeout": 16,
-    "low-confidence-sat": 10
+    "violation": 22,
+    "verified": 41,
+    "eval-error": 10,
+    "reached-timeout": 18,
+    "ok": 11,
+    "violation-timeout": 12,
+    "low-confidence-sat": 7
   },
   "execution": {
     "returncode": 1,
-    "duration_sec": 911.0043668040016,
-    "duration_ms": 911004.367
+    "duration_sec": 5161.994916073047,
+    "duration_ms": 5161994.916
   },
   "evidence": {
     "matrix": "/home/sxia/repo/UnSAT-Rust/eval/ruklee-full/stackvector-1.1.1/full-matrix-results.json",
-    "catalog": "/home/sxia/repo/UnSAT-Rust/dev/benchmark/ruklee-ablation-20261122/catalog-v4/rules.json"
+    "catalog": "/home/sxia/repo/UnSAT-Rust/dev/benchmark/ruklee-newdsl-20261128/catalog-run2/rules.json"
   },
   "error": "verification exited 1; inspect scheduling runner.log"
 }

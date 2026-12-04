@@ -1,0 +1,71 @@
+Target callsite id: src-buffer-rs-25-17
+
+Rule id: step2-core-rule-417
+
+Safety requirement of the target callee (violated): For `self.offset(count)`, if the computed byte offset `count * size_of::<T>()` is nonzero, `self` must be derived from a pointer to an allocated object, and the entire half-open memory range `self..result` for nonnegative offsets or `result..self` for negative offsets must be in bounds of that object and must not wrap around the edge of the address space.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.start <= $1.$mem.start <= $1.$mem.alloc.end and $1.$mem.alloc.start <= $4.$mem.start <= $1.$mem.alloc.end and $4.$mem.start == $1.$mem.start + $2 * $1.$mem.size)
+  $1 = self: * const T (argument)
+  $2 = count: isize (argument)
+  $3 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN6buffer13NetworkBuffer5drainE_src_buffer_rs_24_13.arg1 = 2197982543882 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `drain` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/client.rs:61
+```rust
+53:         })
+54:     }
+55: 
+56:     pub fn is_disconnected(&self) -> bool {
+57:         self.is_disconnected
+58:     }
+59: 
+60:     pub fn drain_incoming_packets(&mut self) -> Vec<Packet> {
+61:         self.incoming_packets.drain(..).collect()
+62:     }
+63: 
+```
+src/client.rs:129
+```rust
+121:                             let packet_size = PACKET_HEADER_SIZE + (header.size as usize);
+122:                             if self.buffer.offset < packet_size {
+123:                                 break;
+124:                             }
+125: 
+126:                             // Drain the packet bytes from the front of the buffer
+127:                             let bytes: &[u8] = &self.buffer.data[PACKET_HEADER_SIZE..packet_size];
+128:                             let body = bytes.to_vec();
+129:                             self.buffer.drain(packet_size);
+130: 
+131:                             let packet = Packet { header, body };
+```
+src/lib.rs:57
+```rust
+49:             0
+50:         }
+51:     }
+52: 
+53:     #[test]
+54:     #[ignore = "compile-only LLVM IR instantiation"]
+55:     fn instantiate_buffer_drain_and_packet_serialization() {
+56:         let mut buffer = crate::buffer::NetworkBuffer::new();
+57:         buffer.drain(0);
+58:         let _ = serialize_packet(Box::new(EmptyPacket));
+59:     }
+```
+Preferred plan when such an argument is involved: call `drain_incoming_packets(&mut self)` (src/client.rs:60) or `instantiate_buffer_drain_and_packet_serialization()` (src/lib.rs:55) directly from the injection module with the violating values.
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = &mut self; arg1 = count: usize.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+  __klee_call_arg1 = (ReadLSB w64 0 __klee_target_ZN6buffer13NetworkBuffer5drainE_src_buffer_rs_24_13.arg1)
+  __klee_call_arg0 = 129471688466432
+counterexample value: target call arg1 = 2197982543882 (8 bytes)

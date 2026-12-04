@@ -1,0 +1,33 @@
+```rust
+#[cfg(feature = "unsat-poc-src-compressor-rs-135-16-step2-core-rule-548-99578f4458")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_compressor_rs_135_16_step2_core_rule_541_99578f4458() {
+    use core::mem::MaybeUninit;
+
+    #[derive(Copy, Clone)]
+    struct M;
+
+    impl simd::Machine for M {
+        type u128x1 = u128;
+        type u128x2 = (u128, u128);
+
+        fn unpack(x: vec128_storage) -> Self::u128x1 {
+            let mut out = MaybeUninit::<u128>::uninit();
+            let src = &x as *const vec128_storage as *const u8;
+            let dst = out.as_mut_ptr() as *mut u8;
+            let mut i = 0;
+            while i < core::mem::size_of::<u128>() {
+                let b = core::ptr::addr_of!((*src.add(i))) as *const u8;
+                core::ptr::write(dst.add(i), core::ptr::read(b));
+                i += 1;
+            }
+            out.assume_init()
+        }
+    }
+
+    let mach = M;
+    let mut state = [vec128_storage::default(); 8];
+    let data = [0u8; 64];
+    compressor::f8_impl(mach, &mut state, data.as_ptr());
+}
+```

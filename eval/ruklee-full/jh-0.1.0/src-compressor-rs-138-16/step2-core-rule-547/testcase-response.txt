@@ -2,14 +2,116 @@
 #[cfg(feature = "unsat-poc-src-compressor-rs-138-16-step2-core-rule-547-fe5e8a2cbb")]
 #[no_mangle]
 pub extern "C" fn __unsat_poc_src_compressor_rs_138_16_step2_core_rule_547_fe5e8a2cbb() {
-    use crate::compressor::f8_impl;
-    use simd::x86_64;
+    use core::mem::MaybeUninit;
 
-    let mach = x86_64::Sse2::default();
+    struct M;
+
+    impl simd::Machine for M {
+        type u128x1 = [u8; 16];
+        type u128x2 = ([u8; 16], [u8; 16]);
+        type u32x4 = [u32; 4];
+        type u64x2 = [u64; 2];
+        type u32x4x2 = ([u32; 4], [u32; 4]);
+        type u64x2x2 = ([u64; 2], [u64; 2]);
+        type u64x4 = [u64; 4];
+        type u32x4x4 = ([u32; 4], [u32; 4], [u32; 4], [u32; 4]);
+        type u64x2x4 = ([u64; 2], [u64; 2], [u64; 2], [u64; 2]);
+        type u128x4 = ([u8; 16], [u8; 16], [u8; 16], [u8; 16]);
+
+        fn instance() -> Self {
+            M
+        }
+    }
+
+    impl simd::Vec2<[u8; 16]> for ([u8; 16], [u8; 16]) {
+        fn extract(self, idx: usize) -> [u8; 16] {
+            if idx == 0 { self.0 } else { self.1 }
+        }
+    }
+
+    impl simd::Vec2<[u32; 4]> for ([u32; 4], [u32; 4]) {
+        fn extract(self, idx: usize) -> [u32; 4] {
+            if idx == 0 { self.0 } else { self.1 }
+        }
+    }
+
+    impl simd::Vec2<[u64; 2]> for ([u64; 2], [u64; 2]) {
+        fn extract(self, idx: usize) -> [u64; 2] {
+            if idx == 0 { self.0 } else { self.1 }
+        }
+    }
+
+    impl simd::VZip for [[u8; 16]; 2] {
+        type Output = ([u8; 16], [u8; 16]);
+        fn vzip(self) -> Self::Output {
+            (self[0], self[1])
+        }
+    }
+
+    impl simd::VZip for [[u32; 4]; 2] {
+        type Output = ([u32; 4], [u32; 4]);
+        fn vzip(self) -> Self::Output {
+            (self[0], self[1])
+        }
+    }
+
+    impl simd::VZip for [[u64; 2]; 2] {
+        type Output = ([u64; 2], [u64; 2]);
+        fn vzip(self) -> Self::Output {
+            (self[0], self[1])
+        }
+    }
+
+    impl simd::AndNot for ([u8; 16], [u8; 16]) {
+        type Output = Self;
+        fn andnot(self, _rhs: Self) -> Self::Output {
+            self
+        }
+    }
+
+    impl simd::Swap64 for [u8; 16] {
+        fn swap1(self) -> Self { self }
+        fn swap2(self) -> Self { self }
+        fn swap4(self) -> Self { self }
+        fn swap8(self) -> Self { self }
+        fn swap16(self) -> Self { self }
+        fn swap32(self) -> Self { self }
+        fn swap64(self) -> Self { self }
+    }
+
+    impl core::ops::BitXorAssign for [u8; 16] {
+        fn bitxor_assign(&mut self, _rhs: Self) {}
+    }
+    impl core::ops::BitXor for [u8; 16] {
+        type Output = Self;
+        fn bitxor(self, _rhs: Self) -> Self::Output {
+            self
+        }
+    }
+    impl core::ops::BitAnd for [u8; 16] {
+        type Output = Self;
+        fn bitand(self, _rhs: Self) -> Self::Output {
+            self
+        }
+    }
+    impl core::ops::BitOr for [u8; 16] {
+        type Output = Self;
+        fn bitor(self, _rhs: Self) -> Self::Output {
+            self
+        }
+    }
+    impl core::ops::Not for [u8; 16] {
+        type Output = Self;
+        fn not(self) -> Self::Output {
+            self
+        }
+    }
 
     let mut state = [simd::vec128_storage::default(); 8];
-    let data = [0u8; 32];
+    let backing = [0u8; 16];
+    let data = backing.as_ptr();
 
-    f8_impl(mach, &mut state, data.as_ptr());
+    let _ = MaybeUninit::<M>::uninit();
+    compressor::f8_impl(M, &mut state, data);
 }
 ```

@@ -1,0 +1,73 @@
+Target callsite id: src-cryptoutil-rs-116-32
+
+Rule id: step2-core-rule-362
+
+Safety requirement of the target callee (violated): The caller of `uninitialized::<T>()` must guarantee that the produced value is fully initialized according to `T`'s initialization invariant; otherwise, the call causes immediate undefined behavior.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2.$mem.valid
+  $1 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN10cryptoutil12read_u64v_leE_src_cryptoutil_rs_118_13.arg0.slice_data.virtual_base = 136310595502080 (8 bytes)
+  __klee_target_ZN10cryptoutil12read_u64v_leE_src_cryptoutil_rs_118_13.arg1 = 4096 (8 bytes)
+  __klee_target_ZN10cryptoutil12read_u64v_leE_src_cryptoutil_rs_118_13.arg2.slice_data.virtual_base = 136448034463744 (8 bytes)
+  __klee_target_ZN10cryptoutil12read_u64v_leE_src_cryptoutil_rs_118_13.arg3 = 32768 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `read_u64v_le` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/blake2b.rs:153
+```rust
+145:             writer.write_u8(self.param.node_depth).unwrap();
+146:             writer.write_u8(self.param.inner_length).unwrap();
+147:             writer.write_all(&self.param.reserved).unwrap();
+148:             writer.write_all(&self.param.salt).unwrap();
+149:             writer.write_all(&self.param.personal).unwrap();
+150:         }
+151: 
+152:         let mut param_words : [u64; 8] = [0; 8];
+153:         read_u64v_le(&mut param_words, &param_bytes);
+154:         for (h, param_word) in self.h.iter_mut().zip(param_words.iter()) {
+155:             *h = *h ^ *param_word;
+```
+src/blake2b.rs:222
+```rust
+214:         b.apply_key();
+215:         b
+216:     }
+217: 
+218:     fn compress(&mut self) {
+219:         let mut ms: [u64; 16] = [0; 16];
+220:         let mut vs: [u64; 16] = [0; 16];
+221: 
+222:         read_u64v_le(&mut ms, &self.buf[0..BLAKE2B_BLOCKBYTES]);
+223: 
+224:         for (v, h) in vs.iter_mut().zip(self.h.iter()) {
+```
+src/sha3.rs:108
+```rust
+100: // Code based on Keccak-compact64.c from ref implementation.
+101: fn keccak_f(state: &mut [u8]) {
+102:     assert!(state.len() == B);
+103: 
+104:     let mut s: [u64; 25] = [0; 25];
+105:     let mut t: [u64; 1] = [0; 1];
+106:     let mut c: [u64; 5] = [0; 5];
+107: 
+108:     read_u64v_le(&mut s, state);
+109: 
+110:     for round in 0..NROUNDS {
+```
+Preferred plan when such an argument is involved: call `apply_param(&mut self)` (src/blake2b.rs:132) or `compress(&mut self)` (src/blake2b.rs:218) or `keccak_f(state: &mut [u8])` (src/sha3.rs:101) directly from the injection module with the violating values.
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = dst data pointer, arg1 = dst.len(); arg2 = input data pointer, arg3 = input.len().
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg0.slice_data.virtual_base = 136310595502080 (8 bytes)
+counterexample value: target call arg1 = 4096 (8 bytes)
+counterexample value: target call arg2.slice_data.virtual_base = 136448034463744 (8 bytes)
+counterexample value: target call arg3 = 32768 (8 bytes)

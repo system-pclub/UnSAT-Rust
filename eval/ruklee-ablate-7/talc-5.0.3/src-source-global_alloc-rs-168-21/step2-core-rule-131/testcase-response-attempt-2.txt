@@ -1,0 +1,41 @@
+```rust
+#[cfg(feature = "unsat-poc-src-source-global-alloc-rs-168-21-step2-core-rule-131-c8a2c5f01d")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_source_global_alloc_rs_168_21_step2_core_rule_131_c8a2c5f01d() {
+    use core::alloc::{GlobalAlloc, Layout};
+    use core::ptr::NonNull;
+
+    struct BadGlobalAlloc;
+
+    impl GlobalAlloc for BadGlobalAlloc {
+        fn alloc(&self, layout: Layout) -> *mut u8 {
+            let mut buf = vec![0u8; layout.size().max(1)];
+            let p = buf.as_mut_ptr();
+            core::mem::forget(buf);
+            p
+        }
+
+        fn dealloc(&self, _ptr: *mut u8, _layout: Layout) {}
+    }
+
+    let footer = Box::new(crate::source::global_alloc::Footer {
+        node: crate::node::Node {
+            next: None,
+            next_of_prev: core::ptr::null_mut(),
+        },
+        base: core::ptr::null_mut(),
+        size: 32,
+    });
+
+    let footer_ptr = Box::into_raw(footer);
+    let node_ptr = NonNull::from(footer_ptr).cast::<crate::node::Node>();
+
+    let chain_cell = Box::new(Some(node_ptr));
+    let chain_ptr = NonNull::from(Box::leak(chain_cell));
+
+    let mut src = crate::source::global_alloc::GlobalAllocSource::with_block_size(BadGlobalAlloc, 1);
+    src.allocation_chain = Some(chain_ptr);
+
+    drop(src);
+}
+```

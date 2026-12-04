@@ -1,0 +1,55 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-de-rs-254-30-step2-core-rule-445-11f530af23")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_de_rs_254_30_step2_core_rule_445_11f530af23() {
+    use crate::text::de::TextReaderMap;
+    use crate::text::{Token, TokenReader};
+    use crate::Encoding;
+    use std::cell::Cell;
+    use std::io::{self, Read};
+
+    struct OneByteRead {
+        done: Cell<bool>,
+    }
+
+    impl Read for OneByteRead {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            if self.done.get() || buf.is_empty() {
+                return Ok(0);
+            }
+            self.done.set(true);
+            buf[0] = b'=';
+            Ok(1)
+        }
+    }
+
+    #[derive(Clone, Copy)]
+    struct NoopEncoding;
+
+    impl Encoding for NoopEncoding {
+        fn decode<'a>(&self, data: &'a [u8]) -> std::borrow::Cow<'a, str> {
+            std::borrow::Cow::Borrowed(std::str::from_utf8(data).unwrap_or(""))
+        }
+    }
+
+    let reader = TokenReader::new(OneByteRead { done: Cell::new(false) });
+    let mut de = crate::text::de::TextDeserializer::from_windows1252_reader(reader);
+    let de_ptr: *const &mut crate::text::de::TextReaderDeserializer<OneByteRead, crate::Windows1252Encoding> =
+        &mut de;
+
+    let mut map = TextReaderMap::new(de_ptr, true);
+
+    struct Seed;
+    impl<'de> serde::de::DeserializeSeed<'de> for Seed {
+        type Value = ();
+        fn deserialize<D>(self, _deserializer: D) -> Result<Self::Value, D::Error>
+        where
+            D: serde::de::Deserializer<'de>,
+        {
+            Ok(())
+        }
+    }
+
+    let _ = map.next_value_seed(Seed);
+}
+```

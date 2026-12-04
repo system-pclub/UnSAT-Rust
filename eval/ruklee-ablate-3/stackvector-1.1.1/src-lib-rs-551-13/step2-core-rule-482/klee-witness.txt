@@ -1,0 +1,81 @@
+Target callsite id: src-lib-rs-551-13
+
+Rule id: step2-core-rule-482
+
+Safety requirement of the target callee (violated): `src` must be valid for reads of `count * size_of::<T>()` bytes. For a nonzero-sized access, `src` must be non-null and the entire accessed range must lie within the allocated object determined by its provenance; these conditions are necessary but not always sufficient for validity. For a zero-sized access, every pointer is valid.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $3 * $1.$mem.size == 0 or ($1.$mem.start != 0 and $3 * $1.$mem.size <= $1.$mem.readable_size)
+  $1 = src: * const T (argument)
+  $2 = dst: * mut T (argument)
+  $3 = count: usize (argument)
+  $4 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  _ZN11stackvector17StackVec$LT$A$GT$6remove17h25d9d008dbfe6997E.arg1.length = 14556215040450529281 (8 bytes)
+  _ZN11stackvector17StackVec$LT$A$GT$6remove17h25d9d008dbfe6997E.arg2 = 4739757648562356224 (8 bytes)
+  compose_load_alloc_start142 = 3073848029638295575 (8 bytes)
+  compose_load_alloc_end143 = 3073848029638295576 (8 bytes)
+  compose_load_alloc_start139 = 3073848029638295574 (8 bytes)
+  compose_load_alloc_end140 = 3073848029638295575 (8 bytes)
+  compose_load_alloc_start136 = 3073848029638295573 (8 bytes)
+  compose_load_alloc_end137 = 3073848029638295574 (8 bytes)
+  compose_load_alloc_start133 = 3073848029638295572 (8 bytes)
+  compose_load_alloc_end134 = 3073848029638295573 (8 bytes)
+  compose_load_alloc_start130 = 3073848029638295571 (8 bytes)
+  compose_load_alloc_end131 = 3073848029638295572 (8 bytes)
+  compose_load_alloc_start127 = 3073848029638295570 (8 bytes)
+  compose_load_alloc_end128 = 3073848029638295571 (8 bytes)
+  compose_load_alloc_start124 = 3073848029638295569 (8 bytes)
+  compose_load_alloc_end125 = 3073848029638295570 (8 bytes)
+  compose_load_alloc_start121 = 3073848029638295568 (8 bytes)
+  compose_load_alloc_end122 = 3073848029638295569 (8 bytes)
+  compose_load_alloc_start118 = 3073848029638295567 (8 bytes)
+  compose_load_alloc_end119 = 3073848029638295568 (8 bytes)
+  compose_load_alloc_start115 = 3073848029638295566 (8 bytes)
+  compose_load_alloc_end116 = 3073848029638295567 (8 bytes)
+  compose_load_alloc_start112 = 3073848029638295565 (8 bytes)
+  compose_load_alloc_end113 = 3073848029638295566 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `remove` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/lib.rs:1468
+```rust
+1460:         for x in 0..8 {
+1461:             v.push(Box::new(x));
+1462:         }
+1463:         v.truncate(4);
+1464: 
+1465:         assert_eq!(v.len(), 4);
+1466: 
+1467:         assert_eq!(*v.swap_remove(1), 1);
+1468:         assert_eq!(*v.remove(1), 3);
+1469:         v.insert(1, Box::new(3));
+1470: 
+```
+Preferred plan when such an argument is involved: call `test_truncate()` (src/lib.rs:1457) directly from the injection module with the violating values.
+
+Safe in-crate functions that produce the target caller's argument types (use them when a type has no public constructor that yields the needed state, e.g. a non-empty collection):
+safe functions returning `StackVec` that can build it:
+  src/lib.rs:332 [impl<A: Array> StackVec<A>] pub fn new() -> StackVec<A>
+  src/lib.rs:352 [impl<A: Array> StackVec<A>] pub fn from_vec(vec: Vec<A::Item>) -> StackVec<A>
+  src/lib.rs:383 [impl<A: Array> StackVec<A>] pub fn from_buf(buf: A) -> StackVec<A>
+  src/lib.rs:403 [impl<A: Array> StackVec<A>] pub fn from_buf_and_len(buf: A, len: usize) -> StackVec<A>
+safe functions returning `Item` that can build it:
+  src/lib.rs:459 [impl<A: Array> StackVec<A>] pub fn drain(&mut self) -> Drain<A::Item>
+  src/lib.rs:482 [impl<A: Array> StackVec<A>] pub fn pop(&mut self) -> Option<A::Item>
+  src/lib.rs:511 [impl<A: Array> StackVec<A>] pub fn as_slice(&self) -> &[A::Item]
+  src/lib.rs:519 [impl<A: Array> StackVec<A>] pub fn as_mut_slice(&mut self) -> &mut [A::Item]
+  src/lib.rs:529 [impl<A: Array> StackVec<A>] pub fn swap_remove(&mut self, index: usize) -> A::Item
+  src/lib.rs:545 [impl<A: Array> StackVec<A>] pub fn remove(&mut self, index: usize) -> A::Item
+  src/lib.rs:638 [impl<A: Array> StackVec<A>] pub fn into_vec(self) -> Vec<A::Item>
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = &mut self; arg1 = index: usize.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg1.length = 14556215040450529281 (8 bytes)
+counterexample value: target call arg2 = 4739757648562356224 (8 bytes)

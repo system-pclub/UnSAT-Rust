@@ -1,0 +1,33 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-reader-rs-587-39-step2-core-rule-432-8556a885ac")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_reader_rs_587_39_step2_core_rule_432_8556a885ac() {
+    use std::io::{self, Read};
+
+    struct OneShotRead {
+        data: &'static [u8],
+        done: bool,
+    }
+
+    impl Read for OneShotRead {
+        fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+            if self.done {
+                return Ok(0);
+            }
+            self.done = true;
+            let n = self.data.len().min(out.len());
+            out[..n].copy_from_slice(&self.data[..n]);
+            Ok(n)
+        }
+    }
+
+    let backing = vec![b'{'; 9].into_boxed_slice();
+    let reader = OneShotRead { data: &[], done: true };
+    let mut tr = crate::text::reader::TokenReader::new(reader);
+
+    let buf = crate::buffer::BufferWindow::from_slice(&backing);
+    tr.buf = buf;
+
+    let _ = tr.skip_container();
+}
+```

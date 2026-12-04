@@ -1,0 +1,40 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-reader-rs-751-24-add-step2-core-rule-432-1ca9106b36")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_reader_rs_751_24_add_step2_core_rule_432_1ca9106b36() {
+    use std::cell::Cell;
+    use std::io::{self, Read};
+
+    struct OneShotRead {
+        data: &'static [u8],
+        pos: Cell<usize>,
+    }
+
+    impl Read for OneShotRead {
+        fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+            let p = self.pos.get();
+            if p >= self.data.len() || out.is_empty() {
+                return Ok(0);
+            }
+            out[0] = self.data[p];
+            self.pos.set(p + 1);
+            Ok(1)
+        }
+    }
+
+    let input: &'static [u8] = b"        ";
+    let reader = OneShotRead {
+        data: input,
+        pos: Cell::new(0),
+    };
+
+    let mut tr = crate::text::reader::TokenReader::new(reader);
+    tr.buf = crate::buffer::BufferWindow::from_slice(input);
+    tr.buf.start = input.as_ptr();
+    tr.buf.end = input.as_ptr().wrapping_add(8);
+    tr.buf.prior_reads = 0;
+    tr.utf8 = crate::text::reader::Utf8Bom::NotPresent;
+
+    let _ = tr.read();
+}
+```

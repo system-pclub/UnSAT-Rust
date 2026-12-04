@@ -1,0 +1,40 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-reader-rs-595-35-step2-core-rule-432-c531b80c41")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_reader_rs_595_35_step2_core_rule_432_c531b80c41() {
+    struct OneByteReader {
+        done: bool,
+    }
+
+    impl std::io::Read for OneByteReader {
+        fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+            if self.done || out.is_empty() {
+                return Ok(0);
+            }
+            out[0] = b'}';
+            self.done = true;
+            Ok(1)
+        }
+    }
+
+    let backing = vec![b'{'].into_boxed_slice();
+    let start = backing.as_ptr();
+    let end = start.wrapping_add(1);
+
+    let buf = crate::buffer::BufferWindow {
+        buf: backing,
+        start_buf: start,
+        start,
+        end,
+        prior_reads: 0,
+    };
+
+    let mut reader = crate::text::reader::TokenReader {
+        reader: OneByteReader { done: false },
+        buf,
+        utf8: crate::text::reader::Utf8Bom::NotPresent,
+    };
+
+    let _ = reader.skip_container();
+}
+```

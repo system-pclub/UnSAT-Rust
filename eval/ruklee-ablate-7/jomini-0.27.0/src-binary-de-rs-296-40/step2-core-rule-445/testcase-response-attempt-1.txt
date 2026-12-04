@@ -1,0 +1,64 @@
+```rust
+#[cfg(feature = "unsat-poc-src-binary-de-rs-296-40-step2-core-rule-445-dce0c3e6ad")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_binary_de_rs_296_40_step2_core_rule_445_dce0c3e6ad() {
+    use serde::de::{self, Visitor};
+    use std::fmt;
+
+    #[derive(Clone, Copy)]
+    struct F;
+    impl crate::Encoding for F {
+        fn decode<'a>(&self, data: &'a [u8]) -> std::borrow::Cow<'a, str> {
+            crate::Windows1252Encoding::decode(data)
+        }
+    }
+    impl crate::binary::BinaryFlavor for F {
+        fn visit_f32(&self, data: [u8; 4]) -> f32 {
+            f32::from_le_bytes(data)
+        }
+        fn visit_f64(&self, data: [u8; 8]) -> f64 {
+            f64::from_le_bytes(data)
+        }
+    }
+
+    struct R;
+    impl crate::binary::TokenResolver for R {
+        fn resolve(&self, _token: u16) -> Option<&str> {
+            None
+        }
+    }
+
+    struct V;
+    impl<'de> Visitor<'de> for V {
+        type Value = ();
+        fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            f.write_str("unit")
+        }
+        fn visit_f32<E>(self, _v: f32) -> Result<Self::Value, E>
+        where
+            E: de::Error,
+        {
+            Ok(())
+        }
+    }
+
+    let backing = [0u8; 4];
+    let reader = std::io::Cursor::new(&backing[..]);
+    let mut de = crate::binary::de::BinaryReaderDeserializer {
+        reader: crate::binary::TokenReader::new(reader),
+        config: crate::binary::de::BinaryConfig {
+            resolver: &R,
+            failed_resolve_strategy: crate::binary::FailedResolveStrategy::Ignore,
+            flavor: F,
+        },
+    };
+
+    let token = crate::binary::Token::F32([1, 2, 3, 4]);
+    let td = crate::binary::de::BinaryReaderTokenDeserializer {
+        de: &raw const de,
+        token,
+    };
+
+    let _ = serde::de::Deserializer::deserialize_f32(td, V);
+}
+```

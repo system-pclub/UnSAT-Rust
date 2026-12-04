@@ -1,0 +1,64 @@
+Target callsite id: src-hash-rs-126-38
+
+Rule id: step2-core-rule-885
+
+Safety requirement of the target callee (violated): `data` must point to `len` consecutive properly initialized values of type `T` (core:rule-867, marked unexpressible in eval/rule; expressible as typed validity of the returned slice, whose view covers the `len` elements).
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $5.$mem.valid
+  $1 = data: * const T (argument)
+  $2 = len: usize (argument)
+  $3 = 'a: lifetime metadata (lifetime_parameter)
+  $4 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `hash` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/hash.rs:76
+```rust
+68: pub struct City64;
+69: #[cfg_attr(feature = "epserde", derive(epserde::prelude::Epserde))]
+70: pub struct City128;
+71: /// Fast good 64bit hash.
+72: #[cfg_attr(feature = "epserde", derive(epserde::prelude::Epserde))]
+73: pub struct Wy64;
+74: #[cfg_attr(feature = "epserde", derive(epserde::prelude::Epserde))]
+75: pub struct Xx64;
+76: /// Fast good 128bit hash (but fails at 10^11 keys).
+77: #[cfg_attr(feature = "epserde", derive(epserde::prelude::Epserde))]
+78: pub struct Xx128;
+```
+src/lib.rs:560
+```rust
+552:                 self.remap.index(slot - self.n) as usize
+553:             } else {
+554:                 slot
+555:             }
+556:         })
+557:     }
+558: 
+559:     fn hash_key(&self, x: &Key) -> Hx::H {
+560:         Hx::hash(x, self.seed)
+561:     }
+562: 
+```
+src/lib.rs:564
+```rust
+556:         })
+557:     }
+558: 
+559:     fn hash_key(&self, x: &Key) -> Hx::H {
+560:         Hx::hash(x, self.seed)
+561:     }
+562: 
+563:     fn hash_pilot(&self, p: Pilot) -> PilotHash {
+564:         MulHash::hash(&p, self.seed)
+565:     }
+566: 
+```
+Preferred plan when such an argument is involved: call `hash_key(&self, x: &Key)` (src/lib.rs:559) or `hash_pilot(&self, p: Pilot)` (src/lib.rs:563) directly from the injection module with the violating values.
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = x: &Key; arg1 = seed: u64.

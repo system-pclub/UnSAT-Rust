@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "violations": [
+    {
+      "file": "src/compressor.rs",
+      "function": "compressor::f8_impl",
+      "unsafe_api": "core::ptr::const_ptr::<impl *const T>::offset",
+      "requirement": "For `self.offset(count)`, if the computed byte offset `count * size_of::<T>()` is nonzero, `self` must be derived from a pointer to an allocated object, and the entire half-open memory range `self..result` for nonnegative offsets or `result..self` for negative offsets must be in bounds of that object and must not wrap around the edge of the address space.",
+      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+    }
+  ],
+  "crate": "jh-0.1.0",
+  "setting": "ablate-5",
+  "function": "compressor::f8_impl",
+  "callsite": {
+    "target_index": 4,
+    "id": "src-compressor-rs-114-36",
+    "llvm_id": "src-compressor-rs-114-36",
+    "path": "src/compressor.rs",
+    "line": 114,
+    "col": 36,
+    "caller": "compressor::f8_impl",
+    "unsafe_callee": "core::ptr::const_ptr::<impl *const T>::offset",
+    "unsafe_callee_path": "rust/library/core/src/ptr/const_ptr.rs",
+    "unsafe_callee_line_start": 420
+  },
+  "rule_id": "step2-core-rule-417",
+  "rule": "For `self.offset(count)`, if the computed byte offset `count * size_of::<T>()` is nonzero, `self` must be derived from a pointer to an allocated object, and the entire half-open memory range `self..result` for nonnegative offsets or `result..self` for negative offsets must be in bounds of that object and must not wrap around the edge of the address space.",
+  "dsl": "$2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.start <= $1.$mem.start <= $1.$mem.alloc.end and $1.$mem.alloc.start <= $4.$mem.start <= $1.$mem.alloc.end and $4.$mem.start == $1.$mem.start + $2 * $1.$mem.size)",
+  "status": "violation",
+  "backend": "klee",
+  "classification": "unconfirmed_candidate",
+  "full_rerun_passed": false,
+  "execution": {
+    "duration_ms": 143570.0,
+    "duration_sec": 143.57,
+    "compose_duration_sec": 143.57,
+    "testcase_duration_sec": null,
+    "returncode": 0,
+    "timed_out": false,
+    "duration_scope": "compose_only"
+  },
+  "validation_status": {
+    "testcase": "error",
+    "rerun": "not-run"
+  },
+  "error": "testcase generation/build failed after 3 attempts:\nerror[E0599]: no function or associated item named `new` found for struct `CoreWrapper` in the current scope\n   --> src/compressor.rs:552:46\n    |\n552 |     crate::compressor::f8_impl(crate::Jh256::new().core().clone().into_inner(), &mut state, p);\n    |                                              ^^^ function or associated item not found in `CoreWrapper<CtVariableCoreWrapper<JhCore, UInt<UInt<..., ...>, ...>>>`\n    |\nnote: if you're trying to build a new `CoreWrapper<CtVariableCoreWrapper<JhCore, UInt<UInt<UInt<UInt<UInt<UInt<UTerm, B1>, B0>, B0>, B0>, B0>, B0>>>`, consider using `CoreWrapper::<T>::from_core` which returns `CoreWrapper<_>`\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/digest-0.10.7/src/core_api/wrapper.rs:70:5\n    |\n70  |     pub fn from_core(core: T) -> Self {\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    = help: items from traits can only be used if the trait is in scope\nhelp: trait `Digest` which provides `new` is implemented but not in scope; perhaps you want to import it\n    |\n2   + use digest::Digest;\n    |\n\nFor more information about this error, try `rustc --explain E0599`.\n\nerror: could not compile `jh` (lib) due to 1 previous error; 2 warnings emitted",
+  "evidence": {
+    "native_result": "/unsat-rust/eval/ruklee-ablate-5/jh-0.1.0/src-compressor-rs-114-36/step2-core-rule-417/native-result.json",
+    "metadata": "/unsat-rust/crates/jh-0.1.0.json",
+    "archive_index": "/unsat-rust/eval/ruklee-ablate-5/jh-0.1.0/archive-index.json",
+    "compose_log": "/unsat-rust/eval/ruklee-ablate-5/jh-0.1.0/src-compressor-rs-114-36/step2-core-rule-417/klee.log",
+    "control_chain": "/unsat-rust/eval/ruklee-ablate-5/jh-0.1.0/src-compressor-rs-114-36/step2-core-rule-417/klee-control-chains.json",
+    "testcase_prompt": null,
+    "testcase_response": null,
+    "generation_request": null,
+    "generation_response": null,
+    "rerun_log": null
+  }
+}

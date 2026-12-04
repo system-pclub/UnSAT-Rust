@@ -1,0 +1,77 @@
+Target callsite id: src-bucket_idx-rs-40-18
+
+Rule id: step2-core-rule-854
+
+Safety requirement of the target callee (violated): For safety, `index` must be in bounds for the slice when calling `get_unchecked` (instance `I = usize`); the generic step2 core:rule-847 is unexpressible because `I: SliceIndex` is opaque.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 < len($1)
+  $1 = self: [T] (argument)
+  $2 = index: usize (argument)
+  $3 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  _ZN8ptr_hash10bucket_idx104_$LT$impl$u20$core..ops..index..Index$LT$ptr_hash..bucket_idx..BucketIdx$GT$$u20$for$u20$$u5b$T$u5d$$GT$5index17h2d84f0b65329c31fE.arg2.__0 = 0 (4 bytes)
+  _ZN8ptr_hash10bucket_idx104_$LT$impl$u20$core..ops..index..Index$LT$ptr_hash..bucket_idx..BucketIdx$GT$$u20$for$u20$$u5b$T$u5d$$GT$5index17h2d84f0b65329c31fE.arg1 = 0 (8 bytes)
+  _ZN8ptr_hash10bucket_idx104_$LT$impl$u20$core..ops..index..Index$LT$ptr_hash..bucket_idx..BucketIdx$GT$$u20$for$u20$$u5b$T$u5d$$GT$5index17h2d84f0b65329c31fE.arg0.slice_data.virtual_base = 139742192582656 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `index` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/bin/run.rs:175
+```rust
+167: 
+168: fn bench_hashers<Key: KeyT>(total: usize, params: &PtrHashParams, keys: &[Key]) {
+169:     let n = keys.len();
+170:     let loops = total.div_ceil(n);
+171:     fn test<H: Hasher<Key>, Key: KeyT>(loops: usize, keys: &[Key], params: &PtrHashParams) {
+172:         type PH<Key, H> = PtrHash<Key, TinyEf, H, Vec<u8>>;
+173:         let pt = PH::<Key, H>::new_random(keys.len(), *params);
+174: 
+175:         let query = bench_index(loops, keys, |key| pt.index(key));
+176:         eprintln!("  sequential: {query:>4.1}");
+177:         let query = time(loops, keys, || {
+```
+src/bin/run.rs:223
+```rust
+215:     total: usize,
+216:     keys: &[Key],
+217:     pt: &PtrHash<Key, T, H, V>,
+218: ) {
+219:     let n = keys.len();
+220:     let loops = total.div_ceil(n);
+221: 
+222:     eprintln!("BENCHMARKING loops {loops}");
+223:     let query = bench_index(loops, keys, |key| pt.index(key));
+224:     eprintln!(" ( 1  )  : {query:>4.1}");
+225:     let query = bench_index(loops, keys, |key| pt.index_minimal(key));
+```
+src/bin/run.rs:267
+```rust
+259: }
+260: 
+261: #[must_use]
+262: pub fn bench_index<Key: KeyT>(loops: usize, keys: &[Key], index: impl Fn(&Key) -> usize) -> f32 {
+263:     let start = SystemTime::now();
+264:     let mut sum = 0;
+265:     for _ in 0..loops {
+266:         for key in keys {
+267:             sum += index(key);
+268:         }
+269:     }
+```
+Preferred plan when such an argument is involved: call `bench_hashers(total: usize, params: &PtrHashParams, keys: &[Key])` (src/bin/run.rs:168) or `bench_index(loops: usize, keys: &[Key], index: impl Fn(&Key)` (src/bin/run.rs:262) directly from the injection module with the violating values.
+
+Safe in-crate functions that produce the target caller's argument types (use them when a type has no public constructor that yields the needed state, e.g. a non-empty collection):
+safe functions returning `BucketIdx` that can build it:
+  src/sort_buckets.rs:86 [impl<Key: KeyT, F: Packed, Hx: Hasher<Key>> PtrHash<Key, F, Hx>] pub(super) fn sort_buckets(&self, part: usize, hashes: &[Hx::H]) -> (Vec<u32>, Vec<BucketIdx>)
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = &self; arg1 = index: BucketIdx.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg2.__0 = 0 (4 bytes)
+counterexample value: target call arg1 = 0 (8 bytes)
+counterexample value: target call arg0.slice_data.virtual_base = 139742192582656 (8 bytes)

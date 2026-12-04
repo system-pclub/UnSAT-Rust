@@ -1,0 +1,64 @@
+Target callsite id: src-interpreter-stack-rs-232-9
+
+Rule id: step2-core-rule-232
+
+Safety requirement of the target callee (violated): For safety, execution must never reach a call to `unreachable_unchecked()`; reaching it is undefined behavior (core:rule-239, marked unexpressible because it is a reachability property). Checked here as a rule that is false whenever the call is reached.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  False
+
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN11interpreter5stack5Stack3dupE_src_interpreter_stack_rs_243_17.arg0.data.virtual_base = 135825561993216 (8 bytes)
+  __klee_target_ZN11interpreter5stack5Stack3dupE_src_interpreter_stack_rs_243_17.arg0.data.len = 0 (8 bytes)
+  __klee_target_ZN11interpreter5stack5Stack3dupE_src_interpreter_stack_rs_243_17.arg0.data.cap = 0 (8 bytes)
+  __klee_keep_ZN11interpreter5stack5Stack3newE.arg0.data.virtual_base = 135825561993216 (8 bytes)
+  __klee_keep_ZN11interpreter5stack5Stack3newE.arg0.data.len = 0 (8 bytes)
+  __klee_keep_ZN11interpreter5stack5Stack3newE.arg0.data.cap = 0 (8 bytes)
+  compose_vec_base1 = 4611686087160987648 (8 bytes)
+  __klee_target_ZN11interpreter5stack5Stack3dupE_src_interpreter_stack_rs_243_17.arg1 = 0 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `dup` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/instructions/stack.rs:42
+```rust
+34:         interpreter.instruction_result = result;
+35:         return;
+36:     }
+37:     interpreter.instruction_pointer = unsafe { ip.add(N) };
+38: }
+39: 
+40: pub fn dup<const N: usize, H: Host + ?Sized>(interpreter: &mut Interpreter, _host: &mut H) {
+41:     gas!(interpreter, gas::VERYLOW);
+42:     if let Err(result) = interpreter.stack.dup(N) {
+43:         interpreter.instruction_result = result;
+44:     }
+```
+src/instructions/stack.rs:58
+```rust
+50:         interpreter.instruction_result = result;
+51:     }
+52: }
+53: 
+54: pub fn dupn<H: Host + ?Sized>(interpreter: &mut Interpreter, _host: &mut H) {
+55:     require_eof!(interpreter);
+56:     gas!(interpreter, gas::VERYLOW);
+57:     let imm = unsafe { *interpreter.instruction_pointer };
+58:     if let Err(result) = interpreter.stack.dup(imm as usize + 1) {
+59:         interpreter.instruction_result = result;
+60:     }
+```
+Preferred plan when such an argument is involved: call `push(interpreter: &mut Interpreter, _host: &mut H)` (src/instructions/stack.rs:25) or `dupn(interpreter: &mut Interpreter, _host: &mut H)` (src/instructions/stack.rs:54) directly from the injection module with the violating values.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg0.data.virtual_base = 135825561993216 (8 bytes)
+counterexample value: target call arg0.data.len = 0 (8 bytes)
+counterexample value: target call arg0.data.cap = 0 (8 bytes)
+counterexample value: __klee_keeptarget call arg0.data.virtual_base = 135825561993216 (8 bytes)
+counterexample value: __klee_keeptarget call arg0.data.len = 0 (8 bytes)
+counterexample value: __klee_keeptarget call arg0.data.cap = 0 (8 bytes)
+counterexample value: target call arg1 = 0 (8 bytes)

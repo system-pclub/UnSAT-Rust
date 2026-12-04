@@ -1,0 +1,65 @@
+```rust
+#[cfg(feature = "unsat-poc-src-binary-de-rs-496-24-step2-core-rule-445-7debbdf08e")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_binary_de_rs_496_24_step2_core_rule_445_7debbdf08e() {
+    use std::io::Cursor;
+
+    struct OneShotReader {
+        done: bool,
+    }
+
+    impl std::io::Read for OneShotReader {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.done || buf.is_empty() {
+                return Ok(0);
+            }
+            self.done = true;
+            buf[0] = 0x04;
+            Ok(1)
+        }
+    }
+
+    #[derive(Clone, Copy)]
+    struct DummyFlavor;
+
+    impl crate::Encoding for DummyFlavor {
+        fn decode<'a>(&self, data: &'a [u8]) -> std::borrow::Cow<'a, str> {
+            std::borrow::Cow::Borrowed(std::str::from_utf8(data).unwrap_or(""))
+        }
+    }
+
+    impl crate::binary::BinaryFlavor for DummyFlavor {
+        fn visit_f32(&self, data: [u8; 4]) -> f32 {
+            f32::from_le_bytes(data)
+        }
+
+        fn visit_f64(&self, data: [u8; 8]) -> f64 {
+            f64::from_le_bytes(data)
+        }
+    }
+
+    struct DummyResolver;
+
+    impl crate::binary::TokenResolver for DummyResolver {
+        fn resolve(&self, _token: u16) -> Option<&str> {
+            None
+        }
+    }
+
+    let flavor = DummyFlavor;
+    let resolver = DummyResolver;
+    let mut de = crate::binary::de::BinaryDeserializerBuilder::with_flavor(flavor)
+        .from_reader(OneShotReader { done: false }, &resolver);
+
+    let seq = crate::binary::de::BinaryReaderSeq {
+        de: &mut de as *mut _,
+        hit_end: false,
+    };
+
+    let mut seq = seq;
+    let _ = <crate::binary::de::BinaryReaderSeq<'_, '_, DummyResolver, DummyFlavor, OneShotReader> as serde::de::SeqAccess>::next_element_seed(
+        &mut seq,
+        serde::de::value::IgnoredAny,
+    );
+}
+```

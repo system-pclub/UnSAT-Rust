@@ -1,0 +1,44 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-reader-rs-559-44-step2-core-rule-452-9fb5565ac9")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_reader_rs_559_44_step2_core_rule_452_9fb5565ac9() {
+    use std::cell::Cell;
+    use std::io::{self, Read};
+
+    struct ShortThenLong {
+        calls: Cell<u8>,
+        data: &'static [u8],
+    }
+
+    impl Read for ShortThenLong {
+        fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+            let n = self.calls.get();
+            self.calls.set(n.wrapping_add(1));
+            if n == 0 {
+                let src = b"ab";
+                let len = src.len().min(out.len());
+                out[..len].copy_from_slice(&src[..len]);
+                Ok(len)
+            } else {
+                let src = b"abcdefgh";
+                let len = src.len().min(out.len());
+                out[..len].copy_from_slice(&src[..len]);
+                Ok(len)
+            }
+        }
+    }
+
+    let buf = vec![b'{', b'}'].into_boxed_slice();
+    let reader = ShortThenLong {
+        calls: Cell::new(0),
+        data: b"",
+    };
+
+    let mut tr = crate::text::reader::TokenReaderBuilder::default()
+        .buffer(buf)
+        .buffer_len(2)
+        .build(reader);
+
+    let _ = tr.skip_container();
+}
+```

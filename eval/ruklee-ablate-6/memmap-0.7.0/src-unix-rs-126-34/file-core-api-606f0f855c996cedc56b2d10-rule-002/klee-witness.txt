@@ -1,0 +1,88 @@
+Target callsite id: src-unix-rs-126-34
+
+Rule id: file-core-api-606f0f855c996cedc56b2d10-rule-002
+
+Safety requirement of the target callee (violated): For a nonzero byte offset, the entire traversed range must remain within the live originating allocation.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.start <= $1.$mem.start <= $1.$mem.alloc.end and $1.$mem.alloc.start <= $1.$mem.start + $2 * $1.$mem.size <= $1.$mem.alloc.end)
+  $1 = self: * mut T (argument)
+  $2 = count: isize (argument)
+  $3 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN4unix9MmapInner5flushE_src_unix_rs_126_34.arg1 = 4611686018427387590 (8 bytes)
+  __klee_keep_ZN4unix9MmapInner3mapE.arg0.discriminant = 0 (8 bytes)
+  __klee_keep_ZN4unix9MmapInner3mapE.arg1 = 18446744073709551615 (8 bytes)
+  __klee_keep_ZN4unix9MmapInner3mapE.arg3 = 0 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `flush` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/lib.rs:499
+```rust
+491:     /// let path: PathBuf = /* path to file */
+492:     /// #   tempdir.path().join("flush");
+493:     /// let file = OpenOptions::new().read(true).write(true).create(true).open(&path)?;
+494:     /// file.set_len(128)?;
+495:     ///
+496:     /// let mut mmap = unsafe { MmapMut::map_mut(&file)? };
+497:     ///
+498:     /// (&mut mmap[..]).write_all(b"Hello, world!")?;
+499:     /// mmap.flush()?;
+500:     /// # Ok(())
+501:     /// # }
+```
+src/lib.rs:505
+```rust
+497:     ///
+498:     /// (&mut mmap[..]).write_all(b"Hello, world!")?;
+499:     /// mmap.flush()?;
+500:     /// # Ok(())
+501:     /// # }
+502:     /// ```
+503:     pub fn flush(&self) -> Result<()> {
+504:         let len = self.len();
+505:         self.inner.flush(0, len)
+506:     }
+507: 
+```
+src/lib.rs:528
+```rust
+520:     /// The offset and length must be in the bounds of the memory map.
+521:     ///
+522:     /// When this method returns with a non-error result, all outstanding changes to a file-backed
+523:     /// memory in the range are guaranteed to be durable stored. The file's metadata (including
+524:     /// last modification timestamp) may not be updated. It is not guaranteed the only the changes
+525:     /// in the specified range are flushed; other outstanding changes to the memory map may be
+526:     /// flushed as well.
+527:     pub fn flush_range(&self, offset: usize, len: usize) -> Result<()> {
+528:         self.inner.flush(offset, len)
+529:     }
+530: 
+```
+Preferred plan when such an argument is involved: call `main()` (src/lib.rs:489) or `flush_range(&self, offset: usize, len: usize)` (src/lib.rs:527) directly from the injection module with the violating values.
+
+Safe in-crate functions that produce the target caller's argument types (use them when a type has no public constructor that yields the needed state, e.g. a non-empty collection):
+safe functions returning `MmapInner` that can build it:
+  src/unix.rs:69 [impl MmapInner] pub fn map(len: usize, file: &File, offset: u64) -> io::Result<MmapInner>
+  src/unix.rs:79 [impl MmapInner] pub fn map_exec(len: usize, file: &File, offset: u64) -> io::Result<MmapInner>
+  src/unix.rs:89 [impl MmapInner] pub fn map_mut(len: usize, file: &File, offset: u64) -> io::Result<MmapInner>
+  src/unix.rs:99 [impl MmapInner] pub fn map_copy(len: usize, file: &File, offset: u64) -> io::Result<MmapInner>
+  src/unix.rs:110 [impl MmapInner] pub fn map_anon(len: usize, stack: bool) -> io::Result<MmapInner>
+  src/windows.rs:30 [impl MmapInner] pub fn new( file: &File, protect: DWORD, access: DWORD, offset: u64, len: usize, copy: bool, ) -> io::Result<MmapInner>
+  src/windows.rs:77 [impl MmapInner] pub fn map(len: usize, file: &File, offset: u64) -> io::Result<MmapInner>
+  src/windows.rs:104 [impl MmapInner] pub fn map_exec(len: usize, file: &File, offset: u64) -> io::Result<MmapInner>
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = &self; arg1 = offset: usize; arg2 = len: usize.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+  __klee_call_arg1 = (Sub w64 N0:(ReadLSB w64 0 __klee_target_ZN4unix9MmapInner5flushE_src_unix_rs_126_34.arg1) (URem w64 N0 4096))
+  __klee_call_arg0 = 0
+counterexample value: target call arg1 = 4611686018427387590 (8 bytes)
+counterexample value: __klee_keeptarget call arg0.discriminant = 0 (8 bytes)
+counterexample value: __klee_keeptarget call arg1 = 18446744073709551615 (8 bytes)
+counterexample value: __klee_keeptarget call arg3 = 0 (8 bytes)

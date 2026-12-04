@@ -1,0 +1,77 @@
+Target callsite id: src-lib-rs-754-13
+
+Rule id: step2-core-rule-493
+
+Safety requirement of the target callee (violated): `dst` must be valid for writes of `count * size_of::<T>()` bytes. For a nonzero-sized write, `dst` must be non-null, and the entire accessed range must lie within the allocated object determined by its provenance; this containment is necessary but not always sufficient for validity. Each stack-allocated variable is a separate allocated object. For a zero-sized write, every pointer, including null, is valid.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $3 * $2.$mem.size == 0 or ($2.$mem.start != 0 and $3 * $2.$mem.size <= $2.$mem.writable_size)
+  $1 = src: * const T (argument)
+  $2 = dst: * mut T (argument)
+  $3 = count: usize (argument)
+  $4 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  _ZN11stackvector17StackVec$LT$A$GT$17insert_from_slice17hfe9daf661ef3ee1aE.arg3 = 119 (8 bytes)
+  _ZN11stackvector17StackVec$LT$A$GT$17insert_from_slice17hfe9daf661ef3ee1aE.arg1 = 13835057965758939134 (8 bytes)
+  _ZN11stackvector17StackVec$LT$A$GT$17insert_from_slice17hfe9daf661ef3ee1aE.arg2.slice_data.virtual_base = 133431256137728 (8 bytes)
+  _ZN11stackvector17StackVec$LT$A$GT$17insert_from_slice17hfe9daf661ef3ee1aE.arg0.length = 18446744073709551498 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `insert_from_slice` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/lib.rs:765
+```rust
+757:     }
+758: 
+759:     /// Copy elements from a slice and append them to the vector.
+760:     ///
+761:     /// For slices of `Copy` types, this is more efficient than `extend`.
+762:     #[inline]
+763:     pub fn extend_from_slice(&mut self, slice: &[A::Item]) {
+764:         let len = self.len();
+765:         self.insert_from_slice(len, slice);
+766:     }
+767: }
+```
+src/lib.rs:1532
+```rust
+1524: 
+1525:     #[test]
+1526:     fn test_insert_from_slice() {
+1527:         let mut v: StackVec<[u8; 8]> = StackVec::new();
+1528:         for x in 0..4 {
+1529:             v.push(x);
+1530:         }
+1531:         assert_eq!(v.len(), 4);
+1532:         v.insert_from_slice(1, &[5, 6]);
+1533:         assert_eq!(
+1534:             &v.iter().map(|v| *v).collect::<Vec<_>>(),
+```
+Preferred plan when such an argument is involved: call `extend_from_slice(&mut self, slice: &[A::Item])` (src/lib.rs:763) or `test_insert_from_slice()` (src/lib.rs:1526) directly from the injection module with the violating values.
+
+Safe in-crate functions that produce the target caller's argument types (use them when a type has no public constructor that yields the needed state, e.g. a non-empty collection):
+safe functions returning `StackVec` that can build it:
+  src/lib.rs:332 [impl<A: Array> StackVec<A>] pub fn new() -> StackVec<A>
+  src/lib.rs:352 [impl<A: Array> StackVec<A>] pub fn from_vec(vec: Vec<A::Item>) -> StackVec<A>
+  src/lib.rs:383 [impl<A: Array> StackVec<A>] pub fn from_buf(buf: A) -> StackVec<A>
+  src/lib.rs:403 [impl<A: Array> StackVec<A>] pub fn from_buf_and_len(buf: A, len: usize) -> StackVec<A>
+safe functions returning `Item` that can build it:
+  src/lib.rs:459 [impl<A: Array> StackVec<A>] pub fn drain(&mut self) -> Drain<A::Item>
+  src/lib.rs:482 [impl<A: Array> StackVec<A>] pub fn pop(&mut self) -> Option<A::Item>
+  src/lib.rs:511 [impl<A: Array> StackVec<A>] pub fn as_slice(&self) -> &[A::Item]
+  src/lib.rs:519 [impl<A: Array> StackVec<A>] pub fn as_mut_slice(&mut self) -> &mut [A::Item]
+  src/lib.rs:529 [impl<A: Array> StackVec<A>] pub fn swap_remove(&mut self, index: usize) -> A::Item
+  src/lib.rs:545 [impl<A: Array> StackVec<A>] pub fn remove(&mut self, index: usize) -> A::Item
+  src/lib.rs:638 [impl<A: Array> StackVec<A>] pub fn into_vec(self) -> Vec<A::Item>
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = &mut self; arg1 = index: usize; arg2 = slice data pointer, arg3 = slice.len().
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg3 = 119 (8 bytes)
+counterexample value: target call arg1 = 13835057965758939134 (8 bytes)
+counterexample value: target call arg2.slice_data.virtual_base = 133431256137728 (8 bytes)
+counterexample value: target call arg0.length = 18446744073709551498 (8 bytes)

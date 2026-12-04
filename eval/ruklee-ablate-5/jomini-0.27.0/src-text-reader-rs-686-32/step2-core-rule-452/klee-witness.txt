@@ -1,0 +1,61 @@
+Target callsite id: src-text-reader-rs-686-32
+
+Rule id: step2-core-rule-452
+
+Safety requirement of the target callee (violated): `self` must be valid for reads.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $1.$mem.readable
+  $1 = self: * const T (argument)
+  $2 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  compose_vec_base1315 = 2420000731691089917 (8 bytes)
+  _ZN6jomini4text6reader18TokenReaderBuilder5build17h71e076526985c2ccE.arg1.buffer.buffer_len = 3 (8 bytes)
+  _ZN6jomini4text6reader18TokenReaderBuilder5build17h71e076526985c2ccE.arg2.slice_data.virtual_base = 140124272705536 (8 bytes)
+  _ZN6jomini4text6reader18TokenReaderBuilder5build17h71e076526985c2ccE.arg3 = 0 (8 bytes)
+  _ZN6jomini4text6reader18TokenReaderBuilder5build17h71e076526985c2ccE.arg1.buffer.buffer.discriminant = 0 (8 bytes)
+  __klee_keep_ZN4text6reader18TokenReaderBuilder10buffer_lenE.arg2 = 3 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `skip_unquoted_value` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/lib.rs:318
+```rust
+310:     #[test]
+311:     #[ignore = "compile-only LLVM IR instantiation"]
+312:     fn instantiate_mirscan_callers() {
+313:         let mut binary = crate::binary::TokenReader::new(&b"EU4bin"[..]);
+314:         let _ = binary.read_bytes(1);
+315: 
+316:         let mut text = crate::text::TokenReader::new(&b" rgb { 1 }"[..]);
+317:         let _ = text.read_bytes(1);
+318:         let _ = text.skip_unquoted_value();
+319: 
+320:         let error = crate::errors::Error::invalid_syntax("ir", 1);
+```
+src/text/reader.rs:673
+```rust
+665:     /// tied to `rgb`.
+666:     ///
+667:     /// ```rust
+668:     /// use jomini::{Scalar, text::{TokenReader, Token, Operator}};
+669:     /// let mut reader = TokenReader::new(&b"color = rgb { 1 2 3 }  foo=bar"[..]);
+670:     /// assert_eq!(reader.read().unwrap(), Token::Unquoted(Scalar::new(b"color")));
+671:     /// assert_eq!(reader.read().unwrap(), Token::Operator(Operator::Equal));
+672:     /// assert_eq!(reader.read().unwrap(), Token::Unquoted(Scalar::new(b"rgb")));
+673:     /// assert!(reader.skip_unquoted_value().is_ok());
+674:     /// assert_eq!(reader.read().unwrap(), Token::Unquoted(Scalar::new(b"foo")));
+675:     /// assert_eq!(reader.read().unwrap(), Token::Operator(Operator::Equal));
+```
+Preferred plan when such an argument is involved: call `instantiate_mirscan_callers()` (src/lib.rs:312) directly from the injection module with the violating values.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg1.buffer.buffer_len = 3 (8 bytes)
+counterexample value: target call arg2.slice_data.virtual_base = 140124272705536 (8 bytes)
+counterexample value: target call arg3 = 0 (8 bytes)
+counterexample value: target call arg1.buffer.buffer.discriminant = 0 (8 bytes)
+counterexample value: __klee_keeptarget call arg2 = 3 (8 bytes)

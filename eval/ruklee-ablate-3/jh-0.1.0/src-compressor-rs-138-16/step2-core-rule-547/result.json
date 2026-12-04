@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "violations": [
+    {
+      "file": "src/compressor.rs",
+      "function": "compressor::f8_impl",
+      "unsafe_api": "core::ptr::read_unaligned",
+      "requirement": "`src` must be valid for reading `size_of::<T>()` bytes.",
+      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+    }
+  ],
+  "crate": "jh-0.1.0",
+  "setting": "ablate-3",
+  "function": "compressor::f8_impl",
+  "callsite": {
+    "target_index": 14,
+    "id": "src-compressor-rs-138-16",
+    "llvm_id": "src-compressor-rs-138-16",
+    "path": "src/compressor.rs",
+    "line": 138,
+    "col": 16,
+    "caller": "compressor::f8_impl",
+    "unsafe_callee": "core::ptr::read_unaligned",
+    "unsafe_callee_path": "rust/library/core/src/ptr/mod.rs",
+    "unsafe_callee_line_start": 1459
+  },
+  "rule_id": "step2-core-rule-547",
+  "rule": "`src` must be valid for reading `size_of::<T>()` bytes.",
+  "dsl": "$1.$mem.readable",
+  "status": "violation",
+  "backend": "klee",
+  "classification": "unconfirmed_candidate",
+  "full_rerun_passed": false,
+  "execution": {
+    "duration_ms": 45488.0,
+    "duration_sec": 45.488,
+    "compose_duration_sec": 45.488,
+    "testcase_duration_sec": null,
+    "returncode": 0,
+    "timed_out": false,
+    "duration_scope": "compose_only"
+  },
+  "validation_status": {
+    "testcase": "error",
+    "rerun": "not-run"
+  },
+  "error": "testcase generation/build failed after 3 attempts:\nerror[E0407]: method `vzip` is not a member of trait `simd::Vec2`\n    --> src/compressor.rs:1267:9\n     |\n1267 | /         fn vzip(self) -> Self::Output {\n1268 | |             [self, self]\n1269 | |         }\n     | |_________^ not a member of trait `simd::Vec2`\n\n\nerror[E0407]: method `vzip` is not a member of trait `simd::Vec2`\n    --> src/compressor.rs:1344:9\n     |\n1344 | /         fn vzip(self) -> Self::Output {\n1345 | |             [self, self]\n1346 | |         }\n     | |_________^ not a member of trait `simd::Vec2`\n\n\nerror[E0423]: expected function, found union `simd::vec128_storage`\n    --> src/compressor.rs:1349:22\n     |\n1349 |       let mut state = [simd::vec128_storage([0u8; 16]); 8];\n     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n     |\n    ::: /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/x86_64/mod.rs:105:1\n     |\n105  | / zerocopy::cryptocorrosion_derive_traits! {\n106  | |     #[repr(C)]\n107  | |     /// Generic wrapper for unparameterized storage of any of the possible impls.\n108  | |     /// Converting into and out of this type should be essentially free, although it may be more\n...    |\n118  | | }\n     | |_- `simd::vec128_storage` defined here\n\n\nerror[E0277]: the trait bound `M: core::marker::Copy` is not satisfied\n    --> src/compressor.rs:1177:28\n     |\n1177 |     impl simd::Machine for M {\n     |                            ^ the trait `core::marker::Copy` is not implemented for `M`\n     |\nnote: required by a bound in `Machine`\n    --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:231:28\n     |\n231  | pub trait Machine: Sized + Copy {\n     |                            ^^^^ required by this bound in `Machine`\nhelp: consider annotating `M` with `#[derive(Copy)]`\n     |\n1175 +     #[derive(Copy)]\n1176 |     struct M;\n     |\n\n\nerror[E0277]: the trait bound `[u8; 16]: u128x1<M>` is not satisfied\n    --> src/compressor.rs:1178:23\n     |\n1178 |         type u128x1 = [u8; 16];\n     |                       ^^^^^^^^ the trait `u128x1<M>` is not implemented for `[u8; 16]`\n     |\n     = help: the following other types implement trait `u128x1<M>`:\n               `ppv_lite86::x86_64::sse2::u128x1_sse2<S3, S4, NI>` implements `u128x1<SseMachine<S3, S4, NI>>`\n               `ppv_lite86::x86_64::sse2::u128x1_sse2<YesS3, YesS4, NI>` implements `u128x1<Avx2Machine<NI>>`\nnote: required by a bound in `ppv_lite86::Machine::u128x1`\n    --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:234:18\n     |\n234  |     type u128x1: u128x1<Self>;\n     |                  ^^^^^^^^^^^^ required by this bound in `Machine::u128x1`\n\n\nerror[E0277]: the trait bound `vec128_storage: From<[u8; 16]>` is not satisfied\n    --> src/compressor.rs:1178:23\n     |\n1178 |         type u128x1 = [u8; 16];\n     |                       ^^^^^^^^ the trait `From<[u8; 16]>` is not implemented for `vec128_storage`\n     |\n     = help: the following other types implement trait `From<T>`:\n               `vec128_storage` implements `From<[u32; 4]>`\n               `vec128_storage` implements `From<ppv_lite86::x86_64::sse2::u128x1_sse2<S3, S4, NI>>`\n               `vec128_storage` implements `From<ppv_lite86::x86_64::sse2::u32x4_sse2<S3, S4, NI>>`\n               `vec128_storage` implements `From<ppv_lite86::x86_64::sse2::u64x2_sse2<S3, S4, NI>>`\n     = note: required for `[u8; 16]` to implement `Into<vec128_storage>`\n     = note: required for `<M as Machine>::u128x1` to implement `u128x1<M>`\nnote: required by a bound in `ppv_lite86::Machine::u128x1`\n    --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:234:18\n     |\n234  |     type u128x1: u128x1<Self>;\n     |                  ^^^^^^^^^^^^ required by this bound in `Machine::u128x1`\n\n\nerror[E0107]: missing generics for trait `Vec2`\n    --> src/compressor.rs:1266:16\n     |\n1266 |     impl simd::Vec2 for [u8; 16] {\n     |                ^^^^ expected 1 generic argument\n     |\nnote: trait defined here, with 1 generic parameter: `W`\n    --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:64:11\n     |\n64   | pub trait Vec2<W> {\n     |           ^^^^ -\nhelp: add missing generic argument\n     |\n1266 |     impl simd::Vec2<W> for [u8; 16] {\n     |                    +++\n\n\nerror[E0107]: missing generics for trait `Vec2`\n    --> src/compressor.rs:1343:16\n     |\n1343 |     impl simd::Vec2 for [u8; 32] {\n     |                ^^^^ expected 1 generic argument\n     |\nnote: trait defined here, with 1 generic parameter: `W`\n    --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:64:11\n     |\n64   | pub trait Vec2<W> {\n     |           ^^^^ -\nhelp: add missing generic argument\n     |\n1343 |     impl simd::Vec2<W> for [u8; 32] {\n     |                    +++\n",
+  "evidence": {
+    "native_result": "/unsat-rust/eval/ruklee-ablate-3/jh-0.1.0/src-compressor-rs-138-16/step2-core-rule-547/native-result.json",
+    "metadata": "/unsat-rust/crates/jh-0.1.0.json",
+    "archive_index": "/unsat-rust/eval/ruklee-ablate-3/jh-0.1.0/archive-index.json",
+    "compose_log": "/unsat-rust/eval/ruklee-ablate-3/jh-0.1.0/src-compressor-rs-138-16/step2-core-rule-547/klee.log",
+    "control_chain": "/unsat-rust/eval/ruklee-ablate-3/jh-0.1.0/src-compressor-rs-138-16/step2-core-rule-547/klee-control-chains.json",
+    "testcase_prompt": null,
+    "testcase_response": null,
+    "generation_request": null,
+    "generation_response": null,
+    "rerun_log": null
+  }
+}

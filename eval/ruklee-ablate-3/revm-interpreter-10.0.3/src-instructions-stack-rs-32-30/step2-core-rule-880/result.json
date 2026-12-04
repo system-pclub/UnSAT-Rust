@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "violations": [
+    {
+      "file": "src/instructions/stack.rs",
+      "function": "instructions::stack::push",
+      "unsafe_api": "std::slice::from_raw_parts",
+      "requirement": "For safety, the entire memory range of the returned slice must be contained within a single allocated object; it must not span multiple allocated objects.",
+      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+    }
+  ],
+  "crate": "revm-interpreter-10.0.3",
+  "setting": "ablate-3",
+  "function": "instructions::stack::push",
+  "callsite": {
+    "target_index": 80,
+    "id": "src-instructions-stack-rs-32-30",
+    "llvm_id": "src-instructions-stack-rs-32-30",
+    "path": "src/instructions/stack.rs",
+    "line": 32,
+    "col": 30,
+    "caller": "instructions::stack::push",
+    "unsafe_callee": "std::slice::from_raw_parts",
+    "unsafe_callee_path": "rust/library/core/src/slice/raw.rs",
+    "unsafe_callee_line_start": 123
+  },
+  "rule_id": "step2-core-rule-880",
+  "rule": "For safety, the entire memory range of the returned slice must be contained within a single allocated object; it must not span multiple allocated objects.",
+  "dsl": "$5.$mem.alloc.live and $5.$mem.alloc.start <= $5.$mem.start and $5.$mem.end <= $5.$mem.alloc.end",
+  "status": "violation",
+  "backend": "klee",
+  "classification": "unconfirmed_candidate",
+  "full_rerun_passed": false,
+  "execution": {
+    "duration_ms": 20100.0,
+    "duration_sec": 20.1,
+    "compose_duration_sec": 20.1,
+    "testcase_duration_sec": null,
+    "returncode": 0,
+    "timed_out": false,
+    "duration_scope": "compose_only"
+  },
+  "validation_status": {
+    "testcase": "error",
+    "rerun": "not-run"
+  },
+  "error": "testcase generation/build failed after 3 attempts:\nerror[E0412]: cannot find type `Env` in this scope\n   --> src/instructions/stack.rs:262:27\n    |\n262 |         fn env(&self) -> &Env {\n    |                           ^^^ not found in this scope\n    |\nhelp: consider importing one of these structs\n    |\n1   + use crate::primitives::Env;\n    |\n1   + use revm_primitives::Env;\n    |\n\n\nerror[E0412]: cannot find type `Env` in this scope\n   --> src/instructions/stack.rs:263:25\n    |\n263 |             static ENV: Env = Env::default();\n    |                         ^^^ not found in this scope\n    |\nhelp: consider importing one of these structs\n    |\n1   + use crate::primitives::Env;\n    |\n1   + use revm_primitives::Env;\n    |\n\n\nerror[E0433]: failed to resolve: use of undeclared type `Env`\n   --> src/instructions/stack.rs:263:31\n    |\n263 |             static ENV: Env = Env::default();\n    |                               ^^^ use of undeclared type `Env`\n    |\nhelp: consider importing one of these structs\n    |\n1   + use crate::primitives::Env;\n    |\n1   + use revm_primitives::Env;\n    |\n\n\nerror[E0412]: cannot find type `Env` in this scope\n   --> src/instructions/stack.rs:267:39\n    |\n267 |         fn env_mut(&mut self) -> &mut Env {\n    |                                       ^^^ not found in this scope\n    |\nhelp: consider importing one of these structs\n    |\n1   + use crate::primitives::Env;\n    |\n1   + use revm_primitives::Env;\n    |\n\n\nerror[E0412]: cannot find type `Address` in this scope\n   --> src/instructions/stack.rs:271:56\n    |\n271 |         fn load_account_delegated(&mut self, _address: Address) -> Option<AccountLoad> {\n    |                                                        ^^^^^^^ not found in this scope\n    |\nhelp: consider importing one of these structs\n    |\n1   + use crate::primitives::Address;\n    |\n1   + use revm_primitives::Address;\n    |\n\n\nerror[E0412]: cannot find type `AccountLoad` in this scope\n   --> src/instructions/stack.rs:271:75\n    |\n271 |         fn load_account_delegated(&mut self, _address: Address) -> Option<AccountLoad> {\n    |                                                                           ^^^^^^^^^^^ not found in this scope\n    |\nhelp: consider importing this struct through its public re-export\n    |\n1   + use crate::AccountLoad;\n    |\n\n\nerror[E0433]: failed to resolve: use of undeclared type `AccountLoad`\n   --> src/instructions/stack.rs:272:18\n    |\n272 |             Some(AccountLoad::default())\n    |                  ^^^^^^^^^^^ use of undeclared type `AccountLoad`\n    |\nhelp: consider importing this struct through its public re-export\n    |\n1   + use crate::AccountLoad;\n    |\n\n\nerror[E0412]: cannot find type `B256` in this scope\n   --> src/instructions/stack.rs:275:58\n    |\n275 |           fn block_hash(&mut self, _number: u64) -> Option<B256> {\n    |                                                            ^^^^\n    |\n   ::: /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-primitives-0.8.26/src/aliases.rs:25:1\n    |\n25  | / int_aliases! {\n26  | |       U8,   I8<  8, 1>,\n27  | |      U16,  I16< 16, 1>,\n28  | |      U24,  I24< 24, 1>,\n...   |\n62  | |     U512, I512<512, 8>,\n63  | | }\n    | |_- similarly named type alias `U256` defined here\n    |\nhelp: a type alias with a similar name exists\n    |\n275 -         fn block_hash(&mut self, _number: u64) -> Option<B256> {\n275 +         fn block_hash(&mut self, _number: u64) -> Option<U256> {\n    |\nhelp: consider importing one of these type aliases\n    |\n1   + use crate::primitives::B256;\n\nWhere the unresolved names are defined in this crate (use these paths; keep the approach, fix only the path):\n- `AccountLoad` is reachable as `crate::host::AccountLoad` (defined at src/host.rs:113)",
+  "evidence": {
+    "native_result": "/unsat-rust/eval/ruklee-ablate-3/revm-interpreter-10.0.3/src-instructions-stack-rs-32-30/step2-core-rule-880/native-result.json",
+    "metadata": "/unsat-rust/crates/revm-interpreter-10.0.3.json",
+    "archive_index": "/unsat-rust/eval/ruklee-ablate-3/revm-interpreter-10.0.3/archive-index.json",
+    "compose_log": "/unsat-rust/eval/ruklee-ablate-3/revm-interpreter-10.0.3/src-instructions-stack-rs-32-30/step2-core-rule-880/klee.log",
+    "control_chain": "/unsat-rust/eval/ruklee-ablate-3/revm-interpreter-10.0.3/src-instructions-stack-rs-32-30/step2-core-rule-880/klee-control-chains.json",
+    "testcase_prompt": null,
+    "testcase_response": null,
+    "generation_request": null,
+    "generation_response": null,
+    "rerun_log": null
+  }
+}

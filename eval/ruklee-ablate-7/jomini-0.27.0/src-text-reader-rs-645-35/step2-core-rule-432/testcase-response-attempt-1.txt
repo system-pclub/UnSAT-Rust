@@ -1,0 +1,29 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-reader-rs-645-35-step2-core-rule-432-dda5ea4443")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_reader_rs_645_35_step2_core_rule_432_dda5ea4443() {
+    struct R {
+        data: &'static [u8],
+        pos: usize,
+    }
+
+    impl std::io::Read for R {
+        fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+            let n = core::cmp::min(out.len(), self.data.len().saturating_sub(self.pos));
+            out[..n].copy_from_slice(&self.data[self.pos..self.pos + n]);
+            self.pos += n;
+            Ok(n)
+        }
+    }
+
+    let backing: &'static [u8] = Box::leak(vec![b'#', b'a', b'b', b'c'].into_boxed_slice());
+    let mut tr = crate::text::reader::TokenReader::new(R { data: backing, pos: 0 });
+
+    tr.buf = crate::buffer::BufferWindow::from_slice(backing);
+    tr.buf.start = backing.as_ptr();
+    tr.buf.end = backing.as_ptr().wrapping_add(1);
+    tr.utf8 = crate::text::reader::Utf8Bom::NotPresent;
+
+    let _ = tr.skip_container();
+}
+```

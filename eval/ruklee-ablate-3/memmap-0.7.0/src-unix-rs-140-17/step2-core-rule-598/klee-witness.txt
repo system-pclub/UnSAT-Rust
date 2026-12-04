@@ -1,0 +1,84 @@
+Target callsite id: src-unix-rs-140-17
+
+Rule id: step2-core-rule-598
+
+Safety requirement of the target callee (violated): If the computed byte offset `count * size_of::<T>()` is non-zero, `self` must be derived from a pointer to an allocated object, and the entire memory range between `self` and the result must be within that allocated object without wrapping around the edge of the address space.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.id == $4.$mem.alloc.id and $1.$mem.alloc.start <= $1.$mem.start <= $1.$mem.alloc.end and $1.$mem.alloc.start <= $4.$mem.start <= $1.$mem.alloc.end and $4.$mem.start == $1.$mem.start + $2 * $1.$mem.size)
+  $1 = self: * mut T (argument)
+  $2 = count: isize (argument)
+  $3 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN4unix9MmapInner11flush_asyncE_src_unix_rs_140_17.arg1 = 9223372036854775776 (8 bytes)
+  __klee_target_ZN4unix9MmapInner11flush_asyncE_src_unix_rs_140_17.arg0.ptr = 0 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `flush_async` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/lib.rs:515
+```rust
+507: 
+508:     /// Asynchronously flushes outstanding memory map modifications to disk.
+509:     ///
+510:     /// This method initiates flushing modified pages to durable storage, but it will not wait for
+511:     /// the operation to complete before returning. The file's metadata (including last
+512:     /// modification timestamp) may not be updated.
+513:     pub fn flush_async(&self) -> Result<()> {
+514:         let len = self.len();
+515:         self.inner.flush_async(0, len)
+516:     }
+517: 
+```
+src/lib.rs:541
+```rust
+533:     /// The offset and length must be in the bounds of the memory map.
+534:     ///
+535:     /// This method initiates flushing modified pages to durable storage, but it will not wait for
+536:     /// the operation to complete before returning. The file's metadata (including last
+537:     /// modification timestamp) may not be updated. It is not guaranteed that the only changes
+538:     /// flushed are those in the specified range; other outstanding changes to the memory map may
+539:     /// be flushed as well.
+540:     pub fn flush_async_range(&self, offset: usize, len: usize) -> Result<()> {
+541:         self.inner.flush_async(offset, len)
+542:     }
+543: 
+```
+src/windows.rs:197
+```rust
+189:                 })
+190:             } else {
+191:                 Err(io::Error::last_os_error())
+192:             }
+193:         }
+194:     }
+195: 
+196:     pub fn flush(&self, offset: usize, len: usize) -> io::Result<()> {
+197:         self.flush_async(offset, len)?;
+198:         if let Some(ref file) = self.file {
+199:             file.sync_data()?;
+```
+Preferred plan when such an argument is involved: call `flush(&self)` (src/lib.rs:503) or `flush_async_range(&self, offset: usize, len: usize)` (src/lib.rs:540) or `flush(&self, offset: usize, len: usize)` (src/windows.rs:196) directly from the injection module with the violating values.
+
+Safe in-crate functions that produce the target caller's argument types (use them when a type has no public constructor that yields the needed state, e.g. a non-empty collection):
+safe functions returning `MmapInner` that can build it:
+  src/unix.rs:69 [impl MmapInner] pub fn map(len: usize, file: &File, offset: u64) -> io::Result<MmapInner>
+  src/unix.rs:79 [impl MmapInner] pub fn map_exec(len: usize, file: &File, offset: u64) -> io::Result<MmapInner>
+  src/unix.rs:89 [impl MmapInner] pub fn map_mut(len: usize, file: &File, offset: u64) -> io::Result<MmapInner>
+  src/unix.rs:99 [impl MmapInner] pub fn map_copy(len: usize, file: &File, offset: u64) -> io::Result<MmapInner>
+  src/unix.rs:110 [impl MmapInner] pub fn map_anon(len: usize, stack: bool) -> io::Result<MmapInner>
+  src/windows.rs:30 [impl MmapInner] pub fn new( file: &File, protect: DWORD, access: DWORD, offset: u64, len: usize, copy: bool, ) -> io::Result<MmapInner>
+  src/windows.rs:77 [impl MmapInner] pub fn map(len: usize, file: &File, offset: u64) -> io::Result<MmapInner>
+  src/windows.rs:104 [impl MmapInner] pub fn map_exec(len: usize, file: &File, offset: u64) -> io::Result<MmapInner>
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = &self; arg1 = offset: usize; arg2 = len: usize.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+  __klee_call_arg1 = (Sub w64 N0:(ReadLSB w64 0 __klee_target_ZN4unix9MmapInner11flush_asyncE_src_unix_rs_140_17.arg1) (URem w64 N0 4096))
+  __klee_call_arg0 = (ReadLSB w64 0 __klee_target_ZN4unix9MmapInner11flush_asyncE_src_unix_rs_140_17.arg0.ptr)
+counterexample value: target call arg1 = 9223372036854775776 (8 bytes)
+counterexample value: target call arg0.ptr = 0 (8 bytes)

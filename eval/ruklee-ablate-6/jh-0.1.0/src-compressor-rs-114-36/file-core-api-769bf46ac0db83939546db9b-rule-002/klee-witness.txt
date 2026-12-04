@@ -1,0 +1,66 @@
+Target callsite id: src-compressor-rs-114-36
+
+Rule id: file-core-api-769bf46ac0db83939546db9b-rule-002
+
+Safety requirement of the target callee (violated): For a nonzero byte offset, the entire traversed range must remain within the originating live allocation.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.start <= $1.$mem.start <= $1.$mem.alloc.end and $1.$mem.alloc.start <= $1.$mem.start + $2 * $1.$mem.size <= $1.$mem.alloc.end)
+  $1 = self: * const T (argument)
+  $2 = count: isize (argument)
+  $3 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  _ZN2jh10compressor7f8_impl17h761b5f70a2acbe5cE.arg1 = 16341759848657977313 (8 bytes)
+  compose_load_alloc_start1 = 7326133936801710055 (8 bytes)
+  compose_load_alloc_end2 = 16927869915006762992 (8 bytes)
+  compose_load_alloc_start4 = 16341759848657977314 (8 bytes)
+  compose_load_alloc_end5 = 18219253159417610232 (8 bytes)
+  compose_load_alloc_start7 = 16341759848657977315 (8 bytes)
+  compose_load_alloc_end8 = 17424069067261607923 (8 bytes)
+  compose_load_alloc_start10 = 11785331872434463790 (8 bytes)
+  compose_load_alloc_end11 = 17575384544670908397 (8 bytes)
+  compose_load_alloc_start13 = 14035584786932695013 (8 bytes)
+  compose_load_alloc_end14 = 16888996203725848546 (8 bytes)
+  compose_load_alloc_start16 = 11941894329711138149 (8 bytes)
+  compose_load_alloc_end17 = 18094158805242591714 (8 bytes)
+  compose_load_alloc_start19 = 16341759848657977314 (8 bytes)
+  compose_load_alloc_end20 = 16531822871744348158 (8 bytes)
+  compose_load_alloc_start22 = 745669544504197114 (8 bytes)
+  compose_load_alloc_end23 = 17342159365236181476 (8 bytes)
+  compose_load_alloc_start25 = 16341759848657977321 (8 bytes)
+  compose_load_alloc_end26 = 17530565014748921828 (8 bytes)
+  compose_load_alloc_start28 = 3659494253253144497 (8 bytes)
+  compose_load_alloc_end29 = 16925319690127933426 (8 bytes)
+  compose_load_alloc_start31 = 916520438612828040 (8 bytes)
+  compose_load_alloc_end32 = 16816448808295596008 (8 bytes)
+  compose_load_alloc_start34 = 10062901941219885044 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `f8_impl` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/compressor.rs:154
+```rust
+146:         y.5.into(),
+147:         y.6.into(),
+148:         y.7.into(),
+149:     ];
+150: }
+151: 
+152: dispatch!(mach, M, {
+153:     fn f8(state: &mut [vec128_storage; 8], data: *const u8) {
+154:         f8_impl(mach, state, data);
+155:     }
+156: });
+```
+Preferred plan when such an argument is involved: call `f8(state: &mut [vec128_storage; 8], data: *const u8)` (src/compressor.rs:153) directly from the injection module with the violating values.
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = mach: M; arg1 = state data pointer, arg2 = state.len(); arg3 = data: *const u8.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+  __klee_call_arg1 = 2
+  __klee_call_arg0 = (ReadLSB w64 0 _ZN2jh10compressor7f8_impl17h761b5f70a2acbe5cE.arg1)
+counterexample value: target call arg1 = 16341759848657977313 (8 bytes)

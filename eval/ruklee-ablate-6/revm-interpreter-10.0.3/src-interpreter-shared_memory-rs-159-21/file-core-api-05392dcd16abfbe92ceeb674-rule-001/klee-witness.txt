@@ -1,0 +1,97 @@
+Target callsite id: src-interpreter-shared_memory-rs-159-21
+
+Rule id: file-core-api-05392dcd16abfbe92ceeb674-rule-001
+
+Safety requirement of the target callee (violated): This function must never be reached.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  False
+
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN11interpreter13shared_memory12SharedMemory11slice_rangeE_src_interpreter_shared_memory_rs_159_21.arg0.buffer.virtual_base = 131188706492416 (8 bytes)
+  __klee_target_ZN11interpreter13shared_memory12SharedMemory11slice_rangeE_src_interpreter_shared_memory_rs_159_21.arg0.buffer.len = 0 (8 bytes)
+  __klee_target_ZN11interpreter13shared_memory12SharedMemory11slice_rangeE_src_interpreter_shared_memory_rs_159_21.arg0.buffer.cap = 0 (8 bytes)
+  __klee_target_ZN11interpreter13shared_memory12SharedMemory11slice_rangeE_src_interpreter_shared_memory_rs_159_21.arg0.checkpoints.virtual_base = 131326145454080 (8 bytes)
+  __klee_target_ZN11interpreter13shared_memory12SharedMemory11slice_rangeE_src_interpreter_shared_memory_rs_159_21.arg0.checkpoints.len = 0 (8 bytes)
+  __klee_target_ZN11interpreter13shared_memory12SharedMemory11slice_rangeE_src_interpreter_shared_memory_rs_159_21.arg0.checkpoints.cap = 0 (8 bytes)
+  __klee_target_ZN11interpreter13shared_memory12SharedMemory11slice_rangeE_src_interpreter_shared_memory_rs_159_21.arg0.last_checkpoint = 0 (8 bytes)
+  __klee_keep_ZN11interpreter13shared_memory12SharedMemory3newE.arg0.buffer.virtual_base = 131188706492416 (8 bytes)
+  __klee_keep_ZN11interpreter13shared_memory12SharedMemory3newE.arg0.buffer.len = 0 (8 bytes)
+  __klee_keep_ZN11interpreter13shared_memory12SharedMemory3newE.arg0.buffer.cap = 0 (8 bytes)
+  __klee_keep_ZN11interpreter13shared_memory12SharedMemory3newE.arg0.checkpoints.virtual_base = 131326145454080 (8 bytes)
+  __klee_keep_ZN11interpreter13shared_memory12SharedMemory3newE.arg0.checkpoints.len = 0 (8 bytes)
+  __klee_keep_ZN11interpreter13shared_memory12SharedMemory3newE.arg0.checkpoints.cap = 0 (8 bytes)
+  __klee_keep_ZN11interpreter13shared_memory12SharedMemory3newE.arg0.last_checkpoint = 0 (8 bytes)
+  compose_vec_base1 = 583040229884026880 (8 bytes)
+  compose_vec_base2 = 3587137618111889152 (8 bytes)
+  __klee_target_ZN11interpreter13shared_memory12SharedMemory11slice_rangeE_src_interpreter_shared_memory_rs_159_21.arg2 = 0 (8 bytes)
+  __klee_target_ZN11interpreter13shared_memory12SharedMemory11slice_rangeE_src_interpreter_shared_memory_rs_159_21.arg1 = 1 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `slice_range` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/instructions/contract/call_helpers.rs:19
+```rust
+11:     interpreter: &mut Interpreter,
+12: ) -> Option<(Bytes, Range<usize>)> {
+13:     pop_ret!(interpreter, in_offset, in_len, out_offset, out_len, None);
+14: 
+15:     let in_range = resize_memory(interpreter, in_offset, in_len)?;
+16: 
+17:     let mut input = Bytes::new();
+18:     if !in_range.is_empty() {
+19:         input = Bytes::copy_from_slice(interpreter.shared_memory.slice_range(in_range));
+20:     }
+21: 
+```
+src/instructions/contract.rs:42
+```rust
+34:     // resize memory and get return range.
+35:     let Some(input_range) = resize_memory(interpreter, data_offset, data_size) else {
+36:         return;
+37:     };
+38: 
+39:     let input = if !input_range.is_empty() {
+40:         interpreter
+41:             .shared_memory
+42:             .slice_range(input_range)
+43:             .to_vec()
+44:             .into()
+```
+src/instructions/contract.rs:159
+```rust
+151: 
+152:     if return_memory_offset.is_empty() {
+153:         return Some(Bytes::new());
+154:     }
+155: 
+156:     Some(Bytes::copy_from_slice(
+157:         interpreter
+158:             .shared_memory
+159:             .slice_range(return_memory_offset.clone()),
+160:     ))
+161: }
+```
+Preferred plan when such an argument is involved: call `eofcreate(interpreter: &mut Interpreter, _host: &mut H)` (src/instructions/contract.rs:18) or `extcall_input(interpreter: &mut Interpreter)` (src/instructions/contract.rs:147) directly from the injection module with the violating values.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg0.buffer.virtual_base = 131188706492416 (8 bytes)
+counterexample value: target call arg0.buffer.len = 0 (8 bytes)
+counterexample value: target call arg0.buffer.cap = 0 (8 bytes)
+counterexample value: target call arg0.checkpoints.virtual_base = 131326145454080 (8 bytes)
+counterexample value: target call arg0.checkpoints.len = 0 (8 bytes)
+counterexample value: target call arg0.checkpoints.cap = 0 (8 bytes)
+counterexample value: target call arg0.last_checkpoint = 0 (8 bytes)
+counterexample value: __klee_keeptarget call arg0.buffer.virtual_base = 131188706492416 (8 bytes)
+counterexample value: __klee_keeptarget call arg0.buffer.len = 0 (8 bytes)
+counterexample value: __klee_keeptarget call arg0.buffer.cap = 0 (8 bytes)
+counterexample value: __klee_keeptarget call arg0.checkpoints.virtual_base = 131326145454080 (8 bytes)
+counterexample value: __klee_keeptarget call arg0.checkpoints.len = 0 (8 bytes)
+counterexample value: __klee_keeptarget call arg0.checkpoints.cap = 0 (8 bytes)
+counterexample value: __klee_keeptarget call arg0.last_checkpoint = 0 (8 bytes)
+counterexample value: target call arg2 = 0 (8 bytes)
+counterexample value: target call arg1 = 1 (8 bytes)

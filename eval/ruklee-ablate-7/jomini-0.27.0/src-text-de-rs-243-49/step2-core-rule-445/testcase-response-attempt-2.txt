@@ -1,0 +1,54 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-de-rs-243-49-step2-core-rule-445-3a1068958c")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_de_rs_243_49_step2_core_rule_445_3a1068958c() {
+    use std::cell::Cell;
+
+    struct OneShotReader {
+        done: Cell<bool>,
+    }
+
+    impl std::io::Read for OneShotReader {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.done.get() {
+                return Ok(0);
+            }
+            self.done.set(true);
+            if !buf.is_empty() {
+                buf[0] = b'x';
+                Ok(1)
+            } else {
+                Ok(0)
+            }
+        }
+    }
+
+    let data = [b'x'];
+    let reader = crate::text::TokenReader::new(OneShotReader {
+        done: Cell::new(false),
+    });
+    let mut de = crate::text::de::TextReaderDeserializer {
+        reader,
+        encoding: crate::encoding::Windows1252Encoding::new(),
+    };
+
+    let de_ptr: *const &mut crate::text::de::TextReaderDeserializer<OneShotReader, crate::encoding::Windows1252Encoding> =
+        &mut &mut de;
+
+    let mut map = crate::text::de::TextReaderMap::new(de_ptr, false);
+
+    struct Seed;
+    impl<'de> serde::de::DeserializeSeed<'de> for Seed {
+        type Value = ();
+        fn deserialize<D>(self, _deserializer: D) -> Result<Self::Value, D::Error>
+        where
+            D: serde::de::Deserializer<'de>,
+        {
+            Ok(())
+        }
+    }
+
+    let _ = map.next_key_seed(Seed);
+    let _ = data;
+}
+```

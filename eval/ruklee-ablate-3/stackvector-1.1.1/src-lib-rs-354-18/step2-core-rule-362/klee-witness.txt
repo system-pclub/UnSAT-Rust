@@ -1,0 +1,84 @@
+Target callsite id: src-lib-rs-354-18
+
+Rule id: step2-core-rule-362
+
+Safety requirement of the target callee (violated): The caller of `uninitialized::<T>()` must guarantee that the produced value is fully initialized according to `T`'s initialization invariant; otherwise, the call causes immediate undefined behavior.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2.$mem.valid
+  $1 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  _ZN11stackvector17StackVec$LT$A$GT$8from_vec17hd93805d9555db9a1E.arg1.virtual_base = 132465572167680 (8 bytes)
+  _ZN11stackvector17StackVec$LT$A$GT$8from_vec17hd93805d9555db9a1E.arg1.len = 0 (8 bytes)
+  _ZN11stackvector17StackVec$LT$A$GT$8from_vec17hd93805d9555db9a1E.arg1.cap = 0 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `from_vec` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/lib.rs:347
+```rust
+339:     /// Construct a new `StackVec` from a `Vec<A::Item>`.
+340:     ///
+341:     /// Elements will be copied to the inline buffer if vec.len() <= A::size().
+342:     ///
+343:     /// ```rust
+344:     /// use stackvector::StackVec;
+345:     ///
+346:     /// let vec = vec![1, 2, 3, 4, 5];
+347:     /// let stack_vec: StackVec<[_; 5]> = StackVec::from_vec(vec);
+348:     ///
+349:     /// assert_eq!(&*stack_vec, &[1, 2, 3, 4, 5]);
+```
+src/lib.rs:893
+```rust
+885:     fn from(slice: &'a [A::Item]) -> StackVec<A> {
+886:         slice.into_iter().cloned().collect()
+887:     }
+888: }
+889: 
+890: impl<A: Array> From<Vec<A::Item>> for StackVec<A> {
+891:     #[inline]
+892:     fn from(vec: Vec<A::Item>) -> StackVec<A> {
+893:         StackVec::from_vec(vec)
+894:     }
+895: }
+```
+src/lib.rs:1773
+```rust
+1765: 
+1766:         let vec = StackVec::<[u8; 4]>::from_iter(0..3);
+1767:         assert_eq!(vec.clone().into_inner(), Err(vec));
+1768:     }
+1769: 
+1770:     #[test]
+1771:     fn test_from_vec() {
+1772:         let vec = vec![];
+1773:         let stack_vec: StackVec<[u8; 3]> = StackVec::from_vec(vec);
+1774:         assert_eq!(&*stack_vec, &[]);
+1775:         drop(stack_vec);
+```
+Preferred plan when such an argument is involved: call `new()` (src/lib.rs:332) or `from(vec: Vec<A::Item>)` (src/lib.rs:892) or `test_from_vec()` (src/lib.rs:1771) directly from the injection module with the violating values.
+
+Safe in-crate functions that produce the target caller's argument types (use them when a type has no public constructor that yields the needed state, e.g. a non-empty collection):
+safe functions returning `StackVec` that can build it:
+  src/lib.rs:332 [impl<A: Array> StackVec<A>] pub fn new() -> StackVec<A>
+  src/lib.rs:352 [impl<A: Array> StackVec<A>] pub fn from_vec(vec: Vec<A::Item>) -> StackVec<A>
+  src/lib.rs:383 [impl<A: Array> StackVec<A>] pub fn from_buf(buf: A) -> StackVec<A>
+  src/lib.rs:403 [impl<A: Array> StackVec<A>] pub fn from_buf_and_len(buf: A, len: usize) -> StackVec<A>
+safe functions returning `Item` that can build it:
+  src/lib.rs:459 [impl<A: Array> StackVec<A>] pub fn drain(&mut self) -> Drain<A::Item>
+  src/lib.rs:482 [impl<A: Array> StackVec<A>] pub fn pop(&mut self) -> Option<A::Item>
+  src/lib.rs:511 [impl<A: Array> StackVec<A>] pub fn as_slice(&self) -> &[A::Item]
+  src/lib.rs:519 [impl<A: Array> StackVec<A>] pub fn as_mut_slice(&mut self) -> &mut [A::Item]
+  src/lib.rs:529 [impl<A: Array> StackVec<A>] pub fn swap_remove(&mut self, index: usize) -> A::Item
+  src/lib.rs:545 [impl<A: Array> StackVec<A>] pub fn remove(&mut self, index: usize) -> A::Item
+  src/lib.rs:638 [impl<A: Array> StackVec<A>] pub fn into_vec(self) -> Vec<A::Item>
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg1.virtual_base = 132465572167680 (8 bytes)
+counterexample value: target call arg1.len = 0 (8 bytes)
+counterexample value: target call arg1.cap = 0 (8 bytes)

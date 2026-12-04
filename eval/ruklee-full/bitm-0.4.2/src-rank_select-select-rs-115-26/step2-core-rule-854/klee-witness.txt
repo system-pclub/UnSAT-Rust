@@ -1,0 +1,69 @@
+Target callsite id: src-rank_select-select-rs-115-26
+
+Rule id: step2-core-rule-854
+
+Safety requirement of the target callee (violated): For safety, `index` must be in bounds for the slice when calling `get_unchecked` (instance `I = usize`); the generic step2 core:rule-847 is unexpressible because `I: SliceIndex` is opaque.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 < len($1)
+  $1 = self: [T] (argument)
+  $2 = index: usize (argument)
+  $3 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN11rank_select6select8select64E_src_rank_select_select_rs_115_26.arg0 = 1121226980325370 (8 bytes)
+  __klee_target_ZN11rank_select6select8select64E_src_rank_select_select_rs_115_26.arg1 = 166 (1 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `select64` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/rank_select/select.rs:245
+```rust
+237: 
+238: /// Select from `l2ranks` entry pointed by `l2_index`, without `l2_entry` entry bounds checking.
+239: #[inline(always)] unsafe fn select_from_l2_unchecked<const ONE: bool>(content: &[u64], l2ranks: &[u64], l2_index: usize, mut rank: usize) -> usize {
+240:     let l2_entry = *l2ranks.get_unchecked(l2_index);
+241:     let mut c = l2_index * U64_PER_L2_ENTRY + consider_l2entry::<ONE>(l2_index, l2_entry, &mut rank);
+242:     
+243:     let v = unsafe{content.get_unchecked(c)};   // 0
+244:     let ones = if ONE { v.count_ones() } else { v.count_zeros() } as usize;
+245:     if ones > rank { return c * 64 + select64(if ONE { *v } else { !*v }, rank as u8) as usize; }
+246:     rank -= ones; c += 1;
+247: 
+```
+src/rank_select/select.rs:250
+```rust
+242:     
+243:     let v = unsafe{content.get_unchecked(c)};   // 0
+244:     let ones = if ONE { v.count_ones() } else { v.count_zeros() } as usize;
+245:     if ones > rank { return c * 64 + select64(if ONE { *v } else { !*v }, rank as u8) as usize; }
+246:     rank -= ones; c += 1;
+247: 
+248:     let v = unsafe{content.get_unchecked(c)};   // 1
+249:     let ones = if ONE { v.count_ones() } else { v.count_zeros() } as usize;
+250:     if ones > rank { return c * 64 + select64(if ONE { *v } else { !*v }, rank as u8) as usize; }
+251:     rank -= ones; c += 1;
+252: 
+```
+src/rank_select/select.rs:255
+```rust
+247: 
+248:     let v = unsafe{content.get_unchecked(c)};   // 1
+249:     let ones = if ONE { v.count_ones() } else { v.count_zeros() } as usize;
+250:     if ones > rank { return c * 64 + select64(if ONE { *v } else { !*v }, rank as u8) as usize; }
+251:     rank -= ones; c += 1;
+252: 
+253:     let v = unsafe{content.get_unchecked(c)};   // 2
+254:     let ones = if ONE { v.count_ones() } else { v.count_zeros() } as usize;
+255:     if ones > rank { return c * 64 + select64(if ONE { *v } else { !*v }, rank as u8) as usize; }
+256:     rank -= ones; c += 1;
+257: 
+```
+Preferred plan when such an argument is involved: call `select_from_l2_unchecked(content: &[u64], l2ranks: &[u64], l2_index: usize, mut rank: usize)` (src/rank_select/select.rs:239) directly from the injection module with the violating values.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg0 = 1121226980325370 (8 bytes)
+counterexample value: target call arg1 = 166 (1 bytes)

@@ -1,0 +1,32 @@
+Target callsite id: src-buffer-rs-106-37
+
+Rule id: step2-core-rule-432
+
+Safety requirement of the target callee (violated): For safety, if the computed byte offset `count * size_of::<T>()` is non-zero, `self` must be derived from a pointer to an allocated object, and the entire memory range between `self` and the result must be within that same allocated object and must not wrap around the edge of the address space.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.id == $4.$mem.alloc.id and $1.$mem.alloc.start <= $1.$mem.start <= $4.$mem.start <= $1.$mem.alloc.end and $4.$mem.start == $1.$mem.start + $2 * $1.$mem.size)
+  $1 = self: * const T (argument)
+  $2 = count: usize (argument)
+  $3 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  _ZN6jomini6buffer12BufferWindow8fill_buf17hb9430d17862ad5d8E.arg0.buf.data_ptr = 0 (8 bytes)
+  _ZN6jomini6buffer12BufferWindow8fill_buf17hb9430d17862ad5d8E.arg0.end = 0 (8 bytes)
+  _ZN6jomini6buffer12BufferWindow8fill_buf17hb9430d17862ad5d8E.arg0.start = 0 (8 bytes)
+  _ZN6jomini6buffer12BufferWindow8fill_buf17hb9430d17862ad5d8E.arg0.buf.length = 65280 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = &mut self; arg1 = mut reader: impl Read.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+  __klee_call_arg1 = (ReadLSB w64 8 compose_generic_trait_ret2)
+  __klee_call_arg0 = (Add w64 (ReadLSB w64 0 _ZN6jomini6buffer12BufferWindow8fill_buf17hb9430d17862ad5d8E.arg0.buf.data_ptr) (SDiv w64 (Sub w64 (ReadLSB w64 0 _ZN6jomini6buffer12BufferWindow8fill_buf17hb9430d17862ad5d8E.arg0.end) (ReadLSB w64 0 _ZN6jomini6buffer12BufferWindow8fill_buf17hb9430d17862ad5d8E.arg0.start)) 1))
+counterexample value: target call arg0.buf.data_ptr = 0 (8 bytes)
+counterexample value: target call arg0.end = 0 (8 bytes)
+counterexample value: target call arg0.start = 0 (8 bytes)
+counterexample value: target call arg0.buf.length = 65280 (8 bytes)

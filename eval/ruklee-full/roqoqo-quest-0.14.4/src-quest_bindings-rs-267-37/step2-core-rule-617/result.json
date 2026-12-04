@@ -5,8 +5,8 @@
       "file": "src/quest_bindings.rs",
       "function": "quest_bindings::ComplexMatrixN::set",
       "unsafe_api": "std::ptr::mut_ptr::<impl *mut T>::add",
-      "requirement": "If count * size_of::<T>() is non-zero, the entire memory range between self and the resulting pointer must be within the bounds of the allocated object from which self is derived, and must not wrap around the edge of the address space.",
-      "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
+      "requirement": "For `self.add(count)` to be safe, if the computed byte offset `count * size_of::<T>()` is non-zero, `self` must be derived from a pointer to an allocated object.",
+      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
     }
   ],
   "crate": "roqoqo-quest-0.14.4",
@@ -25,24 +25,24 @@
     "unsafe_callee_line_start": 1020
   },
   "rule_id": "step2-core-rule-617",
-  "rule": "If count * size_of::<T>() is non-zero, the entire memory range between self and the resulting pointer must be within the bounds of the allocated object from which self is derived, and must not wrap around the edge of the address space.",
-  "dsl": "$2 * $1.$mem.pointee.size == 0 or ($1.$mem.pointee.allocation.exists and $4.$mem.pointee.allocation.exists and $1.$mem.pointee.allocation.id == $4.$mem.pointee.allocation.id and $1.$mem.pointee.allocation.start <= $1.$mem.pointee.start <= $1.$mem.pointee.allocation.end and $1.$mem.pointee.allocation.start <= $4.$mem.pointee.start <= $1.$mem.pointee.allocation.end and $4.$mem.pointee.start == $1.$mem.pointee.start + $2 * $1.$mem.pointee.size)",
+  "rule": "For `self.add(count)` to be safe, if the computed byte offset `count * size_of::<T>()` is non-zero, `self` must be derived from a pointer to an allocated object.",
+  "dsl": "$2 * $1.$mem.size == 0 or $1.$mem.alloc.live",
   "status": "violation",
   "backend": "klee",
-  "classification": "reproduced_violation",
-  "full_rerun_passed": true,
+  "classification": "unconfirmed_candidate",
+  "full_rerun_passed": false,
   "execution": {
-    "duration_ms": 219748.0,
-    "duration_sec": 219.748,
-    "compose_duration_sec": 36.081,
-    "testcase_duration_sec": 183.667,
+    "duration_ms": 505544.0,
+    "duration_sec": 505.54400000000004,
+    "compose_duration_sec": 64.177,
+    "testcase_duration_sec": 441.367,
     "returncode": 0,
     "timed_out": false,
     "duration_scope": "compose_and_testcase"
   },
   "validation_status": {
-    "testcase": "reproduced",
-    "rerun": "reported-sat"
+    "testcase": "error",
+    "rerun": "callsite-reported-non-sat"
   },
   "error": null,
   "evidence": {

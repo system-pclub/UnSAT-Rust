@@ -2,20 +2,13 @@
   "schema_version": 1,
   "crate": "hftbacktest-0.4.0",
   "setting": "full",
-  "status": "error",
+  "status": "completed",
   "violations": [
     {
       "file": "src/backtest/data/mod.rs",
       "function": "backtest::data::DataPtr::at",
       "unsafe_api": "std::ptr::const_ptr::<impl *const T>::add",
-      "requirement": "If count * size_of::<T>() is nonzero, self must be derived from a pointer to an allocated object for the call to be safe.",
-      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
-    },
-    {
-      "file": "src/backtest/data/mod.rs",
-      "function": "backtest::data::DataPtr::at",
-      "unsafe_api": "std::ptr::const_ptr::<impl *const T>::add",
-      "requirement": "If count * size_of::<T>() is nonzero, the entire memory range between self and the resulting pointer must be within the bounds of the allocated object from which self is derived, and must not wrap around the edge of the address space.",
+      "requirement": "For safety, if the computed byte offset `count * size_of::<T>()` is non-zero, `self` must be derived from a pointer to an allocated object, and the entire memory range between `self` and the result must be within that same allocated object and must not wrap around the edge of the address space.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
@@ -29,7 +22,7 @@
       "file": "src/utils/aligned.rs",
       "function": "utils::aligned::AlignedArray::<T, ALIGNMENT>::new",
       "unsafe_api": "std::alloc::alloc",
-      "requirement": "For safety, `layout` must have non-zero size.",
+      "requirement": "The caller must ensure that `layout` has non-zero size.",
       "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
@@ -118,65 +111,52 @@
     },
     {
       "file": "src/depth/roivectormarketdepth.rs",
-      "function": "<depth::roivectormarketdepth::ROIVectorMarketDepth as depth::ApplySnapshot>::apply_snapshot",
+      "function": "<depth::roivectormarketdepth::ROIVectorMarketDepth as depth::L3MarketDepth>::modify_order",
       "unsafe_api": "core::slice::<impl [T]>::get_unchecked_mut",
       "requirement": "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` (instance `I = usize`); the generic step2 core:rule-848 is unexpressible because `I: SliceIndex` is opaque.",
-      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
-    },
-    {
-      "file": "src/depth/roivectormarketdepth.rs",
-      "function": "<depth::roivectormarketdepth::ROIVectorMarketDepth as depth::ApplySnapshot>::apply_snapshot",
-      "unsafe_api": "core::slice::<impl [T]>::get_unchecked_mut",
-      "requirement": "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` (instance `I = usize`); the generic step2 core:rule-848 is unexpressible because `I: SliceIndex` is opaque.",
-      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+      "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/depth/roivectormarketdepth.rs",
       "function": "<depth::roivectormarketdepth::ROIVectorMarketDepth as depth::L3MarketDepth>::modify_order",
       "unsafe_api": "core::slice::<impl [T]>::get_unchecked_mut",
-      "requirement": "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` (instance `I = usize`); the generic step2 core:rule-848 is unexpressible because `I: SliceIndex` is opaque.",
-      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+      "requirement": "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` with `I = usize`.",
+      "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/depth/roivectormarketdepth.rs",
       "function": "<depth::roivectormarketdepth::ROIVectorMarketDepth as depth::L3MarketDepth>::modify_order",
       "unsafe_api": "core::slice::<impl [T]>::get_unchecked_mut",
-      "requirement": "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` (instance `I = usize`); the generic step2 core:rule-848 is unexpressible because `I: SliceIndex` is opaque.",
-      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+      "requirement": "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` with `I = usize`.",
+      "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     },
     {
       "file": "src/depth/roivectormarketdepth.rs",
       "function": "<depth::roivectormarketdepth::ROIVectorMarketDepth as depth::L3MarketDepth>::modify_order",
       "unsafe_api": "core::slice::<impl [T]>::get_unchecked_mut",
-      "requirement": "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` (instance `I = usize`); the generic step2 core:rule-848 is unexpressible because `I: SliceIndex` is opaque.",
-      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
-    },
-    {
-      "file": "src/depth/roivectormarketdepth.rs",
-      "function": "<depth::roivectormarketdepth::ROIVectorMarketDepth as depth::L3MarketDepth>::modify_order",
-      "unsafe_api": "core::slice::<impl [T]>::get_unchecked_mut",
-      "requirement": "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` (instance `I = usize`); the generic step2 core:rule-848 is unexpressible because `I: SliceIndex` is opaque.",
-      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+      "requirement": "For safety, `index` must be in bounds for the slice when calling `get_unchecked_mut` with `I = usize`.",
+      "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     }
   ],
-  "pair_count": 73,
+  "pair_count": 72,
   "uncovered_callsites": 17,
   "counts": {
-    "violation": 22,
-    "low-confidence-sat": 19,
-    "not-in-ir": 24,
-    "eval-error": 4,
+    "violation": 19,
+    "low-confidence-sat": 20,
+    "not-in-ir": 23,
+    "eval-error": 5,
     "klee-error": 2,
-    "ok": 2
+    "ok": 2,
+    "timeout": 1
   },
   "execution": {
-    "returncode": 1,
-    "duration_sec": 3835.2623610589944,
-    "duration_ms": 3835262.361
+    "returncode": 0,
+    "duration_sec": 3695.776224469999,
+    "duration_ms": 3695776.224
   },
   "evidence": {
     "matrix": "/home/sxia/repo/UnSAT-Rust/eval/ruklee-full/hftbacktest-0.4.0/full-matrix-results.json",
-    "catalog": "/home/sxia/repo/UnSAT-Rust/dev/benchmark/ruklee-ablation-20261122/catalog-v4/rules.json"
+    "catalog": "/home/sxia/repo/UnSAT-Rust/dev/benchmark/ruklee-newdsl-20261128/catalog-run2/rules.json"
   },
-  "error": "verification exited 1; inspect scheduling runner.log"
+  "error": null
 }

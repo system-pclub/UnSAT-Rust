@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "violations": [
+    {
+      "file": "src/compressor.rs",
+      "function": "compressor::f8_impl",
+      "unsafe_api": "core::ptr::const_ptr::<impl *const T>::offset",
+      "requirement": "For `self.offset(count)`, if the computed byte offset `count * size_of::<T>()` is nonzero, `self` must be derived from a pointer to an allocated object, and the entire half-open memory range `self..result` for nonnegative offsets or `result..self` for negative offsets must be in bounds of that object and must not wrap around the edge of the address space.",
+      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+    }
+  ],
+  "crate": "jh-0.1.0",
+  "setting": "ablate-3",
+  "function": "compressor::f8_impl",
+  "callsite": {
+    "target_index": 4,
+    "id": "src-compressor-rs-114-36",
+    "llvm_id": "src-compressor-rs-114-36",
+    "path": "src/compressor.rs",
+    "line": 114,
+    "col": 36,
+    "caller": "compressor::f8_impl",
+    "unsafe_callee": "core::ptr::const_ptr::<impl *const T>::offset",
+    "unsafe_callee_path": "rust/library/core/src/ptr/const_ptr.rs",
+    "unsafe_callee_line_start": 420
+  },
+  "rule_id": "step2-core-rule-417",
+  "rule": "For `self.offset(count)`, if the computed byte offset `count * size_of::<T>()` is nonzero, `self` must be derived from a pointer to an allocated object, and the entire half-open memory range `self..result` for nonnegative offsets or `result..self` for negative offsets must be in bounds of that object and must not wrap around the edge of the address space.",
+  "dsl": "$2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.start <= $1.$mem.start <= $1.$mem.alloc.end and $1.$mem.alloc.start <= $4.$mem.start <= $1.$mem.alloc.end and $4.$mem.start == $1.$mem.start + $2 * $1.$mem.size)",
+  "status": "violation",
+  "backend": "klee",
+  "classification": "unconfirmed_candidate",
+  "full_rerun_passed": false,
+  "execution": {
+    "duration_ms": 141247.0,
+    "duration_sec": 141.247,
+    "compose_duration_sec": 141.247,
+    "testcase_duration_sec": null,
+    "returncode": 0,
+    "timed_out": false,
+    "duration_scope": "compose_only"
+  },
+  "validation_status": {
+    "testcase": "error",
+    "rerun": "not-run"
+  },
+  "error": "testcase generation/build failed after 3 attempts:\nerror[E0412]: cannot find type `SseMachine` in `simd::x86_64::sse2`\n   --> src/compressor.rs:453:62\n    |\n453 |     let _ = crate::compressor::f8_impl::<simd::x86_64::sse2::SseMachine<\n    |                                                              ^^^^^^^^^^ not found in `simd::x86_64::sse2`\n    |\nhelp: consider importing this struct\n    |\n2   + use simd::x86_64::SseMachine;\n    |\nhelp: if you import `SseMachine`, refer to it directly\n    |\n453 -     let _ = crate::compressor::f8_impl::<simd::x86_64::sse2::SseMachine<\n453 +     let _ = crate::compressor::f8_impl::<SseMachine<\n    |\n\n\nerror[E0412]: cannot find type `NoNI` in `simd::x86_64::sse2`\n   --> src/compressor.rs:456:29\n    |\n456 |         simd::x86_64::sse2::NoNI,\n    |                             ^^^^ not found in `simd::x86_64::sse2`\n    |\nhelp: consider importing this struct\n    |\n2   + use simd::x86_64::NoNI;\n    |\nhelp: if you import `NoNI`, refer to it directly\n    |\n456 -         simd::x86_64::sse2::NoNI,\n456 +         NoNI,\n    |\n\n\nerror[E0433]: failed to resolve: could not find `SseMachine` in `sse2`\n   --> src/compressor.rs:458:29\n    |\n458 |         simd::x86_64::sse2::SseMachine::<\n    |                             ^^^^^^^^^^ could not find `SseMachine` in `sse2`\n    |\nhelp: consider importing this struct\n    |\n2   + use simd::x86_64::SseMachine;\n    |\nhelp: if you import `SseMachine`, refer to it directly\n    |\n458 -         simd::x86_64::sse2::SseMachine::<\n458 +         SseMachine::<\n    |\n\n\nerror[E0412]: cannot find type `NoNI` in `simd::x86_64::sse2`\n   --> src/compressor.rs:461:33\n    |\n461 |             simd::x86_64::sse2::NoNI,\n    |                                 ^^^^ not found in `simd::x86_64::sse2`\n    |\nhelp: consider importing this struct\n    |\n2   + use simd::x86_64::NoNI;\n    |\nhelp: if you import `NoNI`, refer to it directly\n    |\n461 -             simd::x86_64::sse2::NoNI,\n461 +             NoNI,\n    |\n\n\nerror[E0603]: module `sse2` is private\n   --> src/compressor.rs:453:56\n    |\n453 |     let _ = crate::compressor::f8_impl::<simd::x86_64::sse2::SseMachine<\n    |                                                        ^^^^ private module\n    |\nnote: the module `sse2` is defined here\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/x86_64/mod.rs:6:1\n    |\n6   | mod sse2;\n    | ^^^^^^^^\n\n\nerror[E0603]: module `sse2` is private\n   --> src/compressor.rs:454:23\n    |\n454 |         simd::x86_64::sse2::YesS3,\n    |                       ^^^^ private module\n    |\nnote: the module `sse2` is defined here\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/x86_64/mod.rs:6:1\n    |\n6   | mod sse2;\n    | ^^^^^^^^\nhelp: consider importing this struct instead\n    |\n454 -         simd::x86_64::sse2::YesS3,\n454 +         simd::x86_64::YesS3,\n    |\n\n\nerror[E0603]: module `sse2` is private\n   --> src/compressor.rs:455:23\n    |\n455 |         simd::x86_64::sse2::YesS4,\n    |                       ^^^^ private module\n    |\nnote: the module `sse2` is defined here\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/x86_64/mod.rs:6:1\n    |\n6   | mod sse2;\n    | ^^^^^^^^\nhelp: consider importing this struct instead\n    |\n455 -         simd::x86_64::sse2::YesS4,\n455 +         simd::x86_64::YesS4,\n    |\n\n\nerror[E0603]: module `sse2` is private\n   --> src/compressor.rs:456:23\n    |\n456 |         simd::x86_64::sse2::NoNI,\n    |                       ^^^^ private module\n    |\nnote: the module `sse2` is defined here\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/x86_64/mod.rs:6:1\n    |\n6   | mod sse2;\n    | ^^^^^^^^\n",
+  "evidence": {
+    "native_result": "/unsat-rust/eval/ruklee-ablate-3/jh-0.1.0/src-compressor-rs-114-36/step2-core-rule-417/native-result.json",
+    "metadata": "/unsat-rust/crates/jh-0.1.0.json",
+    "archive_index": "/unsat-rust/eval/ruklee-ablate-3/jh-0.1.0/archive-index.json",
+    "compose_log": "/unsat-rust/eval/ruklee-ablate-3/jh-0.1.0/src-compressor-rs-114-36/step2-core-rule-417/klee.log",
+    "control_chain": "/unsat-rust/eval/ruklee-ablate-3/jh-0.1.0/src-compressor-rs-114-36/step2-core-rule-417/klee-control-chains.json",
+    "testcase_prompt": null,
+    "testcase_response": null,
+    "generation_request": null,
+    "generation_response": null,
+    "rerun_log": null
+  }
+}

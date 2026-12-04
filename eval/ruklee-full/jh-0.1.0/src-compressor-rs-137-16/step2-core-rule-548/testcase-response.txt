@@ -4,33 +4,20 @@
 pub extern "C" fn __unsat_poc_src_compressor_rs_137_16_step2_core_rule_548_03808acfb7() {
     use core::mem::MaybeUninit;
 
-    struct Z;
-    impl simd::Machine for Z {
-        type u128x1 = [u8; 0];
-        type u128x2 = [u8; 0];
-        type u32x4 = [u32; 0];
-        type u64x2 = [u64; 0];
-        type u32x4x2 = [u32; 0];
-        type u64x2x2 = [u64; 0];
-        type u64x4 = [u64; 0];
-        type u32x4x4 = [u32; 0];
-        type u64x2x4 = [u64; 0];
-        type u128x4 = [u8; 0];
+    let mut state = [0u8; 128];
+    let data = state.as_ptr();
 
-        fn unpack(_: simd::vec128_storage) -> Self::u128x1 {
-            []
-        }
+    let mut out = MaybeUninit::<[u8; 128]>::uninit();
+    let out_ptr = out.as_mut_ptr() as *mut simd::vec128_storage;
 
-        fn instance() -> Self {
-            Z
-        }
-    }
+    let state_ptr = out_ptr as *mut [simd::vec128_storage; 8];
+    let state_ref = {
+        let p = state_ptr;
+        let r = &mut *p;
+        r
+    };
 
-    let mach = Z;
-    let mut state = [simd::vec128_storage::default(); 8];
-    let data = MaybeUninit::<u8>::uninit();
-    let p = data.as_ptr();
-
-    compressor::f8_impl(mach, &mut state, p);
+    let mach = simd::x86_64::Sse2::default();
+    compressor::f8_impl(mach, state_ref, data);
 }
 ```

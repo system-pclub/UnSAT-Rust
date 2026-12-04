@@ -1,0 +1,38 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-reader-rs-627-39-step2-core-rule-432-baa8089b77")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_reader_rs_627_39_step2_core_rule_432_baa8089b77() {
+    struct OneByteReader {
+        done: bool,
+    }
+
+    impl std::io::Read for OneByteReader {
+        fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+            if self.done || out.is_empty() {
+                return Ok(0);
+            }
+            out[0] = b'x';
+            self.done = true;
+            Ok(1)
+        }
+    }
+
+    let data = vec![b'{', b'"', b'x', b'x', b'x', b'x', b'x', b'x', b'x', b'x', b'x', b'"', b'}'];
+    let mut reader = crate::text::reader::TokenReader::new(OneByteReader { done: false });
+    let (buf, _) = reader.into_parts();
+
+    let mut buf = buf;
+    let start = buf.as_ptr();
+    let end = start.wrapping_add(12);
+
+    let reader = OneByteReader { done: false };
+    let mut tr = crate::text::reader::TokenReader::new(reader);
+
+    let mut window = crate::buffer::BufferWindow::from_slice(&data);
+    window.start = start;
+    window.end = end;
+    tr.buf = window;
+
+    let _ = tr.skip_container();
+}
+```

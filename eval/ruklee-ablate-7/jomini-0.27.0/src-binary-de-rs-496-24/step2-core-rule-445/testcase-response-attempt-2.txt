@@ -1,0 +1,61 @@
+```rust
+#[cfg(feature = "unsat-poc-src-binary-de-rs-496-24-step2-core-rule-445-7debbdf08e")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_binary_de_rs_496_24_step2_core_rule_445_7debbdf08e() {
+    use std::io::{self, Read};
+
+    struct OneByteReader {
+        done: bool,
+    }
+
+    impl Read for OneByteReader {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            if self.done || buf.is_empty() {
+                return Ok(0);
+            }
+            self.done = true;
+            buf[0] = 0x04;
+            Ok(1)
+        }
+    }
+
+    #[derive(Clone, Copy)]
+    struct NoResolve;
+
+    impl crate::binary::TokenResolver for NoResolve {
+        fn resolve(&self, _token: u16) -> Option<&str> {
+            None
+        }
+    }
+
+    #[derive(Clone, Copy, Default)]
+    struct F;
+
+    impl crate::Encoding for F {
+        fn decode<'a>(&self, data: &'a [u8]) -> std::borrow::Cow<'a, str> {
+            crate::Windows1252Encoding::decode(data)
+        }
+    }
+
+    impl crate::binary::BinaryFlavor for F {
+        fn visit_f32(&self, data: [u8; 4]) -> f32 {
+            f32::from_le_bytes(data)
+        }
+
+        fn visit_f64(&self, data: [u8; 8]) -> f64 {
+            f64::from_le_bytes(data)
+        }
+    }
+
+    let resolver = NoResolve;
+    let builder = crate::binary::de::BinaryDeserializerBuilder::with_flavor(F);
+    let mut de = builder.from_reader(OneByteReader { done: false }, &resolver);
+    let mut seq = crate::binary::de::BinaryReaderSeq {
+        de: &mut de as *mut _,
+        hit_end: false,
+    };
+
+    let seed = serde::de::value::IgnoredAny;
+    let _ = serde::de::SeqAccess::next_element_seed(&mut seq, seed);
+}
+```

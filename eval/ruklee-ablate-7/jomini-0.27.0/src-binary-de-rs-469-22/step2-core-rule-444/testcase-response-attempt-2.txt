@@ -1,0 +1,37 @@
+```rust
+#[cfg(feature = "unsat-poc-src-binary-de-rs-469-22-step2-core-rule-444-20bbb77503")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_binary_de_rs_469_22_step2_core_rule_444_20bbb77503() {
+    use std::cell::Cell;
+
+    struct FlipReader {
+        calls: Cell<u8>,
+        buf: [u8; 1],
+    }
+
+    impl FlipReader {
+        fn new() -> Self {
+            Self {
+                calls: Cell::new(0),
+                buf: [0],
+            }
+        }
+
+        fn read(&self) -> Result<&mut crate::binary::BinaryReaderDeserializer<'static, (), (), &[u8]>, crate::Error> {
+            let n = self.calls.get();
+            self.calls.set(n.wrapping_add(1));
+
+            let ptr = if n == 0 {
+                self.buf.as_ptr() as *mut crate::binary::BinaryReaderDeserializer<'static, (), (), &[u8]>
+            } else {
+                self.buf.as_ptr().wrapping_add(1) as *mut crate::binary::BinaryReaderDeserializer<'static, (), (), &[u8]>
+            };
+
+            Ok(&mut *ptr)
+        }
+    }
+
+    let de = FlipReader::new();
+    let _ = de.read();
+}
+```

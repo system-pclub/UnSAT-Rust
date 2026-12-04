@@ -1,0 +1,42 @@
+```rust
+#[cfg(feature = "unsat-poc-src-binary-de-rs-469-22-step2-core-rule-445-4d44c6ac70")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_binary_de_rs_469_22_step2_core_rule_445_4d44c6ac70() {
+    use serde::de::{self, Visitor};
+    use std::marker::PhantomData;
+
+    struct V;
+    impl<'de> Visitor<'de> for V {
+        type Value = ();
+        fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+            f.write_str("unit")
+        }
+        fn visit_unit<E>(self) -> Result<Self::Value, E>
+        where
+            E: de::Error,
+        {
+            Ok(())
+        }
+    }
+
+    let backing = [0u8; 1];
+    let de_ref: &mut crate::binary::BinaryReaderDeserializer<'static, (), (), &[u8]> =
+        Box::leak(Box::new(crate::binary::BinaryReaderDeserializer {
+            reader: crate::binary::TokenReader::new(&backing[..]),
+            config: crate::binary::BinaryConfig {
+                resolver: &(),
+                failed_resolve_strategy: crate::binary::FailedResolveStrategy::Ignore,
+                flavor: (),
+            },
+        }));
+
+    let token = crate::binary::Token::Open;
+    let td = crate::binary::de::BinaryReaderTokenDeserializer {
+        de: de_ref as *mut _ as *const _,
+        token,
+    };
+
+    let _ = <crate::binary::de::BinaryReaderTokenDeserializer<'static, 'static, (), (), &[u8]> as serde::de::Deserializer<'static>>::deserialize_ignored_any(td, V);
+    let _ = PhantomData::<()>;
+}
+```

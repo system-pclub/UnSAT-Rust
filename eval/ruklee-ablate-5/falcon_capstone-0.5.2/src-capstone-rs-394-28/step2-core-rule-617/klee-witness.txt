@@ -1,0 +1,91 @@
+Target callsite id: src-capstone-rs-394-28
+
+Rule id: step2-core-rule-617
+
+Safety requirement of the target callee (violated): For `self.add(count)` to be safe, if the computed byte offset `count * size_of::<T>()` is non-zero, `self` must be derived from a pointer to an allocated object.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.size == 0 or $1.$mem.alloc.live
+  $1 = self: * mut T (argument)
+  $2 = count: usize (argument)
+  $3 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN8capstone8InstrBuf3getE_src_capstone_rs_394_28.arg2 = 10539881998049375309 (8 bytes)
+  __klee_keep_ZN8capstone8InstrBuf3newE.arg1 = 0 (8 bytes)
+  __klee_target_ZN8capstone8InstrBuf3getE_src_capstone_rs_394_28.arg1.decode_detail = 0 (1 bytes)
+  __klee_keep_ZN8capstone8InstrBuf3newE.arg0.decode_detail = 0 (1 bytes)
+  __klee_keep_ZN8capstone8InstrBuf3newE.arg3 = 0 (1 bytes)
+  __klee_keep_ZN8capstone8InstrBuf3newE.arg4.raw = 0 (4 bytes)
+  __klee_keep_ZN8capstone8InstrBuf3newE.arg2 = 10539881998049375310 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `get` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/capstone.rs:266
+```rust
+258: ///
+259: /// ```
+260: /// use falcon_capstone::capstone as cs;
+261: /// let code = vec![0x01, 0xc3]; // add ebx, eax
+262: ///
+263: /// let dec = cs::Capstone::new(cs::cs_arch::CS_ARCH_X86, cs::CS_MODE_32).unwrap();
+264: ///
+265: /// let buf = dec.disasm(code.as_slice(), 0, 0).unwrap();
+266: /// let add = buf.get(0).unwrap();
+267: /// if let cs::InstrIdArch::X86(insn) = add.id {
+268: ///     assert_eq!(insn, cs::x86_insn::X86_INS_ADD);
+```
+src/capstone.rs:307
+```rust
+299: /// ```
+300: /// use falcon_capstone::capstone as cs;
+301: /// let code = vec![0x01, 0xc3]; // add ebx, eax
+302: ///
+303: /// let dec = cs::Capstone::new(cs::cs_arch::CS_ARCH_X86, cs::CS_MODE_32).unwrap();
+304: /// dec.option(cs::cs_opt_type::CS_OPT_DETAIL, cs::cs_opt_value::CS_OPT_ON).unwrap();
+305: ///
+306: /// let buf = dec.disasm(code.as_slice(), 0, 0).unwrap();
+307: /// let detail = buf.get(0).unwrap().detail.unwrap(); // `buf` contains only one 'add'.
+308: /// assert_eq!(dec.reg_name(detail.regs_write[0]), Some("eflags"));
+309: /// ```
+```
+src/capstone.rs:417
+```rust
+409:     buf: &'a InstrBuf,
+410:     current: usize,
+411: }
+412: 
+413: impl<'a> Iterator for InstrIter<'a> {
+414:     type Item = Instr;
+415: 
+416:     fn next(&mut self) -> Option<Self::Item> {
+417:         let instr = self.buf.get(self.current);
+418:         self.current += 1;
+419: 
+```
+Preferred plan when such an argument is involved: call `next(&mut self)` (src/capstone.rs:416) directly from the injection module with the violating values.
+
+Safe in-crate functions that produce the target caller's argument types (use them when a type has no public constructor that yields the needed state, e.g. a non-empty collection):
+safe functions returning `InstrBuf` that can build it:
+  src/capstone.rs:371 [impl InstrBuf] pub fn new(insn: *mut cs_insn, count: usize, decode_detail: bool, arch: cs_arch) -> InstrBuf
+  src/capstone.rs:524 [impl Capstone] pub fn disasm(&self, buf: &[u8], addr: u64, count: usize) -> Result<InstrBuf, CsErr>
+safe functions returning `Instr` that can build it:
+  src/capstone.rs:133 [impl Instr] pub fn new(instr: &cs_insn, decode_detail: bool, arch: cs_arch) -> Instr
+  src/capstone.rs:386 [impl InstrBuf] pub fn get(&self, index: usize) -> Option<Instr>
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = &self; arg1 = index: usize.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+  __klee_call_arg1 = (ReadLSB w64 0 __klee_target_ZN8capstone8InstrBuf3getE_src_capstone_rs_394_28.arg2)
+  __klee_call_arg0 = (ReadLSB w64 0 __klee_keep_ZN8capstone8InstrBuf3newE.arg1)
+counterexample value: target call arg2 = 10539881998049375309 (8 bytes)
+counterexample value: __klee_keeptarget call arg1 = 0 (8 bytes)
+counterexample value: target call arg1.decode_detail = 0 (1 bytes)
+counterexample value: __klee_keeptarget call arg0.decode_detail = 0 (1 bytes)
+counterexample value: __klee_keeptarget call arg3 = 0 (1 bytes)
+counterexample value: __klee_keeptarget call arg4.raw = 0 (4 bytes)
+counterexample value: __klee_keeptarget call arg2 = 10539881998049375310 (8 bytes)

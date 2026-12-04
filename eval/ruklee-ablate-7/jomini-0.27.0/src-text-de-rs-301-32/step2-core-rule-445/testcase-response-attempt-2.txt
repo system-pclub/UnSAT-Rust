@@ -1,0 +1,59 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-de-rs-301-32-step2-core-rule-445-b1549700b3")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_de_rs_301_32_step2_core_rule_445_b1549700b3() {
+    use crate::text::de::TextReaderTokenDeserializer;
+    use crate::text::{Operator, Token};
+    use crate::Encoding;
+    use std::borrow::Cow;
+    use std::io::Cursor;
+
+    #[derive(Clone, Copy, Debug, Default)]
+    struct Z;
+
+    impl Encoding for Z {
+        fn decode<'a>(&self, data: &'a [u8]) -> Cow<'a, str> {
+            Cow::Borrowed(std::str::from_utf8(data).unwrap())
+        }
+    }
+
+    let data = b"x";
+    let reader = crate::text::TokenReader::new(Cursor::new(&data[..]));
+    let mut de = crate::text::de::TextDeserializer::from_utf8_reader(reader);
+
+    let token = Token::Quoted(crate::Scalar::new(b"z"));
+    let td = TextReaderTokenDeserializer {
+        de: &mut de as *mut _,
+        token,
+        op: Operator::Equal,
+    };
+
+    struct V;
+    impl<'de> serde::de::Visitor<'de> for V {
+        type Value = ();
+        fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+            f.write_str("unit")
+        }
+        fn visit_borrowed_str<E>(self, _v: &'de str) -> Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            Ok(())
+        }
+        fn visit_str<E>(self, _v: &str) -> Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            Ok(())
+        }
+        fn visit_string<E>(self, _v: String) -> Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            Ok(())
+        }
+    }
+
+    let _ = serde::de::Deserializer::deserialize_any(td, V);
+}
+```

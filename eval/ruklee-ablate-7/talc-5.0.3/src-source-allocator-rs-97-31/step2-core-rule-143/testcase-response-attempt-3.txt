@@ -1,0 +1,51 @@
+```rust
+#[cfg(feature = "unsat-poc-src-source-allocator-rs-97-31-step2-core-rule-143-fa5bc88c54")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_source_allocator_rs_97_31_step2_core_rule_143_fa5bc88c54() {
+    #[derive(Debug, Clone, Copy)]
+    struct DummyAlloc;
+
+    impl allocator_api2::alloc::Allocator for DummyAlloc {
+        fn allocate(
+            &self,
+            _layout: allocator_api2::alloc::Layout,
+        ) -> Result<core::ptr::NonNull<[u8]>, allocator_api2::alloc::AllocError> {
+            Err(allocator_api2::alloc::AllocError)
+        }
+
+        unsafe fn deallocate(
+            &self,
+            _ptr: core::ptr::NonNull<u8>,
+            _layout: allocator_api2::alloc::Layout,
+        ) {
+        }
+    }
+
+    #[derive(Debug)]
+    struct B1;
+
+    impl crate::base::binning::Binning for B1 {
+        type AvailabilityBitField = u8;
+        const BIN_COUNT: u32 = 1;
+
+        fn size_to_bin(_size: usize) -> u32 {
+            0
+        }
+    }
+
+    let source = crate::source::allocator::AllocatorSource::with_block_size(DummyAlloc, 1);
+    let mut talc = crate::base::Talc::<_, B1>::new(source);
+
+    talc.source.block_size = 1;
+    talc.source.allocation_chain = Some(core::ptr::NonNull::dangling());
+
+    let layout = allocator_api2::alloc::Layout::from_size_align(18446744073701163008usize, 9223372036863164320usize).unwrap_or_else(|_| {
+        allocator_api2::alloc::Layout::from_size_align(1, 1).unwrap()
+    });
+
+    let _ = <crate::source::allocator::AllocatorSource<DummyAlloc> as crate::source::Source>::acquire::<B1>(
+        &mut talc,
+        layout,
+    );
+}
+```

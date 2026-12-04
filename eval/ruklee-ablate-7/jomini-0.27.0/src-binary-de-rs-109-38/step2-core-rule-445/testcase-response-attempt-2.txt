@@ -1,0 +1,61 @@
+```rust
+#[cfg(feature = "unsat-poc-src-binary-de-rs-109-38-step2-core-rule-445-aa859b0ff4")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_binary_de_rs_109_38_step2_core_rule_445_aa859b0ff4() {
+    use std::marker::PhantomData;
+
+    struct Z;
+    impl crate::binary::TokenResolver for Z {
+        fn resolve(&self, _: u16) -> Option<&str> {
+            None
+        }
+    }
+
+    struct F;
+    impl crate::Encoding for F {
+        fn decode<'a>(&self, data: &'a [u8]) -> std::borrow::Cow<'a, str> {
+            std::borrow::Cow::Borrowed(std::str::from_utf8(data).unwrap_or(""))
+        }
+    }
+    impl crate::binary::BinaryFlavor for F {
+        fn visit_f32(&self, data: [u8; 4]) -> f32 {
+            f32::from_le_bytes(data)
+        }
+        fn visit_f64(&self, data: [u8; 8]) -> f64 {
+            f64::from_le_bytes(data)
+        }
+    }
+
+    let backing = [0u8; 1];
+    let mut de = crate::binary::de::BinaryReaderDeserializer {
+        reader: crate::binary::TokenReader::new(&backing[..]),
+        config: crate::binary::de::BinaryConfig {
+            resolver: &Z,
+            failed_resolve_strategy: crate::binary::FailedResolveStrategy::Error,
+            flavor: F,
+        },
+    };
+
+    let de_ptr: *const &mut crate::binary::de::BinaryReaderDeserializer<'_, Z, F, &[u8]> =
+        &mut &mut de;
+
+    let mut map = crate::binary::de::BinaryReaderMap {
+        de: de_ptr,
+        root: false,
+        _phantom: PhantomData,
+    };
+
+    struct Seed;
+    impl<'de> serde::de::DeserializeSeed<'de> for Seed {
+        type Value = ();
+        fn deserialize<D>(self, _: D) -> Result<Self::Value, D::Error>
+        where
+            D: serde::de::Deserializer<'de>,
+        {
+            Ok(())
+        }
+    }
+
+    let _ = serde::de::MapAccess::next_key_seed(&mut map, Seed);
+}
+```

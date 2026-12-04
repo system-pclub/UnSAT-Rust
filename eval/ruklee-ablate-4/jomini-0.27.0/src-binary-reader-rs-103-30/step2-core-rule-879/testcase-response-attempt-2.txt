@@ -1,0 +1,32 @@
+```rust
+#[cfg(feature = "unsat-poc-src-binary-reader-rs-103-30-step2-core-rule-879-ff1e28951a")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_binary_reader_rs_103_30_step2_core_rule_860_ff1e28951a() {
+    struct ShortRead {
+        data: &'static [u8],
+        pos: usize,
+    }
+
+    impl std::io::Read for ShortRead {
+        fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+            if self.pos >= self.data.len() || out.is_empty() {
+                return Ok(0);
+            }
+            out[0] = self.data[self.pos];
+            self.pos += 1;
+            Ok(1)
+        }
+    }
+
+    let backing: &'static [u8] = Box::leak(Box::new([0u8; 1]));
+    let reader = ShortRead { data: backing, pos: 0 };
+
+    let builder = crate::binary::reader::TokenReader::<()>::builder()
+        .buffer_len(1)
+        .buffer(Box::new([0u8; 1]));
+
+    let mut tr = builder.build(reader);
+
+    let _ = tr.read_bytes(2);
+}
+```

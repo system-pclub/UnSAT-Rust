@@ -1,17 +1,20 @@
 ```rust
-#[cfg(feature = "unsat-poc-src-unix-rs-140-17-step2-core-rule-598-1e8cc5b9e7")]
+#[cfg(feature = "unsat-poc-src-unix-rs-140-17-step2-core-rule-598-be22661c37")]
 #[no_mangle]
-pub extern "C" fn __unsat_poc_src_unix_rs_140_17_step2_core_rule_598_1e8cc5b9e7() {
-    let file = File::open("/dev/zero").unwrap();
-    let mut mm = unix::MmapInner::map(1, &file, 0).unwrap();
+pub extern "C" fn __unsat_poc_src_unix_rs_140_17_step2_core_rule_591_be22661c37() {
+    use std::io::Write;
 
-    let base = mm.ptr();
-    let page = unix::page_size();
-    let offset = usize::MAX - page + 1;
-    let len = 0usize;
+    let mut path = std::env::temp_dir();
+    path.push("unsat_poc_mmap_inner_flush_async.bin");
 
-    let _ = mm.flush_async(offset, len);
+    let mut f = File::create(&path).unwrap();
+    f.write_all(&[0u8; 1]).unwrap();
+    f.flush().unwrap();
 
-    let _ = base;
+    let file = File::open(&path).unwrap();
+
+    let mut inner = unix::MmapInner::map(1, &file, 0).unwrap();
+
+    let _ = inner.flush_async(4096, 1);
 }
 ```

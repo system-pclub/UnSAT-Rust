@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "violations": [
+    {
+      "file": "src/compressor.rs",
+      "function": "compressor::f8_impl",
+      "unsafe_api": "core::ptr::read_unaligned",
+      "requirement": "For a non-zero-sized read, the memory range of `size_of::<T>()` bytes starting at `src` must be entirely within the bounds of the allocated object determined by its provenance; each stack-allocated variable is a separate allocated object. This condition is necessary but not sufficient for validity.",
+      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+    }
+  ],
+  "crate": "jh-0.1.0",
+  "setting": "ablate-7",
+  "function": "compressor::f8_impl",
+  "callsite": {
+    "target_index": 5,
+    "id": "src-compressor-rs-114-16",
+    "llvm_id": "src-compressor-rs-114-16",
+    "path": "src/compressor.rs",
+    "line": 114,
+    "col": 16,
+    "caller": "compressor::f8_impl",
+    "unsafe_callee": "core::ptr::read_unaligned",
+    "unsafe_callee_path": "rust/library/core/src/ptr/mod.rs",
+    "unsafe_callee_line_start": 1459
+  },
+  "rule_id": "step2-core-rule-550",
+  "rule": "For a non-zero-sized read, the memory range of `size_of::<T>()` bytes starting at `src` must be entirely within the bounds of the allocated object determined by its provenance; each stack-allocated variable is a separate allocated object. This condition is necessary but not sufficient for validity.",
+  "dsl": "$1.$mem.size == 0 or ($1.$mem.alloc.start <= $1.$mem.start and $1.$mem.end <= $1.$mem.alloc.end)",
+  "status": "violation",
+  "backend": "klee",
+  "classification": "unconfirmed_candidate",
+  "full_rerun_passed": false,
+  "execution": {
+    "duration_ms": 52395.0,
+    "duration_sec": 52.395,
+    "compose_duration_sec": 52.395,
+    "testcase_duration_sec": null,
+    "returncode": 0,
+    "timed_out": false,
+    "duration_scope": "compose_only"
+  },
+  "validation_status": {
+    "testcase": "error",
+    "rerun": "not-run"
+  },
+  "error": "testcase generation/build failed after 3 attempts:\nerror[E0433]: failed to resolve: use of unresolved module or unlinked crate `ppv_lite86`\n   --> src/compressor.rs:595:23\n    |\n595 |         type u128x1 = ppv_lite86::x86_64::sse2::u128x1_sse2<(), (), ()>;\n    |                       ^^^^^^^^^^ use of unresolved module or unlinked crate `ppv_lite86`\n    |\n    = help: if you wanted to use a crate named `ppv_lite86`, use `cargo add ppv_lite86` to add it to your `Cargo.toml`\n\n\nerror[E0433]: failed to resolve: use of unresolved module or unlinked crate `ppv_lite86`\n   --> src/compressor.rs:596:23\n    |\n596 |         type u128x2 = ppv_lite86::soft::x2<Self::u128x1, simd::vec128_storage>;\n    |                       ^^^^^^^^^^ use of unresolved module or unlinked crate `ppv_lite86`\n    |\n    = help: if you wanted to use a crate named `ppv_lite86`, use `cargo add ppv_lite86` to add it to your `Cargo.toml`\n\n\nerror[E0433]: failed to resolve: use of unresolved module or unlinked crate `ppv_lite86`\n   --> src/compressor.rs:597:22\n    |\n597 |         type u32x4 = ppv_lite86::x86_64::sse2::u32x4_sse2<(), (), ()>;\n    |                      ^^^^^^^^^^ use of unresolved module or unlinked crate `ppv_lite86`\n    |\n    = help: if you wanted to use a crate named `ppv_lite86`, use `cargo add ppv_lite86` to add it to your `Cargo.toml`\n\n\nerror[E0433]: failed to resolve: use of unresolved module or unlinked crate `ppv_lite86`\n   --> src/compressor.rs:598:22\n    |\n598 |         type u64x2 = ppv_lite86::x86_64::sse2::u64x2_sse2<(), (), ()>;\n    |                      ^^^^^^^^^^ use of unresolved module or unlinked crate `ppv_lite86`\n    |\n    = help: if you wanted to use a crate named `ppv_lite86`, use `cargo add ppv_lite86` to add it to your `Cargo.toml`\n\n\nerror[E0433]: failed to resolve: use of unresolved module or unlinked crate `ppv_lite86`\n   --> src/compressor.rs:599:24\n    |\n599 |         type u32x4x2 = ppv_lite86::soft::x2<Self::u32x4, simd::vec128_storage>;\n    |                        ^^^^^^^^^^ use of unresolved module or unlinked crate `ppv_lite86`\n    |\n    = help: if you wanted to use a crate named `ppv_lite86`, use `cargo add ppv_lite86` to add it to your `Cargo.toml`\n\n\nerror[E0277]: the trait bound `M: core::marker::Copy` is not satisfied\n   --> src/compressor.rs:594:22\n    |\n594 |     impl Machine for M {\n    |                      ^ the trait `core::marker::Copy` is not implemented for `M`\n    |\nnote: required by a bound in `Machine`\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:231:28\n    |\n231 | pub trait Machine: Sized + Copy {\n    |                            ^^^^ required by this bound in `Machine`\nhelp: consider annotating `M` with `#[derive(Copy)]`\n    |\n592 +     #[derive(Copy)]\n593 |     struct M;\n    |\n\n\nerror[E0049]: method `unpack` has 0 type parameters but its trait declaration has 2 type parameters\n   --> src/compressor.rs:601:18\n    |\n601 |         fn unpack(&self, x: vec128_storage) -> Self::u128x1 {\n    |                  ^ found 0 type parameters\n    |\n   ::: /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:246:5\n    |\n246 |     fn unpack<S, V: Store<S>>(self, s: S) -> V {\n    |     ------------------------------------------ expected 2 type parameters\n\n\nerror[E0046]: not all trait items implemented, missing: `u64x2x2`, `u64x4`, `u32x4x4`, `u64x2x4`, `u128x4`, `instance`\n   --> src/compressor.rs:594:5\n    |\n594 |     impl Machine for M {\n    |     ^^^^^^^^^^^^^^^^^^ missing `u64x2x2`, `u64x4`, `u32x4x4`, `u64x2x4`, `u128x4`, `instance` in implementation\n    |\n    = help: implement the missing item: `type u64x2x2 = /* Type */;`\n    = help: implement the missing item: `type u64x4 = /* Type */;`\n    = help: implement the missing item: `type u32x4x4 = /* Type */;`\n    = help: implement the missing item: `type u64x2x4 = /* Type */;`\n    = help: implement the missing item: `type u128x4 = /* Type */;`\n    = help: implement the missing item: `unsafe fn instance() -> Self { todo!() }`\n\nSome errors have detailed explanations: E0046, E0049, E0277, E0433.\nFor more information about an error, try `rustc --explain E0046`.",
+  "evidence": {
+    "native_result": "/unsat-rust/eval/ruklee-ablate-7/jh-0.1.0/src-compressor-rs-114-16/step2-core-rule-550/native-result.json",
+    "metadata": "/unsat-rust/crates/jh-0.1.0.json",
+    "archive_index": "/unsat-rust/eval/ruklee-ablate-7/jh-0.1.0/archive-index.json",
+    "compose_log": "/unsat-rust/eval/ruklee-ablate-7/jh-0.1.0/src-compressor-rs-114-16/step2-core-rule-550/klee.log",
+    "control_chain": "/unsat-rust/eval/ruklee-ablate-7/jh-0.1.0/src-compressor-rs-114-16/step2-core-rule-550/klee-control-chains.json",
+    "testcase_prompt": null,
+    "testcase_response": null,
+    "generation_request": null,
+    "generation_response": null,
+    "rerun_log": null
+  }
+}

@@ -1,0 +1,63 @@
+```rust
+#[cfg(feature = "unsat-poc-src-binary-de-rs-96-28-step2-core-rule-444-ff469cf648")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_binary_de_rs_96_28_step2_core_rule_444_ff469cf648() {
+    use core::cell::Cell;
+    use serde::de::{DeserializeSeed, IgnoredAny, MapAccess, Visitor};
+
+    struct Seed;
+
+    impl<'de> DeserializeSeed<'de> for Seed {
+        type Value = IgnoredAny;
+
+        fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+        where
+            D: serde::Deserializer<'de>,
+        {
+            deserializer.deserialize_ignored_any(IgnoredAny)
+        }
+    }
+
+    struct DummyResolver;
+    impl crate::binary::TokenResolver for DummyResolver {}
+
+    struct DummyFlavor;
+    impl crate::binary::BinaryFlavor for DummyFlavor {}
+
+    struct OneTokenReader {
+        done: Cell<bool>,
+    }
+
+    impl Read for OneTokenReader {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.done.get() || buf.len() < 2 {
+                return Ok(0);
+            }
+            self.done.set(true);
+            buf[0] = 0;
+            buf[1] = 0;
+            Ok(2)
+        }
+    }
+
+    let input = [0u8, 0u8];
+    let reader = crate::binary::reader::TokenReader::new(OneTokenReader {
+        done: Cell::new(false),
+    });
+
+    let config = crate::binary::de::BinaryConfig {
+        resolver: &DummyResolver,
+        failed_resolve_strategy: crate::binary::resolver::FailedResolveStrategy::Ignore,
+        flavor: DummyFlavor,
+    };
+
+    let mut de = crate::binary::de::BinaryReaderDeserializer {
+        reader,
+        config,
+    };
+
+    let mut map = crate::binary::de::BinaryReaderMap::new(&mut de as *mut _, true);
+    let _ = map.next_key_seed(Seed);
+    let _ = input;
+}
+```

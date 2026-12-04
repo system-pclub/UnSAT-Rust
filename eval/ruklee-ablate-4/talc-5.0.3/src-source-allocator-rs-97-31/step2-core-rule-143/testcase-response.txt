@@ -1,0 +1,32 @@
+```rust
+#[cfg(feature = "unsat-poc-src-source-allocator-rs-97-31-step2-core-rule-143-403417ea21")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_source_allocator_rs_97_31_step2_supplement_13_403417ea21() {
+    use allocator_api2::alloc::Layout;
+    use core::ptr::NonNull;
+
+    struct TinyAlloc;
+    impl allocator_api2::alloc::Allocator for TinyAlloc {
+        fn allocate(
+            &self,
+            _layout: Layout,
+        ) -> Result<NonNull<[u8]>, allocator_api2::alloc::AllocError> {
+            Err(allocator_api2::alloc::AllocError)
+        }
+        unsafe fn deallocate(&self, _ptr: NonNull<u8>, _layout: Layout) {}
+    }
+
+    let mut talc = crate::base::Talc::<crate::source::allocator::AllocatorSource<TinyAlloc>, crate::base::binning::DefaultBinning>::new(
+        crate::source::allocator::AllocatorSource::with_block_size(TinyAlloc, 1),
+    );
+
+    talc.source.block_size = 1;
+
+    let layout = Layout::from_size_align(1, 1).unwrap();
+
+    let _ = <crate::source::allocator::AllocatorSource<TinyAlloc> as crate::source::Source>::acquire(
+        &mut talc,
+        layout,
+    );
+}
+```

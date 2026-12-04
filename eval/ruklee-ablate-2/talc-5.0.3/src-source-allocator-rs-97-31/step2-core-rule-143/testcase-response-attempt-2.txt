@@ -1,0 +1,73 @@
+```rust
+#[cfg(feature = "unsat-poc-src-source-allocator-rs-97-31-step2-core-rule-143-fa5bc88c54")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_source_allocator_rs_97_31_step2_core_rule_143_fa5bc88c54() {
+    use core::alloc::Layout;
+
+    #[derive(Clone, Copy, Debug)]
+    struct BadAlloc;
+
+    impl allocator_api2::alloc::Allocator for BadAlloc {
+        fn allocate(
+            &self,
+            layout: Layout,
+        ) -> Result<core::ptr::NonNull<[u8]>, allocator_api2::alloc::AllocError> {
+            let buf = vec![0u8; layout.size().max(1)].into_boxed_slice();
+            Ok(core::ptr::NonNull::from(Box::leak(buf)))
+        }
+
+        fn allocate_zeroed(
+            &self,
+            layout: Layout,
+        ) -> Result<core::ptr::NonNull<[u8]>, allocator_api2::alloc::AllocError> {
+            self.allocate(layout)
+        }
+
+        fn deallocate(&self, _ptr: core::ptr::NonNull<u8>, _layout: Layout) {}
+
+        fn grow(
+            &self,
+            _ptr: core::ptr::NonNull<u8>,
+            _old_layout: Layout,
+            new_layout: Layout,
+        ) -> Result<core::ptr::NonNull<[u8]>, allocator_api2::alloc::AllocError> {
+            self.allocate(new_layout)
+        }
+
+        fn grow_zeroed(
+            &self,
+            _ptr: core::ptr::NonNull<u8>,
+            _old_layout: Layout,
+            new_layout: Layout,
+        ) -> Result<core::ptr::NonNull<[u8]>, allocator_api2::alloc::AllocError> {
+            self.allocate(new_layout)
+        }
+
+        fn shrink(
+            &self,
+            _ptr: core::ptr::NonNull<u8>,
+            _old_layout: Layout,
+            new_layout: Layout,
+        ) -> Result<core::ptr::NonNull<[u8]>, allocator_api2::alloc::AllocError> {
+            self.allocate(new_layout)
+        }
+    }
+
+    let source = crate::source::allocator::AllocatorSource::with_block_size(BadAlloc, 1);
+    let cell = crate::cell::TalcCell::<
+        crate::source::allocator::AllocatorSource<BadAlloc>,
+        crate::base::binning::DefaultBinning,
+    >::new(source);
+
+    let mut talc = cell.into_inner();
+    talc.gap_lists = core::ptr::null_mut();
+    talc.avails = Default::default();
+    talc.source.block_size = 1;
+
+    let layout = Layout::from_size_align(usize::MAX - 1023, 1024).unwrap();
+    let _ = <crate::source::allocator::AllocatorSource<BadAlloc> as crate::source::Source>::acquire(
+        &mut talc,
+        layout,
+    );
+}
+```

@@ -1,0 +1,62 @@
+```rust
+#[cfg(feature = "unsat-poc-src-binary-de-rs-329-32-step2-core-rule-445-37a4e274c1")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_binary_de_rs_329_32_step2_core_rule_445_37a4e274c1() {
+    use crate::binary::{BinaryFlavor, BinaryReaderDeserializer, Token, TokenResolver};
+    use crate::encoding::Windows1252Encoding;
+    use std::borrow::Cow;
+    use std::io::Cursor;
+
+    #[derive(Clone, Copy, Default)]
+    struct F;
+
+    impl crate::Encoding for F {
+        fn decode<'a>(&self, data: &'a [u8]) -> Cow<'a, str> {
+            Windows1252Encoding::decode(data)
+        }
+    }
+
+    impl BinaryFlavor for F {
+        fn visit_f32(&self, data: [u8; 4]) -> f32 {
+            f32::from_le_bytes(data)
+        }
+
+        fn visit_f64(&self, data: [u8; 8]) -> f64 {
+            f64::from_le_bytes(data)
+        }
+    }
+
+    #[derive(Default)]
+    struct R;
+
+    impl TokenResolver for R {
+        fn resolve(&self, _token: u16) -> Option<&str> {
+            None
+        }
+    }
+
+    let reader = Cursor::new(Vec::<u8>::new());
+    let resolver = R;
+    let flavor = F;
+
+    let mut de = BinaryReaderDeserializer {
+        reader: crate::binary::TokenReader::new(reader),
+        config: crate::binary::de::BinaryConfig {
+            resolver: &resolver,
+            failed_resolve_strategy: crate::binary::FailedResolveStrategy::Ignore,
+            flavor,
+        },
+    };
+
+    let token = Token::Quoted(crate::Scalar::new(b"a"));
+    let td = crate::binary::de::BinaryReaderTokenDeserializer {
+        de: &de as *const _,
+        token,
+    };
+
+    let _ = <crate::binary::de::BinaryReaderTokenDeserializer<'_, '_, R, F, _> as serde::de::Deserializer>::deserialize_string(
+        td,
+        serde::de::value::StrDeserializer::<crate::Error>::new("x"),
+    );
+}
+```

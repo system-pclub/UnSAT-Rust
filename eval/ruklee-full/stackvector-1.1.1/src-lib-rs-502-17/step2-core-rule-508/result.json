@@ -5,8 +5,8 @@
       "file": "src/lib.rs",
       "function": "StackVec::<A>::truncate",
       "unsafe_api": "std::ptr::drop_in_place",
-      "requirement": "`to_drop` must be nonnull, even if `T` has size 0.",
-      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+      "requirement": "For `drop_in_place(to_drop)` to be safe, `to_drop` must be valid for both reads and writes of the pointed-to value. For nonzero-sized accesses, this requires, but is not necessarily ensured by, the accessed memory range being entirely within the allocated object from which the pointer's provenance derives; each stack variable is a separate allocated object. For zero-sized accesses, every pointer is valid for access, but the separate alignment and nonnull requirements still apply.",
+      "explanation": "The target callsite and rule violation were reproduced in the testcase rerun."
     }
   ],
   "crate": "stackvector-1.1.1",
@@ -25,24 +25,24 @@
     "unsafe_callee_line_start": 523
   },
   "rule_id": "step2-core-rule-508",
-  "rule": "`to_drop` must be nonnull, even if `T` has size 0.",
-  "dsl": "$1.$mem.pointee.start != 0",
+  "rule": "For `drop_in_place(to_drop)` to be safe, `to_drop` must be valid for both reads and writes of the pointed-to value. For nonzero-sized accesses, this requires, but is not necessarily ensured by, the accessed memory range being entirely within the allocated object from which the pointer's provenance derives; each stack variable is a separate allocated object. For zero-sized accesses, every pointer is valid for access, but the separate alignment and nonnull requirements still apply.",
+  "dsl": "$1.$mem.readable and $1.$mem.writable",
   "status": "violation",
   "backend": "klee",
-  "classification": "unconfirmed_candidate",
-  "full_rerun_passed": false,
+  "classification": "reproduced_violation",
+  "full_rerun_passed": true,
   "execution": {
-    "duration_ms": 683144.0,
-    "duration_sec": 683.144,
-    "compose_duration_sec": 6.447,
-    "testcase_duration_sec": 676.697,
+    "duration_ms": 25881.0,
+    "duration_sec": 25.881,
+    "compose_duration_sec": 6.243,
+    "testcase_duration_sec": 19.638,
     "returncode": 0,
     "timed_out": false,
     "duration_scope": "compose_and_testcase"
   },
   "validation_status": {
-    "testcase": "rerun-miss",
-    "rerun": "callsite-not-reported"
+    "testcase": "reproduced",
+    "rerun": "reported-sat"
   },
   "error": null,
   "evidence": {

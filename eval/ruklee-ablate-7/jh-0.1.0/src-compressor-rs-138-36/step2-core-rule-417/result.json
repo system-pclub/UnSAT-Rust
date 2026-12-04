@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "violations": [
+    {
+      "file": "src/compressor.rs",
+      "function": "compressor::f8_impl",
+      "unsafe_api": "core::ptr::const_ptr::<impl *const T>::offset",
+      "requirement": "For `self.offset(count)`, if the computed byte offset `count * size_of::<T>()` is nonzero, `self` must be derived from a pointer to an allocated object, and the entire half-open memory range `self..result` for nonnegative offsets or `result..self` for negative offsets must be in bounds of that object and must not wrap around the edge of the address space.",
+      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+    }
+  ],
+  "crate": "jh-0.1.0",
+  "setting": "ablate-7",
+  "function": "compressor::f8_impl",
+  "callsite": {
+    "target_index": 13,
+    "id": "src-compressor-rs-138-36",
+    "llvm_id": "src-compressor-rs-138-36",
+    "path": "src/compressor.rs",
+    "line": 138,
+    "col": 36,
+    "caller": "compressor::f8_impl",
+    "unsafe_callee": "core::ptr::const_ptr::<impl *const T>::offset",
+    "unsafe_callee_path": "rust/library/core/src/ptr/const_ptr.rs",
+    "unsafe_callee_line_start": 420
+  },
+  "rule_id": "step2-core-rule-417",
+  "rule": "For `self.offset(count)`, if the computed byte offset `count * size_of::<T>()` is nonzero, `self` must be derived from a pointer to an allocated object, and the entire half-open memory range `self..result` for nonnegative offsets or `result..self` for negative offsets must be in bounds of that object and must not wrap around the edge of the address space.",
+  "dsl": "$2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.start <= $1.$mem.start <= $1.$mem.alloc.end and $1.$mem.alloc.start <= $4.$mem.start <= $1.$mem.alloc.end and $4.$mem.start == $1.$mem.start + $2 * $1.$mem.size)",
+  "status": "violation",
+  "backend": "klee",
+  "classification": "unconfirmed_candidate",
+  "full_rerun_passed": false,
+  "execution": {
+    "duration_ms": 104948.0,
+    "duration_sec": 104.948,
+    "compose_duration_sec": 104.948,
+    "testcase_duration_sec": null,
+    "returncode": 0,
+    "timed_out": false,
+    "duration_scope": "compose_only"
+  },
+  "validation_status": {
+    "testcase": "error",
+    "rerun": "not-run"
+  },
+  "error": "testcase generation/build failed after 3 attempts:\nerror[E0437]: type `Output` is not a member of trait `VZip`\n    --> src/compressor.rs:1291:9\n     |\n1291 |         type Output = [W; 2];\n     |         ^^^^^^^^^^^^^^^^^^^^^ not a member of trait `VZip`\n\n\nerror[E0423]: expected function, found union `simd::vec128_storage`\n    --> src/compressor.rs:1314:22\n     |\n1314 |       let mut state = [simd::vec128_storage(0); 8];\n     |                        ^^^^^^^^^^^^^^^^^^^^^^^\n     |\n    ::: /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/x86_64/mod.rs:105:1\n     |\n105  | / zerocopy::cryptocorrosion_derive_traits! {\n106  | |     #[repr(C)]\n107  | |     /// Generic wrapper for unparameterized storage of any of the possible impls.\n108  | |     /// Converting into and out of this type should be essentially free, although it may be more\n...    |\n118  | | }\n     | |_- `simd::vec128_storage` defined here\n\n\nerror[E0046]: not all trait items implemented, missing: `Output`\n    --> src/compressor.rs:1279:5\n     |\n1279 |     impl AndNot for W {\n     |     ^^^^^^^^^^^^^^^^^ missing `Output` in implementation\n     |\n     = help: implement the missing item: `type Output = /* Type */;`\n\n\nerror[E0046]: not all trait items implemented, missing: `swap1`, `swap2`, `swap4`, `swap8`, `swap16`, `swap32`\n    --> src/compressor.rs:1284:5\n     |\n1284 |     impl Swap64 for W {\n     |     ^^^^^^^^^^^^^^^^^ missing `swap1`, `swap2`, `swap4`, `swap8`, `swap16`, `swap32` in implementation\n     |\n     = help: implement the missing item: `fn swap1(self) -> Self { todo!() }`\n     = help: implement the missing item: `fn swap2(self) -> Self { todo!() }`\n     = help: implement the missing item: `fn swap4(self) -> Self { todo!() }`\n     = help: implement the missing item: `fn swap8(self) -> Self { todo!() }`\n     = help: implement the missing item: `fn swap16(self) -> Self { todo!() }`\n     = help: implement the missing item: `fn swap32(self) -> Self { todo!() }`\n\n\nerror[E0107]: missing generics for trait `VZip`\n    --> src/compressor.rs:1290:10\n     |\n1290 |     impl VZip for [W; 2] {\n     |          ^^^^ expected 1 generic argument\n     |\nnote: trait defined here, with 1 generic parameter: `V`\n    --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:217:11\n     |\n217  | pub trait VZip<V> {\n     |           ^^^^ -\nhelp: add missing generic argument\n     |\n1290 |     impl VZip<V> for [W; 2] {\n     |              +++\n\n\nerror[E0053]: method `extract` has an incompatible type for trait\n    --> src/compressor.rs:1297:20\n     |\n1297 |         fn extract(&self, idx: usize) -> W {\n     |                    ^^^^^ expected `[W; 2]`, found `&[W; 2]`\n     |\n     = note: expected signature `fn(_, u32) -> W`\n                found signature `fn(&_, usize) -> W`\nhelp: change the self-receiver type to match the trait\n     |\n1297 -         fn extract(&self, idx: usize) -> W {\n1297 +         fn extract(self, idx: usize) -> W {\n     |\n\n\nerror[E0046]: not all trait items implemented, missing: `insert`\n    --> src/compressor.rs:1296:5\n     |\n1296 |     impl Vec2<W> for [W; 2] {\n     |     ^^^^^^^^^^^^^^^^^^^^^^^ missing `insert` in implementation\n     |\n     = help: implement the missing item: `fn insert(self, _: W, _: u32) -> Self { todo!() }`\n\n\nerror[E0277]: the trait bound `M: core::marker::Copy` is not satisfied\n    --> src/compressor.rs:1303:22\n     |\n1303 |     impl Machine for M {\n     |                      ^ the trait `core::marker::Copy` is not implemented for `M`\n     |\nnote: required by a bound in `Machine`\n    --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:231:28\n     |\n231  | pub trait Machine: Sized + Copy {\n     |                            ^^^^ required by this bound in `Machine`\nhelp: consider annotating `M` with `#[derive(Copy)]`\n     |\n1302 +     #[derive(Copy)]\n1303 |     struct M;\n     |\n",
+  "evidence": {
+    "native_result": "/unsat-rust/eval/ruklee-ablate-7/jh-0.1.0/src-compressor-rs-138-36/step2-core-rule-417/native-result.json",
+    "metadata": "/unsat-rust/crates/jh-0.1.0.json",
+    "archive_index": "/unsat-rust/eval/ruklee-ablate-7/jh-0.1.0/archive-index.json",
+    "compose_log": "/unsat-rust/eval/ruklee-ablate-7/jh-0.1.0/src-compressor-rs-138-36/step2-core-rule-417/klee.log",
+    "control_chain": "/unsat-rust/eval/ruklee-ablate-7/jh-0.1.0/src-compressor-rs-138-36/step2-core-rule-417/klee-control-chains.json",
+    "testcase_prompt": null,
+    "testcase_response": null,
+    "generation_request": null,
+    "generation_response": null,
+    "rerun_log": null
+  }
+}

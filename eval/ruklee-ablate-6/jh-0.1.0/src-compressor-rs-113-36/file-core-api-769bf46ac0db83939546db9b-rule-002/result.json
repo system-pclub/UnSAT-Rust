@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "violations": [
+    {
+      "file": "src/compressor.rs",
+      "function": "compressor::f8_impl",
+      "unsafe_api": "core::ptr::const_ptr::<impl *const T>::offset",
+      "requirement": "For a nonzero byte offset, the entire traversed range must remain within the originating live allocation.",
+      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+    }
+  ],
+  "crate": "jh-0.1.0",
+  "setting": "ablate-6",
+  "function": "compressor::f8_impl",
+  "callsite": {
+    "target_index": 2,
+    "id": "src-compressor-rs-113-36",
+    "llvm_id": "src-compressor-rs-113-36",
+    "path": "src/compressor.rs",
+    "line": 113,
+    "col": 36,
+    "caller": "compressor::f8_impl",
+    "unsafe_callee": "core::ptr::const_ptr::<impl *const T>::offset",
+    "unsafe_callee_path": "rust/library/core/src/ptr/const_ptr.rs",
+    "unsafe_callee_line_start": 420
+  },
+  "rule_id": "file-core-api-769bf46ac0db83939546db9b-rule-002",
+  "rule": "For a nonzero byte offset, the entire traversed range must remain within the originating live allocation.",
+  "dsl": "$2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.start <= $1.$mem.start <= $1.$mem.alloc.end and $1.$mem.alloc.start <= $1.$mem.start + $2 * $1.$mem.size <= $1.$mem.alloc.end)",
+  "status": "violation",
+  "backend": "klee",
+  "classification": "unconfirmed_candidate",
+  "full_rerun_passed": false,
+  "execution": {
+    "duration_ms": 176700.0,
+    "duration_sec": 176.7,
+    "compose_duration_sec": 176.7,
+    "testcase_duration_sec": null,
+    "returncode": 0,
+    "timed_out": false,
+    "duration_scope": "compose_only"
+  },
+  "validation_status": {
+    "testcase": "error",
+    "rerun": "not-run"
+  },
+  "error": "testcase generation/build failed after 4 attempts:\nerror[E0437]: type `u128x8` is not a member of trait `simd::Machine`\n   --> src/compressor.rs:393:9\n    |\n393 |         type u128x8 = [u128; 8];\n    |         ^^^^^------^^^^^^^^^^^^^\n    |         |    |\n    |         |    help: there is an associated type with a similar name: `u128x1`\n    |         not a member of trait `simd::Machine`\n\n\nerror[E0437]: type `Item` is not a member of trait `simd::Vec2`\n   --> src/compressor.rs:397:9\n    |\n397 |         type Item = u128;\n    |         ^^^^^^^^^^^^^^^^^ not a member of trait `simd::Vec2`\n\n\nerror[E0407]: method `vzip` is not a member of trait `simd::Vec2`\n   --> src/compressor.rs:398:9\n    |\n398 | /         fn vzip(self) -> Self {\n399 | |             self\n400 | |         }\n    | |_________^ not a member of trait `simd::Vec2`\n\n\nerror[E0277]: the trait bound `u128: u128x1<M>` is not satisfied\n   --> src/compressor.rs:390:23\n    |\n390 |         type u128x1 = u128;\n    |                       ^^^^ the trait `u128x1<M>` is not implemented for `u128`\n    |\n    = help: the following other types implement trait `u128x1<M>`:\n              `ppv_lite86::x86_64::sse2::u128x1_sse2<S3, S4, NI>` implements `u128x1<SseMachine<S3, S4, NI>>`\n              `ppv_lite86::x86_64::sse2::u128x1_sse2<YesS3, YesS4, NI>` implements `u128x1<Avx2Machine<NI>>`\nnote: required by a bound in `ppv_lite86::Machine::u128x1`\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:234:18\n    |\n234 |     type u128x1: u128x1<Self>;\n    |                  ^^^^^^^^^^^^ required by this bound in `Machine::u128x1`\n\n\nerror[E0277]: the trait bound `vec128_storage: From<u128>` is not satisfied\n   --> src/compressor.rs:390:23\n    |\n390 |         type u128x1 = u128;\n    |                       ^^^^ the trait `From<u128>` is not implemented for `vec128_storage`\n    |\n    = help: the following other types implement trait `From<T>`:\n              `vec128_storage` implements `From<[u32; 4]>`\n              `vec128_storage` implements `From<ppv_lite86::x86_64::sse2::u128x1_sse2<S3, S4, NI>>`\n              `vec128_storage` implements `From<ppv_lite86::x86_64::sse2::u32x4_sse2<S3, S4, NI>>`\n              `vec128_storage` implements `From<ppv_lite86::x86_64::sse2::u64x2_sse2<S3, S4, NI>>`\n    = note: required for `u128` to implement `Into<vec128_storage>`\n    = note: required for `<M as Machine>::u128x1` to implement `u128x1<M>`\nnote: required by a bound in `ppv_lite86::Machine::u128x1`\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:234:18\n    |\n234 |     type u128x1: u128x1<Self>;\n    |                  ^^^^^^^^^^^^ required by this bound in `Machine::u128x1`\n\n\nerror[E0107]: missing generics for trait `Vec2`\n   --> src/compressor.rs:396:16\n    |\n396 |     impl simd::Vec2 for [u128; 2] {\n    |                ^^^^ expected 1 generic argument\n    |\nnote: trait defined here, with 1 generic parameter: `W`\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:64:11\n    |\n64  | pub trait Vec2<W> {\n    |           ^^^^ -\nhelp: add missing generic argument\n    |\n396 |     impl simd::Vec2<W> for [u128; 2] {\n    |                    +++\n\n\nerror[E0277]: the trait bound `[u128; 2]: u128x2<M>` is not satisfied\n   --> src/compressor.rs:391:23\n    |\n391 |         type u128x2 = [u128; 2];\n    |                       ^^^^^^^^^ the trait `u128x2<M>` is not implemented for `[u128; 2]`\n    |\n    = help: the following other types implement trait `u128x2<M>`:\n              `ppv_lite86::soft::x2<ppv_lite86::x86_64::sse2::u128x1_sse2<S3, S4, NI>, ppv_lite86::x86_64::sse2::G0>` implements `u128x2<SseMachine<S3, S4, NI>>`\n              `ppv_lite86::soft::x2<ppv_lite86::x86_64::sse2::u128x1_sse2<YesS3, YesS4, NI>, ppv_lite86::x86_64::sse2::G0>` implements `u128x2<Avx2Machine<NI>>`\nnote: required by a bound in `ppv_lite86::Machine::u128x2`\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:239:18\n    |\n239 |     type u128x2: u128x2<Self>;\n    |                  ^^^^^^^^^^^^ required by this bound in `Machine::u128x2`\n\n\nerror[E0277]: the trait bound `[u128; 2]: MultiLane<[u128; 2]>` is not satisfied\n   --> src/compressor.rs:391:23\n    |\n391 |         type u128x2 = [u128; 2];\n    |                       ^^^^^^^^^ the trait `MultiLane<[u128; 2]>` is not implemented for `[u128; 2]`\n    |\n    = help: the following other types implement trait `MultiLane<Lanes>`:\n              `ppv_lite86::soft::x2<W, G>` implements `MultiLane<[W; 2]>`\n              `ppv_lite86::soft::x2<ppv_lite86::x86_64::sse2::avx2::u32x4x2_avx2<NI>, ppv_lite86::x86_64::sse2::G0>` implements `MultiLane<[ppv_lite86::x86_64::sse2::u32x4_sse2<YesS3, YesS4, NI>; 4]>`\n              `ppv_lite86::soft::x2<ppv_lite86::x86_64::sse2::u64x2_sse2<S3, S4, NI>, ppv_lite86::x86_64::sse2::G1>` implements `MultiLane<[u64; 4]>`\n              `ppv_lite86::soft::x4<W>` implements `MultiLane<[W; 4]>`\n              `ppv_lite86::x86_64::sse2::avx2::u32x4x2_avx2<NI>` implements `MultiLane<[ppv_lite86::x86_64::sse2::u32x4_sse2<YesS3, YesS4, NI>; 2]>`\n              `ppv_lite86::x86_64::sse2::u128x1_sse2<S3, S4, NI>` implements `MultiLane<[u128; 1]>`\n              `ppv_lite86::x86_64::sse2::u32x4_sse2<S3, NoS4, NI>` implements `MultiLane<[u32; 4]>`\n              `ppv_lite86::x86_64::sse2::u32x4_sse2<S3, YesS4, NI>` implements `MultiLane<[u32; 4]>`\n            and 2 others\n    = note: required for `<M as Machine>::u128x2` to implement `u128x2<M>`\nnote: required by a bound in `ppv_lite86::Machine::u128x2`\n   --> /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ppv-lite86-0.2.21/src/types.rs:239:18\n    |\n239 |     type u128x2: u128x2<Self>;\n    |                  ^^^^^^^^^^^^ required by this bound in `Machine::u128x2`\n",
+  "evidence": {
+    "native_result": "/unsat-rust/eval/ruklee-ablate-6/jh-0.1.0/src-compressor-rs-113-36/file-core-api-769bf46ac0db83939546db9b-rule-002/native-result.json",
+    "metadata": "/unsat-rust/crates/jh-0.1.0.json",
+    "archive_index": "/unsat-rust/eval/ruklee-ablate-6/jh-0.1.0/archive-index.json",
+    "compose_log": "/unsat-rust/eval/ruklee-ablate-6/jh-0.1.0/src-compressor-rs-113-36/file-core-api-769bf46ac0db83939546db9b-rule-002/klee.log",
+    "control_chain": "/unsat-rust/eval/ruklee-ablate-6/jh-0.1.0/src-compressor-rs-113-36/file-core-api-769bf46ac0db83939546db9b-rule-002/klee-control-chains.json",
+    "testcase_prompt": null,
+    "testcase_response": null,
+    "generation_request": "/unsat-rust/eval/rule-ablate-extraction/core/file-translations/38d5ebcb532a3d122d58f563/round-00/input.json",
+    "generation_response": "/unsat-rust/eval/rule-ablate-extraction/core/file-translations/38d5ebcb532a3d122d58f563/round-00/file-34c0ac452d7a4d4b18e3c277/response.txt",
+    "rerun_log": null
+  }
+}

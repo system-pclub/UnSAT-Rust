@@ -1,0 +1,39 @@
+```rust
+#[cfg(feature = "unsat-poc-src-text-reader-rs-751-24-read-unaligned-467-28-step2-core-rule-453-8eae2245a1")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_text_reader_rs_751_24_read_unaligned_467_28_step2_core_rule_453_8eae2245a1() {
+    use std::cell::Cell;
+    use std::io::{self, Read};
+
+    struct OneShotReader {
+        done: Cell<bool>,
+    }
+
+    impl Read for OneShotReader {
+        fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+            if self.done.get() {
+                return Ok(0);
+            }
+            self.done.set(true);
+
+            let bytes = [
+                b'"', // enter quoted branch
+                b' ', // leading whitespace after ptr.add(1)
+                b' ', b' ', b' ', b' ', b' ', b' ', b' ',
+                b' ', b' ', b' ', b' ', b' ', b' ', b' ', b' ',
+                b' ', b' ', b' ', b' ', b' ', b' ', b' ', b' ',
+            ];
+
+            let n = bytes.len().min(out.len());
+            out[..n].copy_from_slice(&bytes[..n]);
+            Ok(n)
+        }
+    }
+
+    let mut reader = crate::text::reader::TokenReader::new(OneShotReader {
+        done: Cell::new(false),
+    });
+
+    let _ = reader.read();
+}
+```

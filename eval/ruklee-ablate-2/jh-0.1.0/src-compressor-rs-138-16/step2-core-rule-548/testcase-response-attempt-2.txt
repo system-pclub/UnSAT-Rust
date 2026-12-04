@@ -1,0 +1,110 @@
+```rust
+#[cfg(feature = "unsat-poc-src-compressor-rs-138-16-step2-core-rule-548-a6f49e0b6e")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_compressor_rs_138_16_step2_core_rule_548_a6f49e0b6e() {
+    use core::cell::Cell;
+
+    #[derive(Copy, Clone)]
+    struct M;
+
+    #[derive(Copy, Clone)]
+    struct W(u128);
+
+    impl core::ops::BitXor for W {
+        type Output = Self;
+        fn bitxor(self, rhs: Self) -> Self {
+            W(self.0 ^ rhs.0)
+        }
+    }
+    impl core::ops::BitXorAssign for W {
+        fn bitxor_assign(&mut self, rhs: Self) {
+            self.0 ^= rhs.0;
+        }
+    }
+    impl core::ops::BitAnd for W {
+        type Output = Self;
+        fn bitand(self, rhs: Self) -> Self {
+            W(self.0 & rhs.0)
+        }
+    }
+    impl core::ops::BitOr for W {
+        type Output = Self;
+        fn bitor(self, rhs: Self) -> Self {
+            W(self.0 | rhs.0)
+        }
+    }
+    impl core::ops::Not for W {
+        type Output = Self;
+        fn not(self) -> Self {
+            W(!self.0)
+        }
+    }
+
+    #[derive(Copy, Clone)]
+    struct V2(W, W);
+
+    impl simd::Vec2<W> for V2 {
+        fn extract(self, idx: usize) -> W {
+            if idx == 0 { self.0 } else { self.1 }
+        }
+    }
+    impl simd::VZip for [W; 2] {
+        type Output = V2;
+        fn vzip(self) -> Self::Output {
+            V2(self[0], self[1])
+        }
+    }
+    impl simd::AndNot for V2 {
+        type Output = Self;
+        fn andnot(self, rhs: Self) -> Self {
+            V2(W(self.0 .0 & !rhs.0 .0), W(self.1 .0 & !rhs.1 .0))
+        }
+    }
+    impl core::ops::BitXor for V2 {
+        type Output = Self;
+        fn bitxor(self, rhs: Self) -> Self {
+            V2(self.0 ^ rhs.0, self.1 ^ rhs.1)
+        }
+    }
+    impl core::ops::BitXorAssign for V2 {
+        fn bitxor_assign(&mut self, rhs: Self) {
+            self.0 ^= rhs.0;
+            self.1 ^= rhs.1;
+        }
+    }
+    impl core::ops::BitAnd for V2 {
+        type Output = Self;
+        fn bitand(self, rhs: Self) -> Self {
+            V2(self.0 & rhs.0, self.1 & rhs.1)
+        }
+    }
+    impl core::ops::BitOr for V2 {
+        type Output = Self;
+        fn bitor(self, rhs: Self) -> Self {
+            V2(self.0 | rhs.0, self.1 | rhs.1)
+        }
+    }
+    impl core::ops::Not for V2 {
+        type Output = Self;
+        fn not(self) -> Self {
+            V2(!self.0, !self.1)
+        }
+    }
+
+    impl simd::Machine for M {
+        type u128x1 = W;
+        type u128x2 = V2;
+
+        fn unpack(x: simd::vec128_storage) -> Self::u128x1 {
+            let bytes: [u32; 4] = x.into();
+            let lo = (bytes[0] as u128) | ((bytes[1] as u128) << 32);
+            let hi = (bytes[2] as u128) | ((bytes[3] as u128) << 32);
+            W(lo | (hi << 64))
+        }
+    }
+
+    let mut state = [simd::vec128_storage::from([0u32; 4]); 8];
+    let data = [0u8; 32];
+    compressor::f8_impl(M, &mut state, data.as_ptr());
+}
+```

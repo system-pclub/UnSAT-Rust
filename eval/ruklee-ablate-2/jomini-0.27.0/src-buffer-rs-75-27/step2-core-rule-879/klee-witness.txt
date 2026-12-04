@@ -1,0 +1,92 @@
+Target callsite id: src-buffer-rs-75-27
+
+Rule id: step2-core-rule-879
+
+Safety requirement of the target callee (violated): For safety, `data` must be valid for reads of `len * size_of::<T>()` bytes, where `len` is the number of elements, not bytes.
+
+DSL of that requirement (true when the call is safe; KLEE found inputs that make it false at the target call). `$n` are the callee's parameters; `x.$mem` is the memory behind pointer x (`size`, `readable_size`, `alloc.*` ...):
+  $2 * $1.$mem.size <= $1.$mem.readable_size
+  $1 = data: * const T (argument)
+  $2 = len: usize (argument)
+  $3 = 'a: lifetime metadata (lifetime_parameter)
+  $4 = T: type metadata (type_parameter)
+Before answering, trace your concrete inputs through the caller's guards and arithmetic to the target call (e.g. `len = min(buf_max - 1, s.len())`), compute every DSL term there (counts, `size`, `writable_size`/`readable_size` of the actual backing buffer, ...) and make sure the whole expression is false. A buffer exactly large enough for the copied count satisfies the requirement; the count must exceed what the pointer's memory provides.
+
+One satisfying model of the violation (KLEE symbol = value; names encode the function/argument/field they came from). It is one solution only; reproduce the relation it shows:
+  __klee_target_ZN6buffer12BufferWindow3getE_src_buffer_rs_75_27.arg2 = 10376383146032627814 (8 bytes)
+  __klee_target_ZN6buffer12BufferWindow3getE_src_buffer_rs_75_27.arg1 = 10376383146032627813 (8 bytes)
+  compose_vec_base1 = 8479480825397310355 (8 bytes)
+  __klee_keep_ZN6buffer19BufferWindowBuilder5buildE.arg1.buffer_len = 8080763205390678833 (8 bytes)
+  __klee_keep_ZN6buffer19BufferWindowBuilder5buildE.arg1.buffer.discriminant = 0 (8 bytes)
+  __klee_keep_ZN6buffer19BufferWindowBuilder10buffer_lenE.arg2 = 8080763205390678833 (8 bytes)
+
+Generic type parameters of the target caller are chosen by the external caller: any type satisfying the bounds may be used, including zero-sized types (`()`, `[u8; 0]`) and large or highly aligned ones. The instance type that appears in the IR context (e.g. `(u16, u8)`) is just one example. Trait methods called through such a parameter (`BV: Deref<Target = [u64]>`, `R: Read`, `I: Iterator`, `T: Hash`/`Ord`) run caller-written code: define a small local type implementing the trait so it returns exactly what the violation needs, and it may return different results on different calls (keep a counter in a `Cell`), e.g. a long slice when a length is checked and a shorter one when it is indexed, or `Ok(n)` with `n` larger than the buffer it was given.
+
+If the target caller is a trait method implemented for a type `X` (`<X as Trait>::method`), call it with fully qualified syntax on a value of exactly that type, e.g. `<[u8] as crate::m::Trait>::method(&data[..])` for an impl on the unsized `[u8]` (pass a slice, never an array or a `dyn Trait`), or `<str as Trait>::method("..")` for `str`.
+
+In-crate calls of the target caller `get` (including macro-generated wrappers). IMPORTANT, this overrides "call the most direct function": if any argument of the target caller cannot be produced in safe code (e.g. a generic `M: Machine`/`Platform`/`Backend` value whose only constructor is an `unsafe fn instance()` or whose trait has many associated types), do NOT implement that trait and do NOT call its unsafe constructor; call the enclosing wrapper shown here instead, which builds that argument itself (it is visible from the same module even when private), and pass it the violating data:
+src/bin/token.rs:28
+```rust
+20:             },
+21:             _ => false,
+22:         }
+23:     }
+24: }
+25: 
+26: fn main() -> Result<(), Box<dyn error::Error>> {
+27:     let args: Vec<String> = std::env::args().collect();
+28:     let needle = match args.get(1) {
+29:         Some(x) => match x.strip_prefix("0x") {
+30:             Some(hex) => Needle::Token(u16::from_str_radix(hex, 16).expect("hex")),
+```
+src/binary/de.rs:1830
+```rust
+1822:         Some(array_len(self.tokens, self.idx))
+1823:     }
+1824: }
+1825: 
+1826: /// Returns the number of fields left in an object
+1827: fn object_len(tokens: &[BinaryToken], mut key_idx: usize) -> usize {
+1828:     let mut count = 0;
+1829: 
+1830:     while let Some(key) = tokens.get(key_idx) {
+1831:         if let BinaryToken::End(_) = key {
+1832:             return count;
+```
+src/binary/de.rs:1836
+```rust
+1828:     let mut count = 0;
+1829: 
+1830:     while let Some(key) = tokens.get(key_idx) {
+1831:         if let BinaryToken::End(_) = key {
+1832:             return count;
+1833:         }
+1834: 
+1835:         let val_ind = key_idx + 1;
+1836:         key_idx = match tokens.get(val_ind) {
+1837:             Some(BinaryToken::Array(x)) | Some(BinaryToken::Object(x)) => x + 1,
+1838:             _ => val_ind + 1,
+```
+Preferred plan when such an argument is involved: call `main()` (src/bin/token.rs:26) or `object_len(tokens: &[BinaryToken], mut key_idx: usize)` (src/binary/de.rs:1827) directly from the injection module with the violating values.
+
+Safe in-crate functions that produce the target caller's argument types (use them when a type has no public constructor that yields the needed state, e.g. a non-empty collection):
+safe functions returning `BufferWindow` that can build it:
+  src/buffer.rs:182 [impl BufferWindowBuilder] pub fn build(self) -> BufferWindow
+safe functions returning `Scalar` that can build it:
+  src/binary/lexer.rs:92 pub(crate) fn read_string(data: &[u8]) -> Result<(Scalar, &[u8]), LexError>
+  src/binary/lexer.rs:622 [impl<'a> Lexer<'a>] pub fn read_string(&mut self) -> Result<Scalar<'a>, LexerError>
+  src/buffer.rs:71 [impl BufferWindow] pub fn get(&self, range: Range<*const u8>) -> Scalar
+  src/scalar.rs:61 [impl<'a> Scalar<'a>] pub fn new(data: &'a [u8]) -> Scalar<'a>
+  src/text/dom.rs:234 pub fn read_scalar(&self) -> Result<Scalar<'data>, DeserializeError>
+  src/text/dom.rs:644 pub fn read_scalar(&self) -> Scalar<'data>
+  src/text/dom.rs:723 pub fn read_scalar(&self) -> Result<Scalar<'data>, DeserializeError>
+  src/text/reader.rs:36 [impl<'a> Token<'a>] pub fn as_scalar(&self) -> Option<Scalar<'a>>
+
+Model symbol names `<fn>.argN` count LLVM arguments of the target caller; assuming no hidden return slot they are: arg0 = &self; arg1 = range: Range<*const u8>.
+
+KLEE init witness at the target call: the call-argument expressions from a path where KLEE found the counterexample satisfiable, plus one arbitrary satisfying model (for a slice argument, the argN value is its length). Use the argument expressions to decide the required relation; model values only show one solution, so pick the nearest valid boundary value if a model value is not constructible (for example, an unsupported array size):
+counterexample value: target call arg2 = 10376383146032627814 (8 bytes)
+counterexample value: target call arg1 = 10376383146032627813 (8 bytes)
+counterexample value: __klee_keeptarget call arg1.buffer_len = 8080763205390678833 (8 bytes)
+counterexample value: __klee_keeptarget call arg1.buffer.discriminant = 0 (8 bytes)
+counterexample value: __klee_keeptarget call arg2 = 8080763205390678833 (8 bytes)

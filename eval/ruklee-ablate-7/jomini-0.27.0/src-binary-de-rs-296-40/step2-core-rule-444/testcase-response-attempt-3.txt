@@ -1,0 +1,81 @@
+```rust
+#[cfg(feature = "unsat-poc-src-binary-de-rs-296-40-step2-core-rule-444-7f2d6dc3d3")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_binary_de_rs_296_40_step2_core_rule_444_7f2d6dc3d3() {
+    use serde::de::{self, Visitor};
+    use std::borrow::Cow;
+    use std::io::Read;
+
+    #[derive(Clone, Copy, Default)]
+    struct Flavor;
+
+    impl crate::Encoding for Flavor {
+        fn decode<'a>(&self, data: &'a [u8]) -> Cow<'a, str> {
+            crate::Windows1252Encoding::decode(data)
+        }
+    }
+
+    impl crate::binary::BinaryFlavor for Flavor {
+        fn visit_f32(&self, data: [u8; 4]) -> f32 {
+            f32::from_le_bytes(data)
+        }
+
+        fn visit_f64(&self, data: [u8; 8]) -> f64 {
+            f64::from_le_bytes(data)
+        }
+    }
+
+    struct Resolver;
+
+    impl crate::binary::TokenResolver for Resolver {
+        fn resolve(&self, _token: u16) -> Option<&str> {
+            None
+        }
+    }
+
+    struct R;
+
+    impl Read for R {
+        fn read(&mut self, _buf: &mut [u8]) -> std::io::Result<usize> {
+            Ok(0)
+        }
+    }
+
+    struct V;
+
+    impl<'de> Visitor<'de> for V {
+        type Value = ();
+
+        fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+            f.write_str("unit")
+        }
+
+        fn visit_f32<E>(self, _v: f32) -> Result<Self::Value, E>
+        where
+            E: de::Error,
+        {
+            Ok(())
+        }
+    }
+
+    let resolver = Resolver;
+    let flavor = Flavor;
+    let reader = crate::binary::TokenReader::new(R);
+    let mut de = crate::binary::de::BinaryReaderDeserializer {
+        reader,
+        config: crate::binary::de::BinaryConfig {
+            resolver: &resolver,
+            failed_resolve_strategy: crate::binary::FailedResolveStrategy::Ignore,
+            flavor,
+        },
+    };
+
+    let token = crate::binary::Token::F32([0, 0, 0, 0]);
+    let td = crate::binary::de::BinaryReaderTokenDeserializer {
+        de: &mut de as *mut _,
+        token,
+    };
+
+    let _ = <crate::binary::de::BinaryReaderTokenDeserializer<'_, '_, Resolver, Flavor, R> as serde::de::Deserializer>::deserialize_f32(td, V);
+}
+```

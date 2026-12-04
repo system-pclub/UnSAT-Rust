@@ -1,0 +1,37 @@
+```rust
+#[cfg(feature = "unsat-poc-src-bitmap-bitmap-ops-rs-42-14-step2-core-rule-562-9ae88202cb")]
+#[no_mangle]
+pub extern "C" fn __unsat_poc_src_bitmap_bitmap_ops_rs_42_14_step2_core_rule_562_9ae88202cb() {
+    use crate::bitmap::bitmap_ops::chunk_iter_to_vec;
+    use crate::trusted_len::TrustedLen;
+    use std::cell::Cell;
+
+    struct BadIter {
+        state: Cell<u8>,
+    }
+
+    impl Iterator for BadIter {
+        type Item = u64;
+
+        fn next(&mut self) -> Option<Self::Item> {
+            match self.state.get() {
+                0 => {
+                    self.state.set(1);
+                    Some(0x1122_3344_5566_7788)
+                }
+                _ => None,
+            }
+        }
+
+        fn size_hint(&self) -> (usize, Option<usize>) {
+            (1, Some(1))
+        }
+    }
+
+    impl TrustedLen for BadIter {}
+
+    let _ = chunk_iter_to_vec::<u64, _>(BadIter {
+        state: Cell::new(0),
+    });
+}
+```

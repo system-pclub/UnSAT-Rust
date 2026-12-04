@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "violations": [
+    {
+      "file": "src/compressor.rs",
+      "function": "compressor::f8_impl",
+      "unsafe_api": "core::ptr::const_ptr::<impl *const T>::offset",
+      "requirement": "For `self.offset(count)`, if the computed byte offset `count * size_of::<T>()` is nonzero, `self` must be derived from a pointer to an allocated object, and the entire half-open memory range `self..result` for nonnegative offsets or `result..self` for negative offsets must be in bounds of that object and must not wrap around the edge of the address space.",
+      "explanation": "Initial symbolic composition found a rule violation; testcase confirmation is not established."
+    }
+  ],
+  "crate": "jh-0.1.0",
+  "setting": "ablate-5",
+  "function": "compressor::f8_impl",
+  "callsite": {
+    "target_index": 9,
+    "id": "src-compressor-rs-136-36",
+    "llvm_id": "src-compressor-rs-136-36",
+    "path": "src/compressor.rs",
+    "line": 136,
+    "col": 36,
+    "caller": "compressor::f8_impl",
+    "unsafe_callee": "core::ptr::const_ptr::<impl *const T>::offset",
+    "unsafe_callee_path": "rust/library/core/src/ptr/const_ptr.rs",
+    "unsafe_callee_line_start": 420
+  },
+  "rule_id": "step2-core-rule-417",
+  "rule": "For `self.offset(count)`, if the computed byte offset `count * size_of::<T>()` is nonzero, `self` must be derived from a pointer to an allocated object, and the entire half-open memory range `self..result` for nonnegative offsets or `result..self` for negative offsets must be in bounds of that object and must not wrap around the edge of the address space.",
+  "dsl": "$2 * $1.$mem.size == 0 or ($1.$mem.alloc.live and $1.$mem.alloc.start <= $1.$mem.start <= $1.$mem.alloc.end and $1.$mem.alloc.start <= $4.$mem.start <= $1.$mem.alloc.end and $4.$mem.start == $1.$mem.start + $2 * $1.$mem.size)",
+  "status": "violation",
+  "backend": "klee",
+  "classification": "unconfirmed_candidate",
+  "full_rerun_passed": false,
+  "execution": {
+    "duration_ms": 72560.0,
+    "duration_sec": 72.56,
+    "compose_duration_sec": 72.56,
+    "testcase_duration_sec": null,
+    "returncode": 0,
+    "timed_out": false,
+    "duration_scope": "compose_only"
+  },
+  "validation_status": {
+    "testcase": "error",
+    "rerun": "not-run"
+  },
+  "error": "testcase generation/build failed after 4 attempts:\nerror[E0433]: failed to resolve: could not find `dispatch` in `simd`\n   --> src/compressor.rs:788:22\n    |\n788 |     let mach = simd::dispatch::default_machine();\n    |                      ^^^^^^^^ could not find `dispatch` in `simd`\n\n\nerror[E0308]: mismatched types\n   --> src/compressor.rs:789:38\n    |\n789 |     crate::compressor::f8_impl(mach, &mut state, data.as_ptr());\n    |     --------------------------       ^^^^^^^^^^ expected `&mut [vec128_storage; 8]`, found `&mut [[u8; 128]; 8]`\n    |     |\n    |     arguments to this function are incorrect\n    |\n    = note: expected mutable reference `&mut [vec128_storage; 8]`\n               found mutable reference `&mut [[u8; 128]; 8]`\nnote: function defined here\n   --> src/compressor.rs:84:8\n    |\n84  | pub fn f8_impl<M: Machine>(mach: M, state: &mut [vec128_storage; 8], data: *const u8) {\n    |        ^^^^^^^                      -------------------------------\n\nSome errors have detailed explanations: E0308, E0433.\nFor more information about an error, try `rustc --explain E0308`.\n\nerror: could not compile `jh` (lib) due to 2 previous errors; 2 warnings emitted",
+  "evidence": {
+    "native_result": "/unsat-rust/eval/ruklee-ablate-5/jh-0.1.0/src-compressor-rs-136-36/step2-core-rule-417/native-result.json",
+    "metadata": "/unsat-rust/crates/jh-0.1.0.json",
+    "archive_index": "/unsat-rust/eval/ruklee-ablate-5/jh-0.1.0/archive-index.json",
+    "compose_log": "/unsat-rust/eval/ruklee-ablate-5/jh-0.1.0/src-compressor-rs-136-36/step2-core-rule-417/klee.log",
+    "control_chain": "/unsat-rust/eval/ruklee-ablate-5/jh-0.1.0/src-compressor-rs-136-36/step2-core-rule-417/klee-control-chains.json",
+    "testcase_prompt": null,
+    "testcase_response": null,
+    "generation_request": null,
+    "generation_response": null,
+    "rerun_log": null
+  }
+}
